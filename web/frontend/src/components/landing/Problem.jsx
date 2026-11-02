@@ -119,7 +119,7 @@ export default function Problem() {
 
         <div className="mt-12 grid gap-4 lg:mt-16 md:grid-cols-3 lg:grid-cols-12 lg:grid-rows-3">
           {/* large bento card: slider */}
-          <Reveal from="left" className="reveal-slow md:col-span-3 lg:col-span-7 lg:row-span-3">
+          <Reveal from="left" delay={80} className="reveal-slow md:col-span-3 lg:col-span-7 lg:row-span-3">
             <Card className="spotlight flex h-full flex-col overflow-hidden" data-testid="problem-compare">
               <SwingSlider />
             </Card>
@@ -127,7 +127,7 @@ export default function Problem() {
 
           {/* three pain-point boxes */}
           {PAINS.map(([icon, title, body], i) => (
-            <Reveal key={title} from="right" index={i + 1} delay={80} className="reveal-slow lg:col-span-5">
+            <Reveal key={title} from="right" index={i + 1} delay={140} className="reveal-slow lg:col-span-5">
               <Card className="spotlight h-full overflow-hidden p-5 sm:p-6" as="article">
                 <div className="flex items-center gap-3">
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-[var(--accent-soft)] text-[var(--accent-strong)]">
