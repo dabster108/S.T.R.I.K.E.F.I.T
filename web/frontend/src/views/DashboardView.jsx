@@ -11,6 +11,7 @@ import { OverviewMoreSkeleton } from "../components/ui/Skeletons.jsx";
 import StatTile from "../components/ui/StatTile.jsx";
 import Highlights from "../components/engage/Highlights.jsx";
 import { Card, CardHeader, SectionRule } from "../components/ui/Card.jsx";
+import Reveal from "../motion/Reveal.jsx";
 import { EmptyState } from "../components/ui/Feedback.jsx";
 import { LevelBars, OutcomeMeter } from "../components/charts/GlanceCharts.jsx";
 
@@ -160,23 +161,28 @@ export default function DashboardView({ sessions, allSessions, events, eventsRea
   const sparkWord = range === "24h" ? "3-hour block" : "day";
 
   return (
-    <div>
-      <section className="mt-6">
-        <AtAGlance sessions={sessions} stats={stats} levels={levels} rangeLabel={rangeLabel} />
-      </section>
+    <div className="overview-scroll">
+      <Reveal>
+        <section className="mt-6">
+          <AtAGlance sessions={sessions} stats={stats} levels={levels} rangeLabel={rangeLabel} />
+        </section>
+      </Reveal>
 
-      <div className="mt-6 empty:hidden">
+      <Reveal delay={60} className="mt-6 empty:hidden">
         <PlayingNow />
-      </div>
+      </Reveal>
 
       {/* Highlights: best run, longest win streak, most played level (all recorded fights, whatever the range above) */}
-      <section aria-label="Highlights" className="mt-6">
-        <Highlights sessions={allSessions} openSession={openSession} />
-      </section>
+      <Reveal delay={80}>
+        <section aria-label="Highlights" className="mt-6">
+          <Highlights sessions={allSessions} openSession={openSession} />
+        </section>
+      </Reveal>
 
       {/* 01: four headline figures of equal weight, each with its own small trend line */}
       <SectionRule index="01" title={`Headline · ${rangeLabel}`} className="mt-8" />
-      <div className="stagger mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <Reveal>
+        <div className="stagger mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatTile
           label="Battles"
           count={stats.sessions}
@@ -216,11 +222,14 @@ export default function DashboardView({ sessions, allSessions, events, eventsRea
           trend={prev ? deltaChip({ cur: stats.totalDurationSec, prev: prev.totalDurationSec, suffix: vsPrev, fallbackLabel: (n) => formatDuration(n).replace("—", "0s") }) : null}
           hint={prev ? null : stats.sessions ? `${formatDuration(stats.avgDurationSec)} per battle` : "No battles yet"}
         />
-      </div>
+        </div>
+      </Reveal>
 
-      <div className="mt-4">
-        <GoalsMetToday />
-      </div>
+      <Reveal delay={40}>
+        <div className="mt-4">
+          <GoalsMetToday />
+        </div>
+      </Reveal>
 
       <LazyBlock minHeight={900} fallback={<OverviewMoreSkeleton />}>
         <Suspense fallback={<OverviewMoreSkeleton />}>
