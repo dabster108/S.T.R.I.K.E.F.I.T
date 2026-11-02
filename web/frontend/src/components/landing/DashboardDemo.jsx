@@ -1,12 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { LEVELS, TIER_LABEL, levelName, tierFor } from "../../lib/game.js";
-import { useOnScreen, useReducedMotion } from "../../hooks/motion.js";
+import { useOnScreen, useReducedMotion, useTilt } from "../../hooks/motion.js";
 import { useElementWidth } from "../charts/useElementWidth.js";
 import { Card, CardHeader } from "../ui/Card.jsx";
 import StatTile from "../ui/StatTile.jsx";
 import { SegmentedControl } from "../ui/Controls.jsx";
 import Icon from "../ui/Icon.jsx";
+import Reveal from "../../motion/Reveal.jsx";
 
 // ─── Demo data: invented for the preview, never real players ─────────────────
 // `speeds` are the last ten counted hits in m/s; tiers come from the game's real
@@ -110,7 +111,7 @@ function SwingChart({ view, tip }) {
                       fill={on ? COLOR[id] : "var(--surface)"}
                       stroke={COLOR[id]}
                       strokeWidth="2"
-                      className="dot-in demo-dot"
+                      className={`dot-in demo-dot${on ? " arena-demo-dot-hot" : ""}`}
                     />
                   );
                 })}
@@ -140,31 +141,32 @@ function MockDashboard({ view, tip }) {
   const s = statsFor(view);
   const ids = view === "all" ? ["p1", "p2"] : [view];
   return (
-    <div className="bg-[var(--bg)] px-6 pb-6 pt-5">
-      <div className="flex items-end justify-between gap-4">
-        <div>
+    <div className="relative bg-[var(--bg)] px-6 pb-6 pt-5">
+      <div className="arena-demo-sheen pointer-events-none absolute inset-0" aria-hidden />
+      <div className="relative flex items-end justify-between gap-4">
+        <div className="arena-demo-rise" style={{ "--d": "0ms" }}>
           <p className="t-eyebrow">Realtime</p>
           <p className="t-h1 mt-1 text-[var(--ink)]">Live Arena</p>
         </div>
-        <span className="mb-1 inline-flex items-center gap-1.5 rounded-full bg-[var(--good-soft)] px-2 py-0.5 text-xs font-extrabold uppercase tracking-wide text-[var(--good-ink)] ring-1 ring-inset ring-emerald-200">
-          <span className="h-2 w-2 rounded-full bg-[var(--good)]" />2 fights live
+        <span className="arena-demo-rise arena-live-pill mb-1 inline-flex items-center gap-1.5 rounded-full bg-[var(--good-soft)] px-2 py-0.5 text-xs font-extrabold uppercase tracking-wide text-[var(--good-ink)] ring-1 ring-inset ring-emerald-200" style={{ "--d": "60ms" }}>
+          <span className="status-live h-2 w-2 rounded-full bg-[var(--good)]" />2 fights live
         </span>
       </div>
 
-      <div className="mt-4 flex items-center justify-between gap-3">
+      <div className="arena-demo-rise mt-4 flex items-center justify-between gap-3" style={{ "--d": "100ms" }}>
         <SegmentedControl label="Fight" options={DEMO_TABS} value={view} onChange={() => {}} />
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface)] px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-[var(--ink-secondary)] ring-1 ring-inset ring-[var(--border)]">
           <Icon name="info" className="h-3.5 w-3.5" /> Demo data
         </span>
       </div>
 
-      <div className="mt-4 grid grid-cols-3 gap-3">
-        <StatTile label="Score" count={s.score} icon="trophy" tone="blue" hint={s.hint} />
-        <StatTile label="Hits landed" count={s.hits} icon="target" tone="green" hint="counted swings" />
-        <StatTile label="Avg swing" count={s.speed} format={(v) => v.toFixed(1)} icon="gauge" tone="indigo" hint="m/s, last 10 hits" />
+      <div className="stagger arena-demo-stats mt-4 grid grid-cols-3 gap-3">
+        <StatTile className="arena-stat" label="Score" count={s.score} icon="trophy" tone="blue" hint={s.hint} />
+        <StatTile className="arena-stat" label="Hits landed" count={s.hits} icon="target" tone="green" hint="counted swings" />
+        <StatTile className="arena-stat" label="Avg swing" count={s.speed} format={(v) => v.toFixed(1)} icon="gauge" tone="indigo" hint="m/s, last 10 hits" />
       </div>
 
-      <Card className="mt-4 overflow-hidden">
+      <Card className="arena-demo-rise arena-chart-card mt-4 overflow-hidden" style={{ "--d": "180ms" }}>
         <CardHeader
           title="Swing speed"
           subtitle="Last 10 hits, m/s"
@@ -185,7 +187,10 @@ function MockDashboard({ view, tip }) {
             </span>
           }
         />
-        <div className="px-4 pb-3 pt-4">
+        <div className="relative px-4 pb-3 pt-4">
+          <div className="arena-demo-scan pointer-events-none absolute inset-x-4 top-4 bottom-3 overflow-hidden rounded-lg" aria-hidden>
+            <span className="arena-demo-scan-line" />
+          </div>
           <SwingChart view={view} tip={tip} />
         </div>
       </Card>
@@ -217,6 +222,7 @@ function Cursor({ pos, clicks, trail = false }) {
 // The hero's dashboard preview: a scaled mock of the Live Arena driven by a fake cursor.
 export default function DashboardDemo() {
   const reduced = useReducedMotion();
+  const tilt = useTilt(5);
   const [boxRef, boxWidth] = useElementWidth(0);
   const [viewRef, inView] = useOnScreen();
   const stage = useRef(null);
@@ -229,6 +235,7 @@ export default function DashboardDemo() {
   const step = useRef(0);
 
   const scale = boxWidth ? Math.min(1, boxWidth / STAGE_W) : 0;
+  const alive = inView && !reduced;
 
   // The frame is a picture of the dashboard: no pointer, no focus, no screen-reader noise.
   useEffect(() => {
@@ -292,40 +299,52 @@ export default function DashboardDemo() {
   const shownTip = reduced ? STATIC_FRAME.tip : tip;
 
   return (
-    <figure ref={viewRef} aria-labelledby="dashboard-demo-caption" className="min-w-0">
-      {/* grid-cols-1 = minmax(0, 1fr): the address bar's nowrap text must not set a minimum width for the hero column */}
-      <div
-        ref={frame}
-        aria-hidden
-        className="pointer-events-none grid select-none grid-cols-1 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[0_30px_60px_-25px_rgb(30_58_138/0.35),0_12px_24px_-12px_rgb(16_24_40/0.12)]"
-      >
-        {/* window chrome */}
-        <div className="flex items-center gap-3 border-b border-[var(--border)] bg-[var(--surface-muted)] px-4 py-2.5">
-          <span className="flex shrink-0 gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-[var(--border-strong)]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[var(--border-strong)]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[var(--border-strong)]" />
-          </span>
-          <span className="mx-auto flex min-w-0 max-w-xs flex-1 items-center justify-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs font-semibold text-[var(--muted)]">
-            <Icon name="live" className="h-3 w-3 shrink-0 text-[var(--accent)]" />
-            <span className="truncate">strikefit / dashboard / live</span>
-          </span>
-          <span className="w-[2.625rem] shrink-0" />
-        </div>
+    <figure ref={viewRef} aria-labelledby="dashboard-demo-caption" className={`arena-demo min-w-0 ${alive ? "is-alive" : ""}`}>
+      <Reveal className="demo-hero">
+        <div ref={tilt} className="arena-demo-shell tilt relative">
+          {/* Ambient depth layers: continuous float / glow; paused off-screen and under reduced motion */}
+          <div className="arena-demo-ambient pointer-events-none absolute inset-0 overflow-hidden rounded-2xl" aria-hidden>
+            <span className="arena-demo-glow" />
+            <span className="arena-demo-orb arena-demo-orb-a" />
+            <span className="arena-demo-orb arena-demo-orb-b" />
+            <span className="arena-demo-orb arena-demo-orb-c" />
+          </div>
 
-        {/* the stage is absolute so its unscaled 600px never widens the column; the box takes its scaled height */}
-        <div ref={boxRef} className="relative min-w-0 overflow-hidden bg-[var(--bg)]" style={{ height: stageH * scale }}>
-          <div ref={stage} className="absolute left-0 top-0 origin-top-left" style={{ width: STAGE_W, transform: `scale(${scale || 1})`, visibility: scale ? "visible" : "hidden" }}>
-            <MockDashboard view={shownView} tip={shownTip} />
-            {!reduced && cursor && (
-              <div className="pointer-events-none absolute inset-0 z-20">
-                <Cursor pos={cursor} clicks={clicks} trail />
-                <Cursor pos={cursor} clicks={clicks} />
+          {/* grid-cols-1 = minmax(0, 1fr): the address bar's nowrap text must not set a minimum width for the hero column */}
+          <div
+            ref={frame}
+            aria-hidden
+            className="arena-demo-frame pointer-events-none relative grid select-none grid-cols-1 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[0_30px_60px_-25px_rgb(30_58_138/0.35),0_12px_24px_-12px_rgb(16_24_40/0.12)]"
+          >
+            {/* window chrome */}
+            <div className="flex items-center gap-3 border-b border-[var(--border)] bg-[var(--surface-muted)] px-4 py-2.5">
+              <span className="flex shrink-0 gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-[var(--border-strong)]" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[var(--border-strong)]" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[var(--border-strong)]" />
+              </span>
+              <span className="mx-auto flex min-w-0 max-w-xs flex-1 items-center justify-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs font-semibold text-[var(--muted)]">
+                <Icon name="live" className="arena-demo-live-icon h-3 w-3 shrink-0 text-[var(--accent)]" />
+                <span className="truncate">strikefit / dashboard / live</span>
+              </span>
+              <span className="w-[2.625rem] shrink-0" />
+            </div>
+
+            {/* the stage is absolute so its unscaled 600px never widens the column; the box takes its scaled height */}
+            <div ref={boxRef} className="relative min-w-0 overflow-hidden bg-[var(--bg)]" style={{ height: stageH * scale }}>
+              <div ref={stage} className="absolute left-0 top-0 origin-top-left" style={{ width: STAGE_W, transform: `scale(${scale || 1})`, visibility: scale ? "visible" : "hidden" }}>
+                <MockDashboard view={shownView} tip={shownTip} />
+                {!reduced && cursor && (
+                  <div className="pointer-events-none absolute inset-0 z-20">
+                    <Cursor pos={cursor} clicks={clicks} trail />
+                    <Cursor pos={cursor} clicks={clicks} />
+                  </div>
+                )}
               </div>
-            )}
+            </div>
           </div>
         </div>
-      </div>
+      </Reveal>
 
       <figcaption id="dashboard-demo-caption" className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-1">
         <span className="t-kicker text-[var(--ink-secondary)]">Live dashboard preview</span>
