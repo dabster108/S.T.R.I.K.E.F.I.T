@@ -19,6 +19,7 @@ import CalorieInsights from "../components/fitness/CalorieInsights.jsx";
 import EventList from "../components/sessions/EventList.jsx";
 import { OverviewChallenges } from "../components/engage/Challenges.jsx";
 import ActivityFeed from "../components/engage/ActivityFeed.jsx";
+import Reveal from "../motion/Reveal.jsx";
 
 // The Overview below its headline figures: challenges, calories, charts, per-level and recent lists. DashboardView loads this
 // chunk only when the visitor scrolls near it (LazyBlock), so the first screen does not wait for about a dozen chart and list modules.
@@ -145,25 +146,30 @@ export default function OverviewMore({ sessions, stats, levels, recs, trend, ope
   const recent = useMemo(() => sessions.slice(0, 5), [sessions]); // the battles listed under "Recent battles"
   const pbBySession = useRecordFlags(recent); // which of them set a personal best (the PB chip)
   return (
-    <div>
+    <div className="overview-scroll">
       {/* 02: today's challenges (per player) and the activity feed (everyone) */}
       <SectionRule index="02" title="Today · challenges and activity" className="mt-12" />
-      <div className="mt-4 grid items-start gap-6 xl:grid-cols-12">
-        <div className="min-w-0 xl:col-span-7">
-          <OverviewChallenges />
+      <Reveal>
+        <div className="mt-4 grid items-start gap-6 xl:grid-cols-12">
+          <div className="min-w-0 xl:col-span-7">
+            <OverviewChallenges />
+          </div>
+          <ActivityFeed className="xl:col-span-5" />
         </div>
-        <ActivityFeed className="xl:col-span-5" />
-      </div>
+      </Reveal>
 
       {/* 03: site-wide calorie insights */}
       <SectionRule index="03" title="Calorie insights · all players" className="mt-12" />
-      <div className="mt-4">
-        <CalorieInsights />
-      </div>
+      <Reveal>
+        <div className="mt-4">
+          <CalorieInsights />
+        </div>
+      </Reveal>
 
       {/* 03: the primary chart with one supporting panel */}
       <SectionRule index="04" title="Score and outcomes" className="mt-12" />
-      <div className="mt-4 grid gap-6 xl:grid-cols-12">
+      <Reveal>
+        <div className="mt-4 grid gap-6 xl:grid-cols-12">
         <Card className="overflow-hidden xl:col-span-8">
           <CardHeader
             title="Score trend"
@@ -188,45 +194,50 @@ export default function OverviewMore({ sessions, stats, levels, recs, trend, ope
             ))}
           </dl>
         </Card>
-      </div>
+        </div>
+      </Reveal>
 
       {/* 03: fixed 14-day window, independent of the range filter */}
       <SectionRule index="05" title="Last 14 days · every level" className="mt-12" />
-      <div className="mt-4">
-        <ActivityCards />
-      </div>
+      <Reveal>
+        <div className="mt-4">
+          <ActivityCards />
+        </div>
+      </Reveal>
 
       {/* 04: totals as a ledger, then levels and records side by side at different widths */}
       <SectionRule index="06" title="Combat" className="mt-12" />
-      <FigureStrip
-        className="mt-4"
-        items={[
-          { label: "Points earned", value: formatNumber(stats.totalScore), sub: `across ${formatNumber(stats.sessions)} battle${stats.sessions === 1 ? "" : "s"}`, lead: true },
-          { label: "Hits landed", value: formatNumber(stats.totalHits) },
-          { label: "Damage dealt", value: formatNumber(stats.totalDamage) },
-          { label: "Taps / swings", value: formatNumber(stats.totalTaps) },
-        ]}
-      />
-      {noHitData && (
-        <p className="mt-2 rounded-lg bg-[var(--warn-soft)] px-4 py-2 text-xs font-semibold text-[var(--warn-ink)]">
-          Some battles arrived with 0 hits/damage (recorded before hits were reported).
-        </p>
-      )}
-      <div className="mt-6 grid gap-6 xl:grid-cols-12">
-        <Card className="overflow-hidden xl:col-span-5">
-          <CardHeader title="By level" subtitle="Average score per difficulty" />
-          <LevelBars rows={levels} />
-        </Card>
-        <Card className="overflow-hidden xl:col-span-7">
-          <CardHeader title="Personal records" subtitle="Click a record to open that battle" />
-          <ul className="divide-y divide-[var(--border)]">
-            <RecordRow lead label="Highest score" session={recs.highScore} value={formatNumber(recs.highScore?.score)} onOpen={openSession} />
-            <RecordRow label="Fastest victory" session={recs.fastestWin} value={formatDuration(recs.fastestWin?.durationSec)} onOpen={openSession} />
-            <RecordRow label="Most hits" session={recs.mostHits} value={formatNumber(recs.mostHits?.hitCount)} onOpen={openSession} />
-            <RecordRow label="Most damage" session={recs.mostDamage} value={formatNumber(recs.mostDamage?.damageDealt)} onOpen={openSession} />
-          </ul>
-        </Card>
-      </div>
+      <Reveal>
+        <FigureStrip
+          className="mt-4"
+          items={[
+            { label: "Points earned", value: formatNumber(stats.totalScore), sub: `across ${formatNumber(stats.sessions)} battle${stats.sessions === 1 ? "" : "s"}`, lead: true },
+            { label: "Hits landed", value: formatNumber(stats.totalHits) },
+            { label: "Damage dealt", value: formatNumber(stats.totalDamage) },
+            { label: "Taps / swings", value: formatNumber(stats.totalTaps) },
+          ]}
+        />
+        {noHitData && (
+          <p className="mt-2 rounded-lg bg-[var(--warn-soft)] px-4 py-2 text-xs font-semibold text-[var(--warn-ink)]">
+            Some battles arrived with 0 hits/damage (recorded before hits were reported).
+          </p>
+        )}
+        <div className="mt-6 grid gap-6 xl:grid-cols-12">
+          <Card className="overflow-hidden xl:col-span-5">
+            <CardHeader title="By level" subtitle="Average score per difficulty" />
+            <LevelBars rows={levels} />
+          </Card>
+          <Card className="overflow-hidden xl:col-span-7">
+            <CardHeader title="Personal records" subtitle="Click a record to open that battle" />
+            <ul className="divide-y divide-[var(--border)]">
+              <RecordRow lead label="Highest score" session={recs.highScore} value={formatNumber(recs.highScore?.score)} onOpen={openSession} />
+              <RecordRow label="Fastest victory" session={recs.fastestWin} value={formatDuration(recs.fastestWin?.durationSec)} onOpen={openSession} />
+              <RecordRow label="Most hits" session={recs.mostHits} value={formatNumber(recs.mostHits?.hitCount)} onOpen={openSession} />
+              <RecordRow label="Most damage" session={recs.mostDamage} value={formatNumber(recs.mostDamage?.damageDealt)} onOpen={openSession} />
+            </ul>
+          </Card>
+        </div>
+      </Reveal>
 
       {/* 05 */}
       <SectionRule
@@ -239,7 +250,8 @@ export default function OverviewMore({ sessions, stats, levels, recs, trend, ope
           </Link>
         }
       />
-      <div className="mt-4 grid gap-6 xl:grid-cols-12">
+      <Reveal>
+        <div className="mt-4 grid gap-6 xl:grid-cols-12">
         <Card className="overflow-hidden xl:col-span-8">
           <CardHeader title="Recent battles" subtitle="Newest first" />
           {sessions.length ? (
@@ -271,7 +283,8 @@ export default function OverviewMore({ sessions, stats, levels, recs, trend, ope
             <EmptyState icon="live" title="Quiet for now" description="Session starts, hits and results stream in here." />
           )}
         </Card>
-      </div>
+        </div>
+      </Reveal>
     </div>
   );
 }
