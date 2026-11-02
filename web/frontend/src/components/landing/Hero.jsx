@@ -176,7 +176,7 @@ export default function Hero({ status }) {
 
         {/* offset below the headline and pushed past the container edge on wide screens */}
         <div ref={art} className="mx-auto w-full max-w-md lg:col-span-5 lg:mx-0 lg:mt-14 lg:max-w-none lg:-mr-6 xl:-mr-20">
-          <div className="fade-up relative" style={{ "--d": "300ms" }}>
+          <div className="relative">
             <SwingFx />
             <DashboardDemo />
           </div>
