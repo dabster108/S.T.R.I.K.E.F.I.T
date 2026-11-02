@@ -454,8 +454,11 @@
 /* ---------------------------------------------------------------- landing */
 /* <Reveal> (motion/Reveal.jsx): opacity + a 12 px rise, once, when it scrolls into view. */
 .m-reveal {
+  --m-x: 0px;
+  --m-y: var(--motion-rise);
+  --m-scale: 1;
   opacity: 0;
-  transform: translate3d(0, var(--motion-rise), 0);
+  transform: translate3d(var(--m-x), var(--m-y), 0) scale(var(--m-scale));
   transition:
     opacity var(--motion-slow) var(--motion-ease),
     transform var(--motion-slow) var(--motion-ease);
@@ -463,7 +466,57 @@
 }
 .m-reveal.is-visible {
   opacity: 1;
-  transform: none;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+.m-reveal.from-left {
+  --m-x: -28px;
+  --m-y: 0px;
+}
+.m-reveal.from-right {
+  --m-x: 28px;
+  --m-y: 0px;
+}
+.m-reveal.from-top {
+  --m-x: 0px;
+  --m-y: calc(var(--motion-rise) * -1);
+}
+.m-reveal.from-bottom {
+  --m-x: 0px;
+  --m-y: var(--motion-rise);
+}
+.m-reveal.from-scale {
+  --m-x: 0px;
+  --m-y: 0px;
+  --m-scale: 0.97;
+}
+
+/* Slower, more noticeable entrance for hero landing sections that need stronger stage presence. */
+.m-reveal.reveal-slow {
+  transition-duration: 680ms, 680ms;
+  transition-timing-function: cubic-bezier(0.2, 0.9, 0.22, 1), cubic-bezier(0.2, 0.9, 0.22, 1);
+}
+.m-reveal.from-left.reveal-slow {
+  --m-x: -40px;
+}
+.m-reveal.from-right.reveal-slow {
+  --m-x: 40px;
+}
+.m-reveal.from-top.reveal-slow {
+  --m-y: -24px;
+}
+
+/* Overview / dashboard section rules: the divider line grows once the Reveal becomes visible. */
+.m-reveal .section-rule-line {
+  transform: scaleX(0.35);
+  transform-origin: left center;
+  transition: transform var(--motion-slow) var(--motion-ease);
+  transition-delay: calc(var(--m-delay, 0ms) + 80ms);
+}
+.m-reveal.is-visible .section-rule-line {
+  transform: scaleX(1);
+}
+.overview-scroll {
+  scroll-margin-top: calc(var(--nav-h) + 1rem);
 }
 
 /* <Spotlight> / [data-spotlight] (motion/spotlight.js): a soft highlight that follows the cursor inside a card. The highlight is
@@ -1301,6 +1354,10 @@
     transform: none;
   }
 
+  .m-reveal .section-rule-line {
+    transform: none;
+  }
+
   .line-mask > span,
   .word {
     transform: none;
@@ -1372,6 +1429,10 @@
 }
 :root[data-calm] .m-reveal {
   opacity: 1;
+  transform: none;
+  transition: none;
+}
+:root[data-calm] .m-reveal .section-rule-line {
   transform: none;
   transition: none;
 }
@@ -1685,6 +1746,217 @@
   .m-reveal.demo-hero {
     opacity: 1;
     transform: none;
+    transition: none;
+  }
+}
+
+/* ── Landing Live Arena preview (DashboardDemo): hover depth + continuous ambient motion ── */
+.arena-demo-shell {
+  position: relative;
+  border-radius: 1rem;
+  transition: filter var(--motion-base) var(--motion-ease);
+}
+.arena-demo-frame {
+  transition:
+    border-color var(--motion-base) var(--motion-ease),
+    box-shadow 420ms var(--motion-ease),
+    transform 420ms var(--motion-ease);
+}
+.arena-demo-ambient {
+  z-index: 0;
+  pointer-events: none;
+}
+.arena-demo-frame {
+  z-index: 1;
+}
+.arena-demo-glow {
+  position: absolute;
+  inset: -18%;
+  background:
+    radial-gradient(circle at 22% 18%, rgb(37 99 235 / 0.22), transparent 42%),
+    radial-gradient(circle at 82% 72%, rgb(59 130 246 / 0.16), transparent 46%),
+    radial-gradient(circle at 50% 100%, rgb(16 185 129 / 0.1), transparent 40%);
+  opacity: 0.55;
+  filter: blur(8px);
+  animation: arena-glow-drift 14s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+.arena-demo-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(22px);
+  opacity: 0.42;
+  will-change: transform;
+}
+.arena-demo-orb-a {
+  left: 8%;
+  top: 12%;
+  width: 7.5rem;
+  height: 7.5rem;
+  background: rgb(37 99 235 / 0.35);
+  animation: arena-orb-up 9.5s ease-in-out infinite;
+}
+.arena-demo-orb-b {
+  right: 6%;
+  bottom: 10%;
+  width: 9rem;
+  height: 9rem;
+  background: rgb(96 165 250 / 0.28);
+  animation: arena-orb-down 11s ease-in-out infinite;
+  animation-delay: -3.2s;
+}
+.arena-demo-orb-c {
+  left: 42%;
+  top: 58%;
+  width: 5.5rem;
+  height: 5.5rem;
+  background: rgb(16 185 129 / 0.2);
+  animation: arena-orb-cross 12.5s ease-in-out infinite;
+  animation-delay: -5s;
+}
+@keyframes arena-glow-drift {
+  from { transform: translate3d(-2%, -1%, 0) scale(1); opacity: 0.45; }
+  to { transform: translate3d(3%, 2%, 0) scale(1.06); opacity: 0.7; }
+}
+@keyframes arena-orb-up {
+  0%, 100% { transform: translate3d(0, 14px, 0); }
+  50% { transform: translate3d(10px, -20px, 0); }
+}
+@keyframes arena-orb-down {
+  0%, 100% { transform: translate3d(0, -12px, 0); }
+  50% { transform: translate3d(-12px, 18px, 0); }
+}
+@keyframes arena-orb-cross {
+  0%, 100% { transform: translate3d(-8px, 8px, 0); }
+  50% { transform: translate3d(12px, -14px, 0); }
+}
+
+/* Premium hover: fine pointers only (touch stays calm; no sticky hover). */
+@media (hover: hover) and (pointer: fine) {
+  .arena-demo:hover .arena-demo-frame {
+    border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+    box-shadow:
+      0 36px 70px -28px rgb(30 58 138 / 0.45),
+      0 16px 28px -14px rgb(16 24 40 / 0.14),
+      0 0 0 1px rgb(37 99 235 / 0.08);
+  }
+  .arena-demo:hover .arena-demo-glow {
+    opacity: 0.85;
+    animation-duration: 8s;
+  }
+  .arena-demo:hover .arena-demo-orb {
+    opacity: 0.58;
+  }
+  .arena-demo:hover .arena-stat {
+    transform: translate3d(0, -2px, 0);
+  }
+  .arena-demo:hover .arena-chart-card {
+    transform: translate3d(0, -3px, 0);
+  }
+  .arena-demo:hover .arena-live-pill {
+    box-shadow: 0 0 0 4px rgb(16 185 129 / 0.12);
+  }
+}
+
+.arena-stat,
+.arena-chart-card {
+  transition: transform 360ms var(--motion-ease), border-color var(--motion-base) var(--motion-ease), box-shadow var(--motion-base) var(--motion-ease);
+}
+.arena-demo-rise {
+  animation: motion-rise var(--motion-slow) var(--motion-ease) both;
+  animation-delay: var(--d, 0ms);
+}
+.arena-demo-sheen {
+  background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 0.35) 48%, transparent 62%);
+  background-size: 220% 100%;
+  opacity: 0;
+  mix-blend-mode: soft-light;
+}
+.arena-demo.is-alive .arena-demo-sheen {
+  opacity: 0.55;
+  animation: arena-sheen 7.5s ease-in-out infinite;
+}
+@keyframes arena-sheen {
+  0%, 18%, 100% { background-position: 120% 0; opacity: 0.2; }
+  45%, 58% { background-position: -20% 0; opacity: 0.55; }
+}
+
+.arena-demo-scan {
+  z-index: 1;
+}
+.arena-demo-scan-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 28%;
+  background: linear-gradient(to bottom, transparent, rgb(37 99 235 / 0.08), transparent);
+  transform: translate3d(0, -120%, 0);
+  opacity: 0;
+}
+.arena-demo.is-alive .arena-demo-scan-line {
+  opacity: 1;
+  animation: arena-scan 5.8s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+}
+@keyframes arena-scan {
+  0%, 12% { transform: translate3d(0, -120%, 0); }
+  55%, 100% { transform: translate3d(0, 280%, 0); }
+}
+
+.arena-demo-dot-hot {
+  filter: drop-shadow(0 0 6px rgb(37 99 235 / 0.55));
+}
+.arena-demo-live-icon {
+  animation: arena-live-icon 2.4s ease-in-out infinite;
+}
+@keyframes arena-live-icon {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.65; transform: scale(0.92); }
+}
+
+/* Pause continuous motion when off-screen (saves CPU) or when not marked alive. */
+.arena-demo:not(.is-alive) .arena-demo-glow,
+.arena-demo:not(.is-alive) .arena-demo-orb,
+.arena-demo:not(.is-alive) .arena-demo-sheen,
+.arena-demo:not(.is-alive) .arena-demo-scan-line,
+.arena-demo:not(.is-alive) .arena-demo-live-icon {
+  animation-play-state: paused;
+}
+
+:root[data-calm] .arena-demo-glow,
+:root[data-calm] .arena-demo-orb,
+:root[data-calm] .arena-demo-sheen,
+:root[data-calm] .arena-demo-scan-line,
+:root[data-calm] .arena-demo-live-icon,
+:root[data-calm] .arena-demo-rise {
+  animation: none !important;
+}
+:root[data-calm] .arena-demo-glow,
+:root[data-calm] .arena-demo-orb,
+:root[data-calm] .arena-demo-sheen {
+  opacity: 0;
+}
+:root[data-calm] .arena-stat,
+:root[data-calm] .arena-chart-card {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arena-demo-glow,
+  .arena-demo-orb,
+  .arena-demo-sheen,
+  .arena-demo-scan-line,
+  .arena-demo-live-icon,
+  .arena-demo-rise {
+    animation: none !important;
+  }
+  .arena-demo-glow,
+  .arena-demo-orb,
+  .arena-demo-sheen {
+    opacity: 0;
+  }
+  .arena-stat,
+  .arena-chart-card,
+  .arena-demo-frame {
     transition: none;
   }
 }
