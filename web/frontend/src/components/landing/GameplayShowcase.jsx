@@ -129,7 +129,7 @@ export default function GameplayShowcase() {
         One fight, start to finish. Pick a moment to see it from the player&apos;s side.
       </SectionHead>
 
-      <Reveal from="top" delay={120} className="reveal-slow mt-12 lg:mt-16">
+      <Reveal from="top" delay={180} className="reveal-slow mt-12 lg:mt-16">
         <div
           ref={viewRef}
           className="grid gap-5 lg:grid-cols-12 lg:gap-10"
