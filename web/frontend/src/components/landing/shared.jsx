@@ -8,8 +8,8 @@ export const THESIS = "Design, Development, and Evaluation of a Virtual Reality-
 
 export const card = "rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-card)]";
 
-// The one Reveal now lives in motion/ (opacity + a 12 px rise, once). `from` (left / right / scale) used to pick a direction per
-// call site; the whole site now rises the same way, so it is accepted and ignored.
+// The one Reveal lives in motion/ (opacity + movement, once). It supports optional directional `from` presets
+// for sections that benefit from side/top entrance cues.
 export { Reveal };
 
 // "01 ── The problem": the section number and kicker that open every landing section.
@@ -29,10 +29,10 @@ export function Kicker({ index, children, className = "" }) {
 
 // layout "stack": kicker, title, lede in one narrow column.
 // layout "split": title on the left seven columns, lede bottom-aligned on the right five.
-export function SectionHead({ id, index, eyebrow, title, children, layout = "stack", className = "" }) {
+export function SectionHead({ id, index, eyebrow, title, children, layout = "stack", className = "", from }) {
   if (layout === "split") {
     return (
-      <Reveal className={`grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-10 ${className}`}>
+      <Reveal from={from} className={`grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-10 ${className}`}>
         <div className="lg:col-span-7">
           <Kicker index={index}>{eyebrow}</Kicker>
           <h2 id={id} className="t-h2 mt-5 text-[var(--ink)]">
@@ -44,7 +44,7 @@ export function SectionHead({ id, index, eyebrow, title, children, layout = "sta
     );
   }
   return (
-    <Reveal className={`max-w-2xl ${className}`}>
+    <Reveal from={from} className={`max-w-2xl ${className}`}>
       <Kicker index={index}>{eyebrow}</Kicker>
       <h2 id={id} className="t-h2 mt-5 text-[var(--ink)]">
         {title}
