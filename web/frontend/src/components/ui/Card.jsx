@@ -1,3 +1,5 @@
+import Reveal from "../../motion/Reveal.jsx";
+
 // spotlight: the cursor-following highlight (motion/Spotlight). On by default for cards that clip their own content
 // (overflow-hidden), where the highlight cannot spill past the rounded corners; pass spotlight={false} to opt out.
 export function Card({ as: Tag = "section", className = "", spotlight, children, ...rest }) {
@@ -43,15 +45,16 @@ export function PageHeader({ eyebrow, title, description, actions, leading }) {
 }
 
 // "02 ── Trend ─────────── aside": numbered section divider for long dashboard pages.
+// Fades/rises into view once (same Reveal language as the landing page).
 export function SectionRule({ index, title, aside, id, className = "" }) {
   return (
-    <div className={`flex items-center gap-3 ${className}`}>
+    <Reveal className={`flex items-center gap-3 ${className}`}>
       {index && <span className="t-index">{index}</span>}
       <h2 id={id} className="t-kicker shrink-0 text-[var(--ink-secondary)]">
         {title}
       </h2>
-      <span className="h-px min-w-6 flex-1 bg-[var(--border)]" aria-hidden />
+      <span className="section-rule-line h-px min-w-6 flex-1 bg-[var(--border)]" aria-hidden />
       {aside && <div className="flex shrink-0 items-center gap-2">{aside}</div>}
-    </div>
+    </Reveal>
   );
 }
