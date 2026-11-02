@@ -459,6 +459,7 @@
   --m-scale: 1;
   opacity: 0;
   transform: translate3d(var(--m-x), var(--m-y), 0) scale(var(--m-scale));
+  will-change: transform, opacity;
   transition:
     opacity var(--motion-slow) var(--motion-ease),
     transform var(--motion-slow) var(--motion-ease);
