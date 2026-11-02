@@ -125,11 +125,11 @@ export default function GameplayShowcase() {
 
   return (
     <section id="gameplay" aria-labelledby="gameplay-title" className="mx-auto max-w-6xl px-4 pb-24 pt-24 sm:px-6 lg:pb-32 lg:pt-32">
-      <SectionHead id="gameplay-title" index="03" eyebrow="Gameplay" title="Inside the headset" layout="split">
+      <SectionHead id="gameplay-title" index="03" eyebrow="Gameplay" title="Inside the headset" layout="split" from="top" className="reveal-slow">
         One fight, start to finish. Pick a moment to see it from the player&apos;s side.
       </SectionHead>
 
-      <Reveal className="mt-12 lg:mt-16">
+      <Reveal from="top" delay={120} className="reveal-slow mt-12 lg:mt-16">
         <div
           ref={viewRef}
           className="grid gap-5 lg:grid-cols-12 lg:gap-10"
