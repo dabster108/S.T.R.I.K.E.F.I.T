@@ -18,14 +18,14 @@ function dateDaysAgo(days) {
 }
 
 const PLAYERS = [
-  { name: "Aarav Sharma", email: "aarav.sharma@example.com" },
-  { name: "Maya Patel", email: "maya.patel@example.com" },
-  { name: "Rohan Gurung", email: "rohan.gurung@example.com" },
+  { name: "Dikshanta", email: "dikshanta@example.com" },
+  { name: "Gaurav", email: "gaurav@example.com" },
+  { name: "Pratyush", email: "pratyush@example.com" },
 ];
 
 const SESSIONS = [
   {
-    id: "seed-session-aarav-001",
+    id: "seed-session-dikshanta-001",
     playerName: PLAYERS[0].name,
     level: "Easy",
     outcome: "victory",
@@ -43,7 +43,7 @@ const SESSIONS = [
     fullSwings: 16,
   },
   {
-    id: "seed-session-maya-001",
+    id: "seed-session-gaurav-001",
     playerName: PLAYERS[1].name,
     level: "Medium",
     outcome: "victory",
@@ -61,7 +61,7 @@ const SESSIONS = [
     fullSwings: 20,
   },
   {
-    id: "seed-session-rohan-001",
+    id: "seed-session-pratyush-001",
     playerName: PLAYERS[2].name,
     level: "Hard",
     outcome: "defeat",
@@ -82,34 +82,34 @@ const SESSIONS = [
 
 const EVENTS = [
   {
-    id: "seed-event-aarav-hit-001",
+    id: "seed-event-dikshanta-hit-001",
     sessionId: SESSIONS[0].id,
     type: "hit",
     playerName: SESSIONS[0].playerName,
-    message: "Aarav lands a solid strike",
+    message: "Dikshanta lands a solid strike",
     payload: { swingSpeed: 7.1, damage: 15.3, level: "Easy" },
     at: isoDaysAgo(4, 9),
   },
   {
-    id: "seed-event-maya-hit-001",
+    id: "seed-event-gaurav-hit-001",
     sessionId: SESSIONS[1].id,
     type: "hit",
     playerName: SESSIONS[1].playerName,
-    message: "Maya pushes combo",
+    message: "Gaurav pushes combo",
     payload: { swingSpeed: 8.4, damage: 19.1, level: "Medium" },
     at: isoDaysAgo(3, 10),
   },
   {
-    id: "seed-event-rohan-hit-001",
+    id: "seed-event-pratyush-hit-001",
     sessionId: SESSIONS[2].id,
     type: "hit",
     playerName: SESSIONS[2].playerName,
-    message: "Rohan attempts recovery",
+    message: "Pratyush attempts recovery",
     payload: { swingSpeed: 6.8, damage: 12.7, level: "Hard" },
     at: isoDaysAgo(2, 11),
   },
   {
-    id: "seed-event-rohan-end-001",
+    id: "seed-event-pratyush-end-001",
     sessionId: SESSIONS[2].id,
     type: "session_end",
     playerName: SESSIONS[2].playerName,
