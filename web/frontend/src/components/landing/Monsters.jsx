@@ -12,7 +12,7 @@ const INTRO_BY_KEY = {
   Hard: levelFor(3)?.intro || "",
 };
 
-function MonsterRow({ l, side = "left", delay = 0 }) {
+function MonsterRow({ l, side = "left", delay = 0, index }) {
   const from = side === "left" ? "left" : "right";
   const portraitOrder = side === "left" ? "lg:order-1" : "lg:order-2";
   const contentOrder = side === "left" ? "lg:order-2" : "lg:order-1";
@@ -23,7 +23,10 @@ function MonsterRow({ l, side = "left", delay = 0 }) {
           <MonsterPortrait level={l.key} size="md" />
         </div>
         <div className={`${contentOrder} text-center lg:col-span-8 lg:text-left`}>
-          <p className="t-kicker text-[var(--accent-strong)]">{MONSTER_LABEL[l.key]}</p>
+          <p className="t-kicker text-[var(--accent-strong)]">
+            <span className="mr-2 text-[var(--muted)]">{String(index).padStart(2, "0")}</span>
+            {MONSTER_LABEL[l.key]}
+          </p>
           <h3 className="mt-2 text-2xl font-extrabold tracking-tight text-[var(--ink)]">
             {l.monster}
             <span className="ml-2 text-base font-bold text-[var(--muted)]">{l.name}</span>
@@ -51,11 +54,11 @@ export default function Monsters() {
       <SectionHead id="monsters-title" index="03" eyebrow="Know your enemy" title="Three guardians, three different fights" from="left" layout="split" className="reveal-slow">
         Each one is the real in-game model, with its own chapter identity and weapon style.
       </SectionHead>
-      <div className="mt-10 space-y-4 lg:space-y-5">
-        <MonsterRow l={Easy} side="left" delay={60} />
-        <MonsterRow l={Medium} side="right" delay={120} />
-        <MonsterRow l={Hard} side="left" delay={180} />
-      </div>
+      <ol className="mt-10 space-y-4 lg:space-y-5">
+        <li><MonsterRow l={Easy} side="left" delay={60} index={1} /></li>
+        <li><MonsterRow l={Medium} side="right" delay={120} index={2} /></li>
+        <li><MonsterRow l={Hard} side="left" delay={180} index={3} /></li>
+      </ol>
       <Reveal delay={260} className="mt-8 text-center">
         <Link to="/monsters" data-cursor-text="Open" className="press inline-flex items-center gap-1.5 text-sm font-bold text-[var(--accent-strong)] hover:underline">
           See all three in full <Icon name="arrowRight" className="h-4 w-4" strokeWidth={2.6} />
