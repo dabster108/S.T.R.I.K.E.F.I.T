@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
 import { LEVELS } from "../../lib/game.js";
 import SwingDemo from "./SwingDemo.jsx";
@@ -19,7 +18,6 @@ const STEPS = [
 
 // One editorial block: the problem in three lines, then the pipeline with the interactive demo (replaces separate Problem + HowItWorks scroll).
 export default function LandingPitch() {
-  const [demo, setDemo] = useState({ level: "Easy", speed: 3.4 });
   return (
     <section id="why" aria-labelledby="why-title" className="border-y border-[var(--border)] bg-[var(--surface)]/70 backdrop-blur-sm">
       <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:grid lg:grid-cols-12 lg:gap-12 lg:py-24">
@@ -48,7 +46,7 @@ export default function LandingPitch() {
             <p className="t-h3 mt-2 text-[var(--ink)]">Four steps, one frame</p>
           </Reveal>
           <Reveal from="right" delay={80} className="reveal-slow mt-6">
-            <SwingDemo step={1} onChange={setDemo} />
+            <SwingDemo step={1} />
           </Reveal>
           <ol className="mt-6 grid gap-2 sm:grid-cols-2">
             {STEPS.map(([title, body], i) => (
