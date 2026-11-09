@@ -126,7 +126,7 @@ export default function GameplayShowcase() {
   return (
     <section id="gameplay" aria-labelledby="gameplay-title" className="mx-auto max-w-6xl px-4 pb-16 pt-16 sm:px-6 lg:pb-20 lg:pt-20">
       <SectionHead id="gameplay-title" index="02" eyebrow="Gameplay" title="Inside the headset" layout="split" from="top" className="reveal-slow">
-        One fight, start to finish. Pick a moment to see it from the player&apos;s side.
+        One Level 2 fight, start to finish. Pick a moment and see it from the player&apos;s side.
       </SectionHead>
 
       <Reveal from="top" delay={180} className="reveal-slow mt-12 lg:mt-16">
