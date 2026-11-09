@@ -7,7 +7,7 @@ import { prefersReducedMotion, calmStore } from "../hooks/motion.js";
 const FINE = "(hover: hover) and (pointer: fine)";
 const INTERACTIVE = 'a, button, [role="button"], summary, label, [data-cursor]';
 const NATIVE = 'input, textarea, select, [contenteditable="true"]';
-const LAG = [0.42, 0.22, 0.11, 0.055]; /* lens, shadow A, shadow B, ghost */
+const LAG = [0.38, 0.18, 0.09, 0.045]; /* lens, shadow A, shadow B, ghost — longer trail on fast moves */
 
 export default function Cursor() {
   const nodes = useRef([]);
