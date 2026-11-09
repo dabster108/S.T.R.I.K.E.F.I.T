@@ -4,8 +4,8 @@
 
 :root {
   /* surfaces & ink — warm neutral gray (Claude / chat-app paper) */
-  --bg: #f4f3ee;
-  --bg-deep: #ecebe6;
+  --bg: #f3f1ea;
+  --bg-deep: #ebe8e0;
   --surface: #f1f0ea;
   --surface-muted: #e9e8e1;
   --border: #d1d0c8;
