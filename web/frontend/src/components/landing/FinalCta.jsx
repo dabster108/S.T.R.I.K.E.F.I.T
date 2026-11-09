@@ -73,6 +73,12 @@ export function Footer() {
             </li>
             <li className="flex items-baseline gap-3">
               <span className="t-index w-5 text-[var(--muted)]">{String(SECTIONS.length + 2).padStart(2, "0")}</span>
+              <Link to="/practice" className={link}>
+                Practice a swing
+              </Link>
+            </li>
+            <li className="flex items-baseline gap-3">
+              <span className="t-index w-5 text-[var(--muted)]">{String(SECTIONS.length + 3).padStart(2, "0")}</span>
               <Link to="/story" className={link}>
                 Story and guardians
               </Link>
