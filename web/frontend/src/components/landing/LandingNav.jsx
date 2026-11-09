@@ -95,7 +95,7 @@ export default function LandingNav({ live }) {
               {label}
             </a>
           ))}
-          <Link to="/practice" aria-current={pathname.startsWith("/practice") ? "page" : undefined} className="nav-link whitespace-nowrap rounded text-sm font-semibold text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent)]">
+          <Link to="/practice" data-cursor-text="Try" aria-current={pathname.startsWith("/practice") ? "page" : undefined} className="nav-link whitespace-nowrap rounded text-sm font-semibold text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent)]">
             Practice
           </Link>
           <Link to="/monsters" aria-current={pathname.startsWith("/monsters") ? "page" : undefined} className="nav-link hidden rounded text-sm font-semibold text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent)] xl:inline">
