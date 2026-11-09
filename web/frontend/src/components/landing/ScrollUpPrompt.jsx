@@ -19,13 +19,13 @@ export default function ScrollUpPrompt() {
     };
     const scheduleHide = () => {
       clearHide();
-      hideTimer.current = setTimeout(() => setShow(false), 2200);
+      hideTimer.current = setTimeout(() => setShow(false), 1800);
     };
     const onScroll = () => {
       const y = window.scrollY;
       const goingUp = y < lastY - 14;
       const goingDown = y > lastY + 8;
-      if (y < 260) {
+      if (y < 320) {
         setShow(false);
       } else if (goingUp) {
         setShow(true);
