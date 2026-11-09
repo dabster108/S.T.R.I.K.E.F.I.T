@@ -11,7 +11,7 @@ function Count({ value, start }) {
 // One number leads; the other two sit beside it on a rule.
 function Figures({ s, start }) {
   return (
-    <div className={`${card} grid overflow-hidden md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]`}>
+    <div className={`${card} grid overflow-hidden md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]`} role="group" aria-label="Live session totals">
       <div className="relative p-7 sm:p-9">
         <p className="t-kicker">Sessions played</p>
         <p className="t-figure mt-5 text-[var(--ink)]">
