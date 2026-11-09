@@ -20,12 +20,16 @@ export function FinalCta() {
           <div className="relative flex flex-col gap-3 sm:flex-row lg:col-span-5 lg:flex-col lg:items-stretch">
             <Link
               to="/dashboard"
+              data-cursor-text="Open"
+              aria-label="Open the dashboard"
               className="press inline-flex items-center justify-between gap-6 rounded-xl bg-white px-5 py-3.5 text-[0.95rem] font-bold text-[var(--accent-strong)] shadow-lg hover:bg-[var(--accent-soft)] focus-visible:outline-white"
             >
               Open the dashboard <Icon name="arrowRight" className="h-4 w-4" strokeWidth={2.4} />
             </Link>
             <Link
               to="/dashboard/live"
+              data-cursor-text="Live"
+              aria-label="Open live arena dashboard"
               className="press inline-flex items-center justify-between gap-6 rounded-xl border border-white/40 bg-white/10 px-5 py-3.5 text-[0.95rem] font-bold text-white backdrop-blur hover:bg-white/20 focus-visible:outline-white"
             >
               Live Arena <Icon name="live" className="h-4 w-4" />
