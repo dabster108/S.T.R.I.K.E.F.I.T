@@ -36,8 +36,13 @@ export default function ScrollUpPrompt() {
       lastY = y;
     };
     window.addEventListener("scroll", onScroll, { passive: true });
+    const onKey = (e) => {
+      if (e.key === "Escape") setShow(false);
+    };
+    window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("keydown", onKey);
       clearHide();
     };
   }, []);
@@ -52,6 +57,7 @@ export default function ScrollUpPrompt() {
       <button
         type="button"
         onClick={goTop}
+        aria-label="Back to top"
         data-cursor-text="Top"
         className="press inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)]/95 px-3.5 py-1.5 text-xs font-bold text-[var(--ink)] shadow-[var(--shadow-lift)] backdrop-blur"
       >
