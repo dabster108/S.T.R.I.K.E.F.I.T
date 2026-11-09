@@ -27,7 +27,7 @@ export default function HeroThree() {
 
     const knot = new THREE.Mesh(
       new THREE.TorusKnotGeometry(0.85, 0.11, 100, 14),
-      new THREE.MeshBasicMaterial({ color: 0x0a0a0a, wireframe: true, transparent: true, opacity: 0.14 })
+      new THREE.MeshBasicMaterial({ color: 0x0a0a0a, wireframe: true, transparent: true, opacity: 0.18 })
     );
     scene.add(knot);
 
@@ -75,6 +75,10 @@ export default function HeroThree() {
       mx = ((e.clientX - r.left) / r.width - 0.5) * 2;
       my = ((e.clientY - r.top) / r.height - 0.5) * 2;
     };
+    const onLeave = () => {
+      mx = 0;
+      my = 0;
+    };
 
     const io = new IntersectionObserver(([it]) => {
       visible = it.isIntersecting;
@@ -103,7 +107,8 @@ export default function HeroThree() {
 
     resize();
     raf = requestAnimationFrame(tick);
-    window.addEventListener("pointermove", onMove, { passive: true });
+    el.addEventListener("pointermove", onMove, { passive: true });
+    el.addEventListener("pointerleave", onLeave);
     window.addEventListener("resize", resize);
     document.addEventListener("visibilitychange", apply);
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -115,7 +120,8 @@ export default function HeroThree() {
     return () => {
       running.current = false;
       cancelAnimationFrame(raf);
-      window.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerleave", onLeave);
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", apply);
       mq.removeEventListener("change", apply);
