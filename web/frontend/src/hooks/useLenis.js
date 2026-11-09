@@ -61,14 +61,28 @@ export function useLenis(enabled = true) {
       if (reduced) stop();
       else start();
     };
+    const onVisibility = () => {
+      if (document.hidden) {
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
+      } else if (lenis && !raf && !reduced) {
+        const loop = (t) => {
+          lenis.raf(t);
+          raf = requestAnimationFrame(loop);
+        };
+        raf = requestAnimationFrame(loop);
+      }
+    };
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     mq.addEventListener("change", on);
     const unsub = calmStore.subscribe(on);
+    document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
       alive = false;
       mq.removeEventListener("change", on);
       unsub();
+      document.removeEventListener("visibilitychange", onVisibility);
       stop();
     };
   }, [enabled]);
