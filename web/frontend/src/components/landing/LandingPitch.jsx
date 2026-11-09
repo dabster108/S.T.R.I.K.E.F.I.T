@@ -4,9 +4,9 @@ import SwingDemo from "./SwingDemo.jsx";
 import { Reveal, SectionHead, card } from "./shared.jsx";
 
 const PAINS = [
-  ["Gestures, not effort", "A flick registers the same as a full-body swing in most VR games."],
-  ["The lazy move wins", "Scores rise without measuring how hard you actually moved."],
-  ["Effort goes unrewarded", "When fitness is the goal, unmetered effort stops feeling worth it."],
+  ["Gestures, not effort", "Most VR games score a flick the same as a full-body swing."],
+  ["The lazy move wins", "If the tracker only sees a pose, the easiest motion is the winning one."],
+  ["Effort goes unrewarded", "When the point is exercise, unmetered effort stops feeling worth it."],
 ];
 
 const STEPS = [
