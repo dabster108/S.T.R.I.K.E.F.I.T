@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useScroll } from "../../hooks/motion.js";
 import { buttonClass } from "../ui/Button.jsx";
 import Icon from "../ui/Icon.jsx";
@@ -45,6 +45,7 @@ export function Brand() {
 }
 
 export default function LandingNav({ live }) {
+  const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const header = useRef(null);
   const bar = useRef(null);
@@ -94,10 +95,10 @@ export default function LandingNav({ live }) {
               {label}
             </a>
           ))}
-          <Link to="/practice" className="nav-link whitespace-nowrap rounded text-sm font-semibold text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent)]">
+          <Link to="/practice" aria-current={pathname.startsWith("/practice") ? "page" : undefined} className="nav-link whitespace-nowrap rounded text-sm font-semibold text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent)]">
             Practice
           </Link>
-          <Link to="/monsters" className="nav-link hidden rounded text-sm font-semibold text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent)] xl:inline">
+          <Link to="/monsters" aria-current={pathname.startsWith("/monsters") ? "page" : undefined} className="nav-link hidden rounded text-sm font-semibold text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent)] xl:inline">
             Monsters
           </Link>
         </nav>
