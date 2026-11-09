@@ -25,7 +25,7 @@ export function useLenis(enabled = true) {
       const { default: Lenis } = await import("lenis");
       if (!alive || reduced) return;
       lenis = new Lenis({
-        duration: 1.35,
+        duration: 1.2,
         easing: (t) => Math.min(1, 1.001 - 2 ** (-10 * t)),
         smoothWheel: true,
         syncTouch: false,
