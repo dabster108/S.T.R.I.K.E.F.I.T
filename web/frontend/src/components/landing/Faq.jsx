@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { LEVELS } from "../../lib/game.js";
 import { Reveal } from "./shared.jsx";
 
@@ -28,16 +29,19 @@ const QA = [
   ],
 ];
 
-export default function Faq() {
+const QA_SHORT = QA.slice(0, 3);
+
+export default function Faq({ compact = false }) {
+  const items = compact ? QA_SHORT : QA;
   return (
-    <section aria-labelledby="faq-title" className="mx-auto max-w-3xl px-4 pb-24 pt-4 sm:px-6">
+    <section id="faq" aria-labelledby="faq-title" className="mx-auto max-w-3xl px-4 pb-24 pt-4 sm:px-6">
       <Reveal>
         <h2 id="faq-title" className="t-h2 text-[var(--ink)]">
           Questions
         </h2>
       </Reveal>
       <Reveal delay={80} className="mt-8 divide-y divide-[var(--border)] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-card)]">
-        {QA.map(([q, a]) => (
+        {items.map(([q, a]) => (
           <details key={q} className="group">
             <summary className="press flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-left text-base font-bold text-[var(--ink)] hover:bg-[var(--surface-muted)] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent)] [&::-webkit-details-marker]:hidden">
               {q}
@@ -49,6 +53,15 @@ export default function Faq() {
           </details>
         ))}
       </Reveal>
+      {compact && (
+        <Reveal delay={120} className="mt-4 text-center text-sm font-semibold text-[var(--muted)]">
+          Headset safety, calories, and storage{" "}
+          <Link to="/dashboard/guide" className="font-bold text-[var(--accent)] hover:underline">
+            in the user guide
+          </Link>
+          .
+        </Reveal>
+      )}
     </section>
   );
 }

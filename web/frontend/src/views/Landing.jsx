@@ -3,8 +3,10 @@ import { warmUp } from "../lib/api.js";
 import LandingNav from "../components/landing/LandingNav.jsx";
 import Hero from "../components/landing/Hero.jsx";
 import TechMarquee from "../components/landing/TechMarquee.jsx";
+import ScrollUpPrompt from "../components/landing/ScrollUpPrompt.jsx";
 import { Footer } from "../components/landing/FinalCta.jsx";
 import { useLiveStatus } from "../components/landing/shared.jsx";
+import { useLenis } from "../hooks/useLenis.js";
 
 const loadRest = () => import("./LandingRest.jsx");
 const Rest = lazy(loadRest);
@@ -42,12 +44,14 @@ function useRestWanted() {
 export default function Landing() {
   const status = useLiveStatus();
   const restWanted = useRestWanted();
+  useLenis(true);
   useEffect(() => {
     document.title = "STRIKEFIT · Swing harder, hit harder";
     warmUp();
   }, []);
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
+    <div className="studio-shell relative min-h-screen text-[var(--ink)]">
+      <ScrollUpPrompt />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-[var(--surface)] focus:px-3 focus:py-2 focus:font-semibold focus:shadow-lg"
@@ -55,7 +59,7 @@ export default function Landing() {
         Skip to content
       </a>
       <LandingNav live={status?.state === "live"} />
-      <main id="main">
+      <main id="main" className="landing-flow">
         <Hero status={status} />
         <TechMarquee />
         {/* Placeholder keeps the page the height of a screen below the hero until the sections mount (nothing visible shifts). */}

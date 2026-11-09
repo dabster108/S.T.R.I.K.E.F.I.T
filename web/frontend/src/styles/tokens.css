@@ -1,105 +1,129 @@
-/* STRIKEFIT design tokens — the one source of colours, type, radii and shadows.
-   Everything here is the existing blue-and-white design (commit 120b74e). New
-   names only point at shades that design already used (its Tailwind gray /
-   blue / amber / rose / emerald / red scales). Never add a new font or a dark
-   theme. */
+/* STRIKEFIT design tokens — colours, type, radii, shadows.
+   Studio register (default): warm greige paper, near-black ink, tight Inter display type (Layers of Time / Atelier feel).
+   Cards stay slightly lighter than the page so charts and tables read crisply. Blue accent = game telemetry only, not the page wash. */
 
 :root {
-  /* surfaces & ink (original) */
-  --bg: #f3f4f6;
-  --surface: #ffffff;
-  --surface-muted: #f9fafb;
-  --border: #e5e7eb;
-  --border-strong: #d1d5db;
-  --ink: #111827;
-  --ink-secondary: #374151;
-  /* gray-600 (was gray-500, which fell below WCAG AA on --bg): 7.6:1 on white, 6.9:1 on --bg */
-  --muted: #4b5563;
+  /* surfaces & ink — warm neutral gray (Claude / chat-app paper) */
+  --bg: #f4f3ee;
+  --bg-deep: #ecebe6;
+  --surface: #f1f0ea;
+  --surface-muted: #e9e8e1;
+  --border: #d1d0c8;
+  --border-strong: #bbb9af;
+  --ink: #0a0a0a;
+  --ink-secondary: #2c2c2a;
+  --muted: #5a5a56;
+  --ink-inverse: #f5f5f2;
+  --tooltip-bg: #0a0a0a;
 
-  /* accent (original) */
+  /* editorial accent dot (header metadata) */
+  --studio-dot: #e91e8c;
+
+  /* navy stack — CTA bands, live arena moments, dark chips */
+  --navy-950: #060a14;
+  --navy-900: #0a1020;
+  --navy-800: #0f172a;
+  --navy-700: #16203a;
+
+  /* game accent (unchanged thresholds / charts) */
   --accent: #2563eb;
   --accent-strong: #1d4ed8;
-  --accent-soft: #eff6ff;
-  --accent-ring: #bfdbfe;
+  --accent-soft: #e8eef8;
+  --accent-ring: #c5d4f0;
 
-  /* the same blue scale the tier colours use, for gradients and glows */
   --blue-100: #dbeafe;
   --blue-300: #93c5fd;
   --blue-400: #60a5fa;
   --blue-500: #3b82f6;
   --blue-800: #1e40af;
   --blue-900: #1e3a8a;
-  --accent-glow: rgb(37 99 235 / 0.35);
+  --accent-glow: rgb(37 99 235 / 0.28);
 
-  /* status (original) — always shown with an icon or label */
   --good: #059669;
-  --good-soft: #ecfdf5;
+  --good-soft: #e8f5f0;
   --warn: #d97706;
-  --warn-soft: #fffbeb;
+  --warn-soft: #faf6eb;
   --bad: #dc2626;
-  --bad-soft: #fef2f2;
-  --bad-ink: #b91c1c; /* red text on --bad-soft: 6.5:1 (--bad itself is 4.4:1 there) */
-  /* text on white / soft fills: emerald-700 and amber-700 of the same scales.
-     --good (3.8:1) and --warn (3.2:1) stay for dots, bars and icons only. */
+  --bad-soft: #fceeee;
+  --bad-ink: #b91c1c;
   --good-ink: #047857;
   --warn-ink: #b45309;
 
-  /* charts (original grid + existing palette shades) */
-  --grid: #eef0f3;
-  --skeleton: #e9ebef;
-  --level-1: #2563eb; /* = accent; Level 1 badge family (blue/sky) */
-  --level-2: #d97706; /* = warn;  Level 2 badge family (amber) */
-  --level-3: #e11d48; /* rose-600; Level 3 badge family (rose) */
+  --grid: #d9d8d1;
+  --skeleton: #d4d3cb;
+  --level-1: #2563eb;
+  --level-2: #d97706;
+  --level-3: #e11d48;
   --hp-player: #2563eb;
   --hp-monster: #e11d48;
-  --hp-player-trail: #bfdbfe; /* blue-200 */
-  --hp-monster-trail: #fecdd3; /* rose-200 */
-  --tier-tap: #60a5fa; /* blue-400 */
-  --tier-light: #3b82f6; /* blue-500 */
-  --tier-medium: #1d4ed8; /* blue-700 */
-  --tier-full: #1e3a8a; /* blue-900 */
+  --hp-player-trail: #bfdbfe;
+  --hp-monster-trail: #fecdd3;
+  --tier-tap: #60a5fa;
+  --tier-light: #3b82f6;
+  --tier-medium: #1d4ed8;
+  --tier-full: #1e3a8a;
 
-  /* type (Inter everywhere, self-hosted: see fonts.css; only weights 500 to 800 are used) */
+  /* type — Inter everywhere; display scale uses extrabold tight tracking (no third-party display font) */
   --font-ui: "Inter", "Inter Fallback", system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-ui);
   --fw-body: 500;
   --fw-label: 600;
   --fw-title: 700;
   --fw-heading: 800;
-  --fs-display: clamp(2.6rem, 1.55rem + 4.6vw, 5rem);
-  --fs-h2: clamp(1.9rem, 1.35rem + 2.2vw, 3rem);
+  --fs-display: clamp(2.75rem, 1.4rem + 5.8vw, 5.75rem);
+  --fs-h2: clamp(2rem, 1.3rem + 2.6vw, 3.35rem);
   --fs-h1: clamp(1.65rem, 1.35rem + 1.2vw, 2.25rem);
   --fs-h3: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
   --fs-stat: clamp(1.75rem, 1.5rem + 0.9vw, 2.25rem);
-  --tracking-tight: -0.025em;
-  --tracking-tighter: -0.035em;
+  --tracking-tight: -0.03em;
+  --tracking-tighter: -0.045em;
 
-  /* shape */
-  --radius-sm: 6px; /* rounded-md: segmented items, level badges */
-  --radius: 8px; /* rounded-lg: buttons, inputs, nav items */
-  --radius-lg: 12px; /* rounded-xl: brand mark, tooltips, inner panels */
-  --radius-xl: 16px; /* rounded-2xl: cards, stat tiles */
-  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04);
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-  --shadow-lift: 0 12px 28px -12px rgb(16 24 40 / 0.18), 0 4px 10px -4px rgb(16 24 40 / 0.08);
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --shadow-card: 0 1px 0 rgb(10 10 10 / 0.04), 0 1px 2px rgb(10 10 10 / 0.06);
+  --shadow-sm: 0 1px 2px 0 rgb(10 10 10 / 0.06);
+  --shadow-lg: 0 12px 24px -8px rgb(10 10 10 / 0.12), 0 4px 8px -4px rgb(10 10 10 / 0.08);
+  --shadow-lift: 0 16px 36px -14px rgb(10 10 10 / 0.16), 0 6px 12px -6px rgb(10 10 10 / 0.08);
   --shadow-glow: 0 8px 24px -6px var(--accent-glow);
 
-  /* motion: one vocabulary (motion/tokens.js holds the same numbers; motion.test.js keeps them equal) */
-  --motion-fast: 150ms; /* fades, hover feedback, route cross-fade */
-  --motion-base: 250ms; /* popovers, small reveals */
-  --motion-slow: 400ms; /* entrances, chart draws */
+  --motion-fast: 150ms;
+  --motion-base: 250ms;
+  --motion-slow: 400ms;
   --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --motion-stagger: 60ms; /* between siblings */
-  --motion-rise: 12px; /* how far an entrance travels */
+  --motion-stagger: 60ms;
+  --motion-rise: 12px;
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  /* legacy names, now aliases of the above */
   --ease-out: var(--motion-ease);
   --dur-fast: var(--motion-fast);
   --dur: var(--motion-base);
   --dur-slow: var(--motion-slow);
 
-  /* layout (original) */
   --sidebar-w: 15rem;
   --sidebar-w-collapsed: 4.5rem;
   --nav-h: 4rem;
+
+  --grad-brand: linear-gradient(135deg, var(--blue-400) 0%, var(--accent) 45%, var(--blue-900) 100%);
+}
+
+/* Dark islands (footer CTA, optional cards) — not the default page */
+.theme-dark {
+  --bg: var(--navy-900);
+  --bg-deep: var(--navy-950);
+  --surface: var(--navy-800);
+  --surface-muted: var(--navy-700);
+  --border: rgb(148 163 184 / 0.18);
+  --border-strong: rgb(148 163 184 / 0.32);
+  --ink: #f8fafc;
+  --ink-secondary: #cbd5e1;
+  --muted: #94a3b8;
+  --accent: #60a5fa;
+  --accent-strong: #93c5fd;
+  --accent-soft: rgb(96 165 250 / 0.14);
+  --accent-ring: rgb(96 165 250 / 0.38);
+  --grid: rgb(148 163 184 / 0.14);
+  --skeleton: rgb(148 163 184 / 0.16);
+  color: var(--ink);
+  color-scheme: dark;
 }

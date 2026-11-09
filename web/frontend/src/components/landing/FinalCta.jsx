@@ -8,7 +8,7 @@ export function FinalCta() {
   return (
     <section aria-labelledby="cta-title" className="px-4 pb-16 pt-4 sm:px-6">
       <Reveal from="scale" className="mx-auto max-w-6xl">
-        <div className="cta-band grid gap-10 rounded-3xl px-6 py-12 shadow-[0_30px_60px_-30px_rgb(30_58_138/0.6)] sm:px-10 sm:py-14 lg:grid-cols-12 lg:items-end lg:px-14 lg:py-16">
+        <div className="cta-band theme-dark grid gap-10 rounded-3xl px-6 py-12 shadow-[0_30px_60px_-30px_rgb(10_10_10/0.35)] sm:px-10 sm:py-14 lg:grid-cols-12 lg:items-end lg:px-14 lg:py-16">
           <div className="pointer-events-none absolute inset-0 opacity-25" aria-hidden style={{ backgroundImage: "radial-gradient(rgb(255 255 255 / 0.5) 1px, transparent 1px)", backgroundSize: "22px 22px" }} />
           <div className="relative lg:col-span-7">
             <p className="t-kicker text-[var(--blue-100)]">The dashboard</p>

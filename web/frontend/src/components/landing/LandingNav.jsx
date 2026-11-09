@@ -6,13 +6,11 @@ import Icon from "../ui/Icon.jsx";
 
 // In page order: the story the landing tells.
 export const SECTIONS = [
-  ["problem", "Problem"],
-  ["how", "How it works"],
+  ["why", "Why"],
   ["gameplay", "Play"],
-  ["levels", "Levels"],
-  ["monsters", "Story"],
-  ["numbers", "Numbers"],
-  ["thesis", "Thesis"],
+  ["monsters", "Monsters"],
+  ["numbers", "Data"],
+  ["faq", "FAQ"],
 ];
 
 // Which section is under the middle of the viewport (for aria-current on the nav).
@@ -40,7 +38,7 @@ function useActiveSection() {
 export function Brand() {
   return (
     <span className="flex items-center gap-2.5">
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent)] text-sm font-extrabold text-white shadow-[var(--shadow-glow)]" aria-hidden>SF</span>
+      <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--ink)] bg-[var(--ink)] text-sm font-extrabold text-[var(--surface)]" aria-hidden>SF</span>
       <span className="text-[0.95rem] font-extrabold tracking-tight text-[var(--ink)]">STRIKEFIT</span>
     </span>
   );

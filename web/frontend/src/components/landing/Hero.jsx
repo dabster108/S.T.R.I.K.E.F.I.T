@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
 import { LEVELS } from "../../lib/game.js";
 import { useMagnetic, useParallax } from "../../hooks/motion.js";
@@ -6,6 +7,8 @@ import Icon from "../ui/Icon.jsx";
 import { usePauseOffscreen } from "../../motion/usePauseOffscreen.js";
 import DashboardDemo from "./DashboardDemo.jsx";
 import SwingTicker from "./SwingTicker.jsx";
+
+const HeroThree = lazy(() => import("../../motion/HeroThree.jsx"));
 
 const LINES = [
   ["Swing", "harder."],
@@ -26,7 +29,7 @@ function LivePill({ status }) {
   const live = status.state === "live";
   const text = live ? (status.count === 1 ? "A fight is being played right now" : `${status.count} fights are being played right now`) : "The arena is open · no fight right now";
   const cls = `fade-up inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ring-inset backdrop-blur ${
-    live ? "bg-[var(--good-soft)] text-[var(--good-ink)] ring-emerald-200 hover:bg-emerald-100" : "bg-white/80 text-[var(--ink-secondary)] ring-[var(--border)]"
+    live ? "bg-[var(--good-soft)] text-[var(--good-ink)] ring-emerald-200 hover:bg-emerald-100" : "bg-[var(--surface)] text-[var(--ink-secondary)] ring-[var(--border)]"
   }`;
   const inner = (
     <>
@@ -104,27 +107,21 @@ export default function Hero({ status }) {
   const pause = usePauseOffscreen(); // the drifting gradient and the dashboard preview stop while the hero is scrolled away
   let w = 0;
   return (
-    <section ref={pause} id="top" aria-labelledby="hero-title" className="relative -mt-[var(--nav-h)] overflow-hidden bg-[var(--surface)] pt-[var(--nav-h)]">
+    <section ref={pause} id="top" aria-labelledby="hero-title" className="hero-studio relative -mt-[var(--nav-h)] overflow-hidden bg-transparent pt-[var(--nav-h)]">
+      <Suspense fallback={null}>
+        <HeroThree />
+      </Suspense>
       <div ref={bg} className="pointer-events-none absolute inset-0" aria-hidden>
-        <div className="blob left-[55%] top-[-12%] h-[34rem] w-[34rem] bg-[var(--accent-ring)] opacity-70" />
-        <div className="blob blob-b left-[-10%] top-[30%] h-[26rem] w-[26rem] bg-[var(--blue-100)] opacity-90" />
-        <div className="blob blob-c left-[70%] top-[45%] h-[22rem] w-[22rem] bg-[var(--blue-300)] opacity-35" />
-        <div
-          className="absolute inset-0 opacity-80"
-          style={{
-            backgroundImage: "radial-gradient(circle at 1px 1px, var(--border-strong) 1.1px, transparent 1.6px)",
-            backgroundSize: "26px 26px",
-            maskImage: "radial-gradient(ellipse 70% 60% at 50% 35%, #000 20%, transparent 75%)",
-            WebkitMaskImage: "radial-gradient(ellipse 70% 60% at 50% 35%, #000 20%, transparent 75%)",
-          }}
-        />
+        <div className="hero-studio-axis absolute left-[18%] top-0 h-full w-px bg-[var(--border)] opacity-60" />
+        <div className="hero-studio-axis absolute left-1/2 top-[28%] h-px w-[min(72rem,120vw)] -translate-x-1/2 bg-[var(--border)] opacity-50" />
       </div>
 
       <div className="relative mx-auto grid max-w-6xl gap-16 px-4 pb-24 pt-12 sm:px-6 lg:grid-cols-12 lg:gap-8 lg:pb-28 lg:pt-20">
         <div className="lg:col-span-7">
           <p className="rise flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="t-kicker text-[var(--accent-strong)]">VR fitness research prototype</span>
-            <span className="h-px w-10 bg-[var(--accent-ring)]" aria-hidden />
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--studio-dot)]" aria-hidden />
+            <span className="t-kicker text-[var(--ink)]">VR fitness research prototype</span>
+            <span className="h-px w-10 bg-[var(--border-strong)]" aria-hidden />
             <span className="t-kicker">Meta Quest 2</span>
           </p>
           <h1 id="hero-title" className="t-display mt-6 text-[var(--ink)]">
@@ -134,7 +131,7 @@ export default function Hero({ status }) {
                   const i = w++;
                   return (
                     <span key={word + i} className="word-mask mr-[0.22em] last:mr-0">
-                      <span className={`word ${li === 1 ? "bg-gradient-to-r from-[var(--accent)] to-[var(--blue-900)] bg-clip-text text-transparent" : ""}`} style={{ "--w": i }}>
+                      <span className={`word ${li === 1 ? "text-[var(--accent-strong)]" : ""}`} style={{ "--w": i }}>
                         {word}
                       </span>
                     </span>
@@ -149,12 +146,12 @@ export default function Hero({ status }) {
           </p>
           <div className="fade-up mt-8 flex flex-wrap items-center gap-3" style={{ "--d": "480ms" }}>
             <Magnetic>
-              <Link to="/dashboard" className={buttonClass("primary", "lg")}>
+              <Link to="/dashboard" data-cursor-text="Open" className={buttonClass("primary", "lg")}>
                 Open the dashboard <Icon name="arrowRight" className="h-4 w-4" strokeWidth={2.4} />
               </Link>
             </Magnetic>
             <Magnetic>
-              <Link to="/dashboard/live" className={buttonClass("secondary", "lg", "glow")}>
+              <Link to="/dashboard/live" data-cursor-text="Live" className={buttonClass("secondary", "lg", "glow")}>
                 <Icon name="play" className="h-4 w-4" strokeWidth={2.2} /> Watch the live arena
               </Link>
             </Magnetic>

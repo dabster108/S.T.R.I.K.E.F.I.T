@@ -230,9 +230,9 @@ public static class MenuSceneBuilder
     // group), so nothing can collapse at runtime.
     static System.Collections.Generic.Dictionary<string, Button> BuildHome(RectTransform content, MainMenuController mc, System.Collections.Generic.List<HomeButton> buttons)
     {
-        const float width = 1000f, btnW = 450f, btnH = 92f, gap = 14f, colGap = 30f, titleH = 112f, nameH = 46f, hintH = 34f, pad = 26f;
-        int rows = (buttons.Count + 1) / 2;
-        float h = pad + titleH + 6f + nameH + 22f + rows * btnH + (rows - 1) * gap + 20f + hintH + pad;
+        const float width = 1000f, btnW = 450f, btnH = 92f, gap = 14f, colGap = 30f, titleH = 112f, nameH = 46f, hintH = 34f, disclaimerH = 104f, pad = 26f;
+an        int rows = (buttons.Count + 1) / 2;
+        float h = pad + titleH + 6f + nameH + 22f + rows * btnH + (rows - 1) * gap + 16f + hintH + 12f + disclaimerH + pad;
         var page = PageRoot(content, "HomePage");
         var panel = MenuUi.Panel(page, "Panel", Vector2.zero, new Vector2(width, h), PagePanel);
         panel.raycastTarget = false;
@@ -251,8 +251,26 @@ public static class MenuSceneBuilder
             result[b.name] = MenuUi.MakeButton(page, b.name, b.label, 46, b.color, new Vector2(x, by), new Vector2(btnW, btnH));
         }
         y -= (rows - 1) * (btnH + gap);           // the last row's centre
-        y -= btnH * 0.5f + 20f + hintH * 0.5f;
+        y -= btnH * 0.5f + 16f + hintH * 0.5f;
         MenuUi.Label(page, "Hint", "Point with the right controller, pull the trigger. B goes back.", 24, HintColor, TextAnchor.MiddleCenter, new Vector2(0f, y), new Vector2(width - 20f, hintH));
+        y -= hintH * 0.5f + 12f + disclaimerH * 0.5f;
+
+        // Ethics and privacy disclosure: visible on the first screen where consent happens (Start Game).
+        var box = MenuUi.Panel(page, "EthicsDisclaimer", new Vector2(0f, y), new Vector2(width - 70f, disclaimerH), new Color(0.05f, 0.08f, 0.14f, 0.94f));
+        box.raycastTarget = false;
+        var iconBg = MenuUi.Panel(box.transform, "IconBg", new Vector2(-440f, 0f), new Vector2(56f, 56f), new Color(0.12f, 0.2f, 0.34f, 1f));
+        iconBg.raycastTarget = false;
+        MenuUi.Label(iconBg.transform, "Icon", "i", 36, new Color(0.92f, 0.95f, 1f), TextAnchor.MiddleCenter, Vector2.zero, new Vector2(56f, 56f), FontStyle.Bold);
+        MenuUi.Label(
+            box.transform,
+            "EthicsText",
+            "Ethics & Privacy: STRIKEFIT stores gameplay telemetry (player name, hits, swing speed, score, duration and health bars) to power progress and research views. It is not medical advice or diagnosis. By pressing Start Game you consent to this data use.",
+            22,
+            new Color(0.87f, 0.9f, 0.97f),
+            TextAnchor.MiddleLeft,
+            new Vector2(26f, 0f),
+            new Vector2(width - 210f, disclaimerH - 16f)
+        );
         mc.homePage = page.gameObject;
         return result;
     }

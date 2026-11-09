@@ -145,13 +145,21 @@ function FightTimeline({ video, time }) {
   };
 
   return (
-    <div className="mt-3 sm:mt-4">
+    <div className="fight-strip mt-3 sm:mt-4">
+      <div className="fight-strip-head flex items-center justify-between gap-2">
+        <span className="fight-strip-label t-kicker">Fight timeline</span>
+        <span className="fight-strip-time text-[0.68rem] font-bold tabular-nums text-[var(--muted)]">
+          {time.toFixed(1)}s / {dur.toFixed(1)}s
+        </span>
+      </div>
       {/* progress rail */}
-      <div className="relative h-1 rounded-full bg-[var(--surface-muted)]" aria-hidden>
+      <div className="fight-rail relative mt-2 h-2 rounded-full bg-[var(--surface-muted)]" aria-hidden>
+        <span className="fight-rail-glow absolute inset-0 rounded-full" />
         <div
-          className="h-full rounded-full bg-[var(--accent)]"
+          className="fight-fill h-full rounded-full bg-[var(--accent)]"
           style={{ width: `${progress * 100}%` }}
         />
+        <span className="fight-scan" style={{ left: `${progress * 100}%` }} />
         {TIMELINE.markers.map((m, i) => {
           const meta = MARKER_META[m.type] ?? MARKER_META.hit;
           const pct = (m.t / dur) * 100;
@@ -162,13 +170,15 @@ function FightTimeline({ video, time }) {
               aria-hidden
               onClick={() => seek(m.t)}
               style={{ left: `${pct}%`, background: meta.color }}
-              className={`absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full ring-2 transition-transform hover:scale-125 ${i === active ? "scale-125 ring-[var(--accent)]" : "ring-[var(--surface)]"}`}
+              className={`fight-node absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full ring-2 transition-transform hover:scale-125 ${
+                i === active ? "fight-node-active scale-125 ring-[var(--accent)]" : "ring-[var(--surface)]"
+              }`}
             />
           );
         })}
       </div>
       {/* one Tab stop; the arrow keys (and Home / End) move between moments, Enter or Space jumps the clip there */}
-      <div role="toolbar" aria-label="Jump to a moment in the clip" onKeyDown={onKey} className="mt-2 flex flex-wrap gap-x-1.5 gap-y-1">
+      <div role="toolbar" aria-label="Jump to a moment in the clip" onKeyDown={onKey} className="fight-pills mt-3 flex flex-wrap gap-2">
         {TIMELINE.markers.map((m, i) => {
           const meta = MARKER_META[m.type] ?? MARKER_META.hit;
           return (
@@ -181,7 +191,9 @@ function FightTimeline({ video, time }) {
               disabled={!video}
               aria-label={`${m.label}, jump to ${m.t.toFixed(1)} s`}
               aria-current={i === active ? "true" : undefined}
-              className={`press flex min-h-6 items-center gap-1 rounded-md px-2 py-1 text-[0.7rem] font-bold tabular-nums transition-colors ${i === active ? "bg-[var(--accent-soft)] text-[var(--accent-strong)]" : "text-[var(--muted)] hover:text-[var(--ink-secondary)]"}`}
+              className={`fight-pill press flex min-h-7 items-center gap-1.5 rounded-md px-2.5 py-1 text-[0.7rem] font-bold tabular-nums transition-colors ${
+                i === active ? "fight-pill-active bg-[var(--accent-soft)] text-[var(--accent-strong)]" : "text-[var(--muted)] hover:text-[var(--ink-secondary)]"
+              }`}
             >
               <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: meta.color }} aria-hidden />
               {m.label}
@@ -319,7 +331,7 @@ export default function DemoShowcase() {
         </Reveal>
 
         {/* space reserved from the first frame; shown once the clip loads */}
-        <div className={`mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3.5 shadow-[var(--shadow-card)] sm:px-5 sm:py-4 ${hasClip ? "" : "invisible"}`} aria-hidden={!hasClip}>
+        <div className={`mt-4 fight-at-glance rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3.5 shadow-[var(--shadow-card)] sm:px-5 sm:py-4 ${hasClip ? "" : "invisible"}`} aria-hidden={!hasClip}>
           <h3 className="t-kicker mb-2">Fight at a glance</h3>
           <FightTimeline video={hasClip ? video : null} time={time} />
         </div>

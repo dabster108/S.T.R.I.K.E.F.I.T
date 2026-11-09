@@ -4,6 +4,7 @@ import Landing from "./views/Landing.jsx";
 import { OverviewSkeleton } from "./components/ui/OverviewSkeleton.jsx";
 import DemoRibbon from "./demo/DemoRibbon.jsx";
 import { isDemo } from "./demo/mode.js";
+import PageChrome from "./components/layout/PageChrome.jsx";
 
 // The dashboard (charts, live stream, every inner page) is its own chunk, so the
 // public landing page never downloads it.
@@ -34,10 +35,10 @@ function DashboardFallback() {
 
 export default function App() {
   return (
-    <>
+    <PageChrome>
       {isDemo() && <DemoRibbon />}
       <AppRoutes />
-    </>
+    </PageChrome>
   );
 }
 
