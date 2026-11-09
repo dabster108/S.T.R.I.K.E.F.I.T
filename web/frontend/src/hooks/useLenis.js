@@ -35,6 +35,7 @@ export function useLenis(enabled = true) {
       });
       document.documentElement.classList.add("lenis", "lenis-scrolling");
       const onAnchor = (e) => {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
         const a = e.target.closest?.('a[href^="#"]');
         if (!a || a.getAttribute("href") === "#" || a.getAttribute("href") === "#top") return;
         const id = a.getAttribute("href").slice(1);
