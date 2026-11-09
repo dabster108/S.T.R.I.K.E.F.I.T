@@ -92,7 +92,7 @@ export function Footer() {
               ["/study", "Join the study"],
             ].map(([to, label]) => (
               <li key={to}>
-                <Link to={to} className={link}>
+                <Link to={to} data-cursor-text="Open" className={link}>
                   {label}
                 </Link>
               </li>
@@ -101,7 +101,7 @@ export function Footer() {
         </nav>
         <div className="lg:col-span-2">
           <p className={head}>Source</p>
-          <a href={GITHUB} target="_blank" rel="noreferrer" className={`${link} inline-flex items-center gap-1.5 text-sm`}>
+          <a href={GITHUB} target="_blank" rel="noreferrer" data-cursor-text="Repo" className={`${link} inline-flex items-center gap-1.5 text-sm`}>
             <Icon name="github" className="h-4 w-4" /> GitHub
           </a>
           <button type="button" onClick={() => setDemo(!isDemo())} className={`${link} mt-3 flex items-center gap-1.5 text-sm`} title="Runs the whole site on scripted data: no server or internet needed">
