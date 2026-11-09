@@ -141,8 +141,7 @@ export default function Hero({ status }) {
             ))}
           </h1>
           <p className="rise measure-tight mt-7 text-lg font-medium leading-relaxed text-[var(--ink-secondary)] sm:text-xl" style={{ "--d": "380ms" }}>
-            STRIKEFIT is a VR combat game where damage comes from how fast you actually swing. Flick your wrist and nothing happens; put your body into it
-            and the monster feels it.
+            Damage is the speed of your swing at impact. A wrist flick does nothing; a full-body hit is what the monster feels.
           </p>
           <div className="fade-up mt-8 flex flex-wrap items-center gap-3" style={{ "--d": "480ms" }}>
             <Magnetic>
