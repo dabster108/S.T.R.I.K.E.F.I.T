@@ -59,7 +59,7 @@ export default function Landing() {
         Skip to content
       </a>
       <LandingNav live={status?.state === "live"} />
-      <main id="main" className="landing-flow">
+      <main id="main" aria-label="Landing content" className="landing-flow">
         <Hero status={status} />
         <TechMarquee />
         {/* Placeholder keeps the page the height of a screen below the hero until the sections mount (nothing visible shifts). */}
