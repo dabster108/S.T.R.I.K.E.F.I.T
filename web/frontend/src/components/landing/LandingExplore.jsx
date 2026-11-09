@@ -3,10 +3,10 @@ import Icon from "../ui/Icon.jsx";
 import { Reveal, card } from "./shared.jsx";
 
 const MORE = [
-  { to: "/monsters", icon: "swords", title: "Levels & monsters", hint: "Three difficulties and guardians" },
-  { to: "/story", icon: "book", title: "Story mode", hint: "Progress that stays on the headset" },
-  { to: "/dashboard/lab", icon: "lab", title: "Thesis lab", hint: "Charts for the research write-up" },
-  { to: "/dashboard/guide", icon: "layers", title: "User guide", hint: "Damage tiers, calories, live arena" },
+  { to: "/monsters", icon: "swords", title: "Levels & monsters", hint: "How each guardian fights, and how to beat it" },
+  { to: "/story", icon: "book", title: "Story mode", hint: "Three chapters that stay on the headset" },
+  { to: "/dashboard/lab", icon: "lab", title: "Thesis lab", hint: "The charts used in the research write-up" },
+  { to: "/dashboard/guide", icon: "layers", title: "User guide", hint: "Damage tiers, calorie estimate, live arena" },
 ];
 
 // Replaces long on-page Levels, Combat, Story, Thesis, HowTo60 blocks with four deep links (Atelier-style “go further”).
