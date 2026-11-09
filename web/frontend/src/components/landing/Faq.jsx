@@ -29,7 +29,7 @@ const QA = [
   ],
 ];
 
-const QA_SHORT = QA.slice(0, 3);
+const QA_SHORT = QA.slice(0, 4);
 
 export default function Faq({ compact = false }) {
   const items = compact ? QA_SHORT : QA;
@@ -55,7 +55,7 @@ export default function Faq({ compact = false }) {
       </Reveal>
       {compact && (
         <Reveal delay={120} className="mt-4 text-center text-sm font-semibold text-[var(--muted)]">
-          Headset safety, calories, and storage{" "}
+          Calories and storage{" "}
           <Link to="/dashboard/guide" className="font-bold text-[var(--accent)] hover:underline">
             in the user guide
           </Link>
