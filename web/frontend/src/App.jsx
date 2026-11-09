@@ -25,7 +25,7 @@ const PracticeView = lazy(() => import("./views/PracticeView.jsx"));
 
 function DashboardFallback() {
   return (
-    <div className="min-h-screen bg-[var(--bg)] lg:pl-[var(--sidebar-w)]">
+    <div className="studio-shell relative min-h-screen bg-[var(--bg)] lg:pl-[var(--sidebar-w)]">
       <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
         <OverviewSkeleton />
       </div>
