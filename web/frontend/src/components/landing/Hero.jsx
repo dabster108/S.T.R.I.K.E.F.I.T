@@ -120,7 +120,7 @@ export default function Hero({ status }) {
         <div className="lg:col-span-7">
           <p className="rise flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="h-1.5 w-1.5 rounded-full bg-[var(--studio-dot)]" aria-hidden />
-            <span className="t-kicker text-[var(--ink)]">VR fitness research prototype</span>
+            <span className="t-kicker text-[var(--ink)]">Softwarica research prototype</span>
             <span className="h-px w-10 bg-[var(--border-strong)]" aria-hidden />
             <span className="t-kicker">Meta Quest 2</span>
           </p>
