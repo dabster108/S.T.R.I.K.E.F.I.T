@@ -158,7 +158,7 @@ function HeaderMenu() {
                 onClick={() => setCalm(!calm)}
                 className={`relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors ${calm ? "bg-[var(--accent)]" : "bg-[var(--border-strong)]"}`}
               >
-                <span className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform" style={{ transform: calm ? "translateX(20px)" : "translateX(0)" }} />
+                <span className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-[var(--surface)] shadow-sm transition-transform" style={{ transform: calm ? "translateX(20px)" : "translateX(0)" }} />
               </button>
             </label>
           </div>
