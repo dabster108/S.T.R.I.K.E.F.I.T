@@ -85,7 +85,7 @@ const SPECS = [
 function SpecStrip() {
   return (
     <div className="fade-up relative border-t border-[var(--border)] bg-[var(--surface)]/80" style={{ "--d": "620ms" }}>
-      <p className="mx-auto max-w-6xl px-4 pt-4 text-xs font-semibold text-[var(--muted)] sm:px-6">The game's own numbers, measured at the moment of impact</p>
+      <p className="mx-auto max-w-6xl px-4 pt-4 text-xs font-semibold text-[var(--muted)] sm:px-6">Level 1 thresholds, measured at the moment of impact</p>
       <dl className="mx-auto grid max-w-6xl grid-cols-2 px-4 sm:px-6 lg:grid-cols-4">
         {SPECS.map((s, i) => (
           <div key={s.label} className={`border-[var(--border)] py-5 pr-4 ${i ? "lg:pl-6" : ""} ${i % 2 ? "border-l pl-4" : ""} ${i === 2 ? "lg:border-l" : ""} ${i > 1 ? "border-t lg:border-t-0" : ""}`}>
