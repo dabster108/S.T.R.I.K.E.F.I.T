@@ -65,8 +65,15 @@ export default function LandingNav({ live }) {
         menuBtn.current?.focus();
       }
     };
+    const close = () => setOpen(false);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("hashchange", close);
+    window.addEventListener("popstate", close);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("hashchange", close);
+      window.removeEventListener("popstate", close);
+    };
   }, [open]);
 
   return (
