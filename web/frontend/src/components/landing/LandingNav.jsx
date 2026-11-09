@@ -95,11 +95,11 @@ export default function LandingNav({ live }) {
           </Link>
         </nav>
         <div className="ml-auto flex items-center gap-2 lg:ml-0">
-          <Link to="/dashboard/live" className={buttonClass("secondary", "md", "whitespace-nowrap max-sm:hidden")}>
+          <Link to="/dashboard/live" data-cursor-text="Live" className={buttonClass("secondary", "md", "whitespace-nowrap max-sm:hidden")}>
             <span className={`h-2 w-2 rounded-full ${live ? "status-live bg-[var(--good)]" : "bg-[var(--border-strong)]"}`} aria-hidden />
             Watch Live
           </Link>
-          <Link to="/dashboard" className={buttonClass("primary", "md", "whitespace-nowrap")}>
+          <Link to="/dashboard" data-cursor-text="Open" className={buttonClass("primary", "md", "whitespace-nowrap")}>
             <span className="sm:hidden">Dashboard</span>
             <span className="hidden sm:inline">Open Dashboard</span>
           </Link>
