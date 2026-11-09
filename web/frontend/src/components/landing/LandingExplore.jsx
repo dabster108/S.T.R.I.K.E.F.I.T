@@ -28,6 +28,7 @@ export default function LandingExplore() {
             <Link
               to={to}
               data-cursor-text="Open"
+              aria-label={`${title}: ${hint}`}
               className={`lift-card press ${card} flex items-center justify-between gap-4 px-5 py-4 hover:border-[var(--border-strong)]`}
             >
               <span className="flex items-start gap-3">
