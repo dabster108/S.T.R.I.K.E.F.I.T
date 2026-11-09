@@ -53,7 +53,12 @@ export default function ScrollUpPrompt() {
   };
 
   return (
-    <div className={`scroll-up-prompt fixed left-1/2 top-[calc(var(--nav-h)+0.6rem)] z-50 -translate-x-1/2 ${show ? "is-on" : ""}`} aria-hidden={!show}>
+    <div
+      role="status"
+      aria-live="polite"
+      className={`scroll-up-prompt fixed left-1/2 top-[calc(var(--nav-h)+0.6rem)] z-50 -translate-x-1/2 ${show ? "is-on" : ""}`}
+      aria-hidden={!show}
+    >
       <button
         type="button"
         onClick={goTop}
