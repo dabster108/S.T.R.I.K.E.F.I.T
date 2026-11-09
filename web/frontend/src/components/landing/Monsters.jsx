@@ -52,7 +52,7 @@ export default function Monsters() {
   return (
     <section id="monsters" aria-labelledby="monsters-title" className="mx-auto max-w-6xl border-y border-[var(--border)] bg-[var(--surface)]/60 px-4 py-16 sm:px-6 lg:py-20">
       <SectionHead id="monsters-title" index="03" eyebrow="Know your enemy" title="Three guardians, three different fights" from="left" layout="split" className="reveal-slow">
-        Each one is the real in-game model, with its own chapter identity and weapon style.
+        These are the Unity models from the headset. Each guardian has its own chapter line, weapon, and way of fighting.
       </SectionHead>
       <ol className="mt-10 space-y-4 lg:space-y-5">
         <li><MonsterRow l={Easy} side="left" delay={60} index={1} /></li>
