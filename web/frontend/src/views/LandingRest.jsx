@@ -15,13 +15,13 @@ export default function LandingRest() {
   }, []);
   return (
     <>
-      <LandingPitch />
-      <GameplayShowcase />
-      <Monsters />
-      <LiveNumbers />
-      <LandingExplore />
-      <Faq compact />
-      <FinalCta />
+      <div className="landing-step"><LandingPitch /></div>
+      <div className="landing-step"><GameplayShowcase /></div>
+      <div className="landing-step"><Monsters /></div>
+      <div className="landing-step"><LiveNumbers /></div>
+      <div className="landing-step"><LandingExplore /></div>
+      <div className="landing-step"><Faq compact /></div>
+      <div className="landing-step"><FinalCta /></div>
     </>
   );
 }

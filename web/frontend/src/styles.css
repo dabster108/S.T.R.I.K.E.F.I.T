@@ -2400,6 +2400,10 @@ html.lenis-scrolling .lenis.lenis-smooth {
   content-visibility: auto;
   contain-intrinsic-size: auto 720px;
 }
+.landing-step {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 760px;
+}
 
 /* scroll-up prompt: appears when the visitor changes direction upward and drops in from the top */
 .scroll-up-prompt {
