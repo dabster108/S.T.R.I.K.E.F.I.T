@@ -57,7 +57,7 @@ export default function TechMarquee() {
         <div className="flex shrink-0 items-center justify-between gap-6 border-b border-[var(--border)] px-4 py-4 sm:w-56 sm:flex-col sm:items-start sm:justify-center sm:gap-1 sm:border-b-0 sm:border-r sm:px-6 lg:w-[max(15rem,calc((100vw-72rem)/2+14rem))] lg:pl-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))]">
           <p className="t-kicker">Built with</p>
           <p className="text-sm font-bold text-[var(--ink-secondary)]">
-            <span className="tabular-nums">{String(TECH.length).padStart(2, "0")}</span> tools, headset to browser
+            <span className="tabular-nums">{String(TECH.length).padStart(2, "0")}</span> tools from Quest to this site
           </p>
         </div>
         <div className="marquee min-w-0 flex-1 overflow-hidden py-4" tabIndex={0} aria-label={`Technologies: ${TECH.map(([n]) => n).join(", ")}`}>
