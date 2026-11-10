@@ -151,3 +151,8 @@ Captures/Demo/
 
 # Local pre-change backups of scenes / prefabs / scripts (git history holds the same state once committed)
 Backups/
+
+# Web 3D sources (local FBX copies — too large for git; inventory documents paths)
+web/frontend/models-src/
+web/frontend/public/models/raw/
+web/docs/verify/
