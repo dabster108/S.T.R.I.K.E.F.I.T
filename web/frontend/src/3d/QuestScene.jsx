@@ -6,20 +6,21 @@ import * as THREE from "three";
 import { normalizeModel, hardenMaterials } from "./normalizeModel.js";
 import ProceduralHeadset from "./ProceduralHeadset.jsx";
 import FbxBoundary from "./FbxBoundary.jsx";
+import { HMD_FBX, HMD_TEX_BASE } from "./questAssets.js";
 import { useUiStore } from "../store/ui.js";
 
-/** Same FBX as `_SourceDownloads/Models/oculus-quest-2`. */
-const HMD_FBX = "/models-src/oculus-quest-2/quest2.fbx";
-const TEX_BASE = "/models-src/oculus-quest-2/textures/";
+/** Downscaled web maps (~1MB total). Skips 40MB+ normal maps that hitch the GPU. */
+const TEX_BASE = HMD_TEX_BASE;
 
 const TEX_CACHE = new Map();
 
 function tex(file, srgb) {
   const key = `${file}|${srgb}`;
   if (TEX_CACHE.has(key)) return TEX_CACHE.get(key);
-  const t = new THREE.TextureLoader().load(`${TEX_BASE}${encodeURIComponent(file)}`);
+  const t = new THREE.TextureLoader().load(`${TEX_BASE}${file}`);
   t.flipY = false;
   t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+  t.anisotropy = 4;
   TEX_CACHE.set(key, t);
   return t;
 }
@@ -30,12 +31,11 @@ function applyLocalMaps(root) {
     const name = (obj.name || "").toLowerCase();
     const isCtrl = name.includes("control");
     const isLens = /lens|eye|glass|screen|display/i.test(name);
-    const p = isCtrl ? "Oculus quest 2_uv_Controllers_" : "Oculus quest 2_uv_Headset_";
+    const p = isCtrl ? "q2_Controllers_" : "q2_Headset_";
 
     const mat = new THREE.MeshStandardMaterial({
       color: "#ffffff",
       map: tex(`${p}BaseColor.png`, true),
-      normalMap: tex(`${p}Normal.png`, false),
       roughnessMap: tex(`${p}Roughness.png`, false),
       metalnessMap: tex(`${p}Metallic.png`, false),
       metalness: isLens ? 0.05 : 0.2,
@@ -50,6 +50,8 @@ function applyLocalMaps(root) {
     }
 
     obj.material = mat;
+    obj.castShadow = false;
+    obj.receiveShadow = false;
   });
 }
 
@@ -147,7 +149,7 @@ export default function QuestScene({ scrollLinked = true }) {
       <directionalLight position={[-5, 3, 2]} intensity={0.8} color="#ffffff" />
       <directionalLight position={[0, 2, -3]} intensity={0.45} color="#cfe9ff" />
       <hemisphereLight args={["#ffffff", "#f4f4f2", 1]} />
-      <Suspense fallback={<ProceduralHeadset solid={0.9} />}>
+      <Suspense fallback={null}>
         {failed ? (
           <ProceduralHeadset solid={1} />
         ) : (

@@ -1,10 +1,11 @@
 import { Suspense, useLayoutEffect, useMemo, useRef } from "react";
-import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
+import { useFrame, useLoader, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
 import * as THREE from "three";
 import { buildGuardian } from "./monsterRig.js";
 import FbxBoundary from "./FbxBoundary.jsx";
+import LazyCanvas from "./LazyCanvas.jsx";
 
 /**
  * Arena circles: L1/L2 Mixamo · L3 = Ch25 (different from the black Harbor Tyrant hero mesh).
@@ -84,18 +85,12 @@ function Guardian({ level }) {
 export default function ArenaCircle({ level = "Easy", className = "" }) {
   return (
     <div className={`sf-arena-circle ${className}`}>
-      <Canvas
+      <LazyCanvas
         className="sf-arena-circle-canvas"
-        dpr={[1, 1.35]}
+        dpr={[1, 1.2]}
+        rootMargin="220px 0px"
         camera={{ position: [0.2, 1, 3.2], fov: 32 }}
-        gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
-        onCreated={({ gl, scene }) => {
-          gl.setClearColor(0xffffff, 1);
-          scene.background = new THREE.Color("#ffffff");
-        }}
-        style={{ background: "#ffffff" }}
       >
-        <color attach="background" args={["#ffffff"]} />
         <ambientLight intensity={1.85} />
         <directionalLight position={[3, 6, 4]} intensity={2.15} />
         <directionalLight position={[-3, 2, 2]} intensity={0.9} />
@@ -107,7 +102,7 @@ export default function ArenaCircle({ level = "Easy", className = "" }) {
           </FbxBoundary>
         </Suspense>
         <OrbitControls enablePan={false} enableZoom={false} target={[0, 0.7, 0]} makeDefault />
-      </Canvas>
+      </LazyCanvas>
     </div>
   );
 }

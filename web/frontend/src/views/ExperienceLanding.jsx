@@ -2,8 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Canvas } from "@react-three/fiber";
-import * as THREE from "three";
 import { startSmoothScroll, stopSmoothScroll } from "../motion/smoothScroll.js";
 import { splitWords } from "../motion/splitText.js";
 import { useUiStore } from "../store/ui.js";
@@ -21,6 +19,8 @@ import ArenaOrbit from "../components/landing/ArenaOrbit.jsx";
 import QuestScene from "../3d/QuestScene.jsx";
 import MonsterScene from "../3d/MonsterScene.jsx";
 import ArenaCircle from "../3d/ArenaCircle.jsx";
+import LazyCanvas from "../3d/LazyCanvas.jsx";
+import { preloadQuestModel } from "../3d/questAssets.js";
 import { HEART_PATH, HEART_VIEWBOX } from "../motion/heartPath.js";
 import { DEMO_CLIP } from "../content/showcaseShots.js";
 
@@ -50,29 +50,17 @@ const BAND_COLOR = {
   full: "var(--tier-full, #121210)",
 };
 
-function Stage({ children, className = "" }) {
-  return <div className={`sf-stage-live ${className}`}>{children}</div>;
-}
-
-/** White clear — no grey/black stage plate around the 3D. */
-function ClearStage({ children, className = "", camera, dpr = [1, 1.6] }) {
+/** White clear — mounts WebGL only when near the viewport. */
+function ClearStage({ children, className = "", camera, dpr = [1, 1.25], rootMargin }) {
   return (
-    <Stage className={className}>
-      <Canvas
-        dpr={dpr}
-        camera={camera}
-        gl={{ antialias: true, alpha: false, powerPreference: "high-performance", preserveDrawingBuffer: true }}
-        style={{ background: "#ffffff" }}
-        onCreated={({ gl, scene }) => {
-          gl.setClearColor(0xffffff, 1);
-          scene.background = new THREE.Color("#ffffff");
-          scene.fog = null;
-        }}
-      >
-        <color attach="background" args={["#ffffff"]} />
-        {children}
-      </Canvas>
-    </Stage>
+    <LazyCanvas
+      className={`sf-stage-live ${className}`}
+      camera={camera}
+      dpr={dpr}
+      rootMargin={rootMargin}
+    >
+      {children}
+    </LazyCanvas>
   );
 }
 
@@ -172,6 +160,7 @@ export default function ExperienceLanding() {
   useEffect(() => {
     document.title = "STRIKEFIT · Softwarica research prototype";
     document.documentElement.classList.add("sf-experience");
+    preloadQuestModel();
     return () => document.documentElement.classList.remove("sf-experience");
   }, []);
 
@@ -298,7 +287,12 @@ export default function ExperienceLanding() {
                 </div>
               )}
             </div>
-            <ClearStage className="sf-hero-stage" dpr={[1, 1.75]} camera={{ position: [2.2, 1.05, 5.4], fov: 30 }}>
+            <ClearStage
+              className="sf-hero-stage"
+              dpr={[1, 1.35]}
+              rootMargin="600px 0px"
+              camera={{ position: [2.2, 1.05, 5.4], fov: 30 }}
+            >
               <QuestScene scrollLinked />
             </ClearStage>
           </div>

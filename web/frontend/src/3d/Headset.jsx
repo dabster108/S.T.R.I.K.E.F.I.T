@@ -7,9 +7,9 @@ import { buildPartMap } from "./partMap.js";
 import FitCamera from "./FitCamera.jsx";
 import ProceduralHeadset from "./ProceduralHeadset.jsx";
 import FbxBoundary from "./FbxBoundary.jsx";
+import { HMD_FBX } from "./questAssets.js";
 
 const HMD_URL = "/models/hmd.glb";
-const HMD_FBX = "/models-src/oculus-quest-2/quest2.fbx";
 
 function FbxHeadset({ explode = 0, xray = false, onMapped }) {
   const fbx = useLoader(FBXLoader, HMD_FBX);
