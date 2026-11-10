@@ -1,0 +1,80 @@
+{
+  "generatedAt": "2026-11-10T16:55:46.236Z",
+  "loader": "fbx-runtime",
+  "models": [
+    {
+      "id": "hmd",
+      "role": "HMD",
+      "glb": "hmd.glb",
+      "fbx": "oculus-quest-2/Oculus quest 2_uv.fbx",
+      "hasGlb": false,
+      "hasFbx": true,
+      "bytes": null
+    },
+    {
+      "id": "controller-l",
+      "role": "CONTROLLER_L",
+      "note": "split from hmd FBX mesh Controllers",
+      "hasGlb": false,
+      "hasFbx": false,
+      "bytes": null
+    },
+    {
+      "id": "controller-r",
+      "role": "CONTROLLER_R",
+      "note": "split from hmd FBX mesh Controllers.001",
+      "hasGlb": false,
+      "hasFbx": false,
+      "bytes": null
+    },
+    {
+      "id": "character",
+      "role": "CHARACTER",
+      "procedural": true,
+      "note": "no body FBX on disk — ProceduralCharacter",
+      "hasGlb": false,
+      "hasFbx": false,
+      "bytes": null
+    },
+    {
+      "id": "monster-01",
+      "role": "MONSTER",
+      "level": "Easy",
+      "glb": "monster-01.glb",
+      "fbx": "monsters/monster-01-easy-hiphop.fbx",
+      "hasGlb": false,
+      "hasFbx": true,
+      "bytes": null
+    },
+    {
+      "id": "monster-02",
+      "role": "MONSTER",
+      "level": "Medium",
+      "glb": "monster-02.glb",
+      "fbx": "monsters/monster-02-medium-vampire.fbx",
+      "hasGlb": false,
+      "hasFbx": true,
+      "bytes": null
+    },
+    {
+      "id": "monster-03",
+      "role": "MONSTER",
+      "level": "Hard",
+      "glb": "monster-03.glb",
+      "fbx": "monsters/monster-03-hard-executioner.fbx",
+      "hasGlb": false,
+      "hasFbx": true,
+      "bytes": null
+    },
+    {
+      "id": "monster-dragon",
+      "role": "MONSTER",
+      "level": "Hard",
+      "glb": "monster-dragon.glb",
+      "fbx": "monsters/monster-dragon.fbx",
+      "hasGlb": false,
+      "hasFbx": true,
+      "bytes": null
+    }
+  ]
+}
