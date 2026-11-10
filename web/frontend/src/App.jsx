@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import Landing from "./views/Landing.jsx";
 import { OverviewSkeleton } from "./components/ui/OverviewSkeleton.jsx";
 import DemoRibbon from "./demo/DemoRibbon.jsx";
@@ -13,6 +13,7 @@ const DashboardApp = lazy(() => import("./DashboardApp.jsx"));
 const BroadcastView = lazy(() => import("./views/BroadcastRoute.jsx"));
 const FeedbackView = lazy(() => import("./views/FeedbackView.jsx"));
 const MonstersView = lazy(() => import("./views/MonstersView.jsx"));
+const DemoView = lazy(() => import("./views/DemoView.jsx"));
 const ChallengeView = lazy(() => import("./views/ChallengeView.jsx"));
 const NotFoundView = lazy(() => import("./views/NotFoundView.jsx"));
 const MethodView = lazy(() => import("./views/MethodView.jsx"));
@@ -131,6 +132,12 @@ function AppRoutes() {
           </Suspense>
         }
       />
+      {/* Short public aliases → canonical dashboard / content routes */}
+      <Route path="/guide" element={<Navigate to="/dashboard/guide" replace />} />
+      <Route path="/faq" element={<Navigate to="/dashboard/guide#help" replace />} />
+      <Route path="/data" element={<Navigate to="/dashboard" replace />} />
+      <Route path="/play" element={<Navigate to="/dashboard" replace />} />
+      <Route path="/why" element={<Navigate to="/" replace />} />
       <Route
         path="/monsters"
         element={
@@ -139,6 +146,16 @@ function AppRoutes() {
           </Suspense>
         }
       />
+      <Route
+        path="/demo"
+        element={
+          <Suspense fallback={<div className="min-h-screen bg-[var(--bg)]" />}>
+            <DemoView />
+          </Suspense>
+        }
+      />
+      {/* Old hash deep-link → real demo page */}
+      <Route path="/monsters/demo" element={<Navigate to="/demo" replace />} />
       <Route
         path="*"
         element={
