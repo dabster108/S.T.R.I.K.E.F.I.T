@@ -54,33 +54,21 @@ export function Footer() {
             A research prototype at Softwarica College. Every number on this site comes from real sessions recorded by the game.
           </p>
         </div>
-        <nav aria-label="Sections" className="lg:col-span-2">
-          <p className={head}>On this page</p>
+        <nav aria-label="Site" className="lg:col-span-2">
+          <p className={head}>Site</p>
           <ol className="space-y-2 text-sm">
-            {SECTIONS.map(([id, label], i) => (
-              <li key={id} className="flex items-baseline gap-3">
+            {SECTIONS.map(([to, label], i) => (
+              <li key={to} className="flex items-baseline gap-3">
                 <span className="t-index w-5 text-[var(--muted)]">{String(i + 1).padStart(2, "0")}</span>
-                <a href={`#${id}`} className={link}>
+                <Link to={to} className={link}>
                   {label}
-                </a>
+                </Link>
               </li>
             ))}
             <li className="flex items-baseline gap-3">
               <span className="t-index w-5 text-[var(--muted)]">{String(SECTIONS.length + 1).padStart(2, "0")}</span>
-              <Link to="/monsters" className={link}>
-                Monsters
-              </Link>
-            </li>
-            <li className="flex items-baseline gap-3">
-              <span className="t-index w-5 text-[var(--muted)]">{String(SECTIONS.length + 2).padStart(2, "0")}</span>
-              <Link to="/practice" className={link}>
-                Practice a swing
-              </Link>
-            </li>
-            <li className="flex items-baseline gap-3">
-              <span className="t-index w-5 text-[var(--muted)]">{String(SECTIONS.length + 3).padStart(2, "0")}</span>
               <Link to="/story" className={link}>
-                Story and guardians
+                Story
               </Link>
             </li>
           </ol>
