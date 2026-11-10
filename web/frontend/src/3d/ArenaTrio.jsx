@@ -3,6 +3,7 @@ import { useFrame, useLoader, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
 import { buildGuardian } from "./monsterRig.js";
+import FbxBoundary from "./FbxBoundary.jsx";
 
 /**
  * Three Unity guardians in ONE WebGL context — with in-game weapons.
@@ -55,7 +56,9 @@ export default function ArenaTrio() {
       <FitTrio />
       <Suspense fallback={null}>
         {SLOTS.map((s) => (
-          <Guardian key={s.id} url={s.url} x={s.x} yaw={s.yaw} />
+          <FbxBoundary key={s.id} fallback={null}>
+            <Guardian url={s.url} x={s.x} yaw={s.yaw} />
+          </FbxBoundary>
         ))}
       </Suspense>
       <OrbitControls enablePan={false} enableZoom={false} target={[0, 0.95, 0]} makeDefault />

@@ -1,9 +1,10 @@
-import { Component, Suspense, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useLoader, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
 import * as THREE from "three";
 import { buildGuardian } from "./monsterRig.js";
+import FbxBoundary from "./FbxBoundary.jsx";
 
 /**
  * Hero chapter (`expert`) = Harbor Tyrant executioner in black.
@@ -100,31 +101,14 @@ function OneMonster({ url, idleMotion = true, black = false, steady = true }) {
   );
 }
 
-class LoadBoundary extends Component {
-  constructor(props) {
-    super(props);
-    this.state = { err: false };
-  }
-  static getDerivedStateFromError() {
-    return { err: true };
-  }
-  componentDidCatch() {
-    this.props.onError?.();
-  }
-  render() {
-    if (this.state.err) return <LoadFallback />;
-    return this.props.children;
-  }
-}
-
 function MonsterOrFallback({ url, idleMotion, black, steady }) {
   const [failed, setFailed] = useState(false);
   if (failed) return <LoadFallback />;
   return (
     <Suspense fallback={<LoadFallback />}>
-      <LoadBoundary onError={() => setFailed(true)}>
+      <FbxBoundary fallback={<LoadFallback />} onError={() => setFailed(true)}>
         <OneMonster url={url} idleMotion={idleMotion} black={black} steady={steady} />
-      </LoadBoundary>
+      </FbxBoundary>
     </Suspense>
   );
 }

@@ -6,6 +6,7 @@ import { normalizeModel, hardenMaterials } from "./normalizeModel.js";
 import { buildPartMap } from "./partMap.js";
 import FitCamera from "./FitCamera.jsx";
 import ProceduralHeadset from "./ProceduralHeadset.jsx";
+import FbxBoundary from "./FbxBoundary.jsx";
 
 const HMD_URL = "/models/hmd.glb";
 const HMD_FBX = "/models-src/oculus-quest-2/Oculus%20quest%202_uv.fbx";
@@ -91,20 +92,9 @@ export default function Headset({ explode = 0, xray = false, drawProgress = 1, p
     <Suspense
       fallback={<ProceduralHeadset drawProgress={drawProgress} solid={0.2} />}
     >
-      <ErrorBoundary onError={() => setMode("proc")}>
+      <FbxBoundary fallback={<ProceduralHeadset solid={1} />} onError={() => setMode("proc")}>
         <FbxHeadset explode={explode} xray={xray} />
-      </ErrorBoundary>
+      </FbxBoundary>
     </Suspense>
   );
-}
-
-function ErrorBoundary({ children, onError }) {
-  // lightweight: catch loader failure via state from parent Suspense/error
-  try {
-    return children;
-  } catch (e) {
-    console.error("[Headset] load failed", e);
-    onError?.();
-    return <ProceduralHeadset solid={1} />;
-  }
 }

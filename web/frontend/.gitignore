@@ -2,6 +2,7 @@ node_modules
 dist
 .DS_Store
 *.local
-models-src
+# Local work copies only — production assets live under public/models-src
+/models-src
 .env
 .env.*

@@ -5,6 +5,7 @@ import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
 import * as THREE from "three";
 import { normalizeModel, hardenMaterials } from "./normalizeModel.js";
 import ProceduralHeadset from "./ProceduralHeadset.jsx";
+import FbxBoundary from "./FbxBoundary.jsx";
 import { useUiStore } from "../store/ui.js";
 
 /** Same FBX as `_SourceDownloads/Models/oculus-quest-2`. */
@@ -150,39 +151,15 @@ export default function QuestScene({ scrollLinked = true }) {
         {failed ? (
           <ProceduralHeadset solid={1} />
         ) : (
-          <ErrorBoundary onError={() => setFailed(true)}>
+          <FbxBoundary fallback={<ProceduralHeadset solid={1} />} onError={() => setFailed(true)}>
             {/* No `observe` — continuous refit would cancel the scroll slide. */}
             <Bounds fit margin={1.25}>
               <QuestModel scrollLinked={scrollLinked} />
             </Bounds>
-          </ErrorBoundary>
+          </FbxBoundary>
         )}
       </Suspense>
       <OrbitControls makeDefault enablePan={false} enableZoom={false} maxPolarAngle={Math.PI * 0.65} minPolarAngle={Math.PI * 0.25} />
     </>
   );
-}
-
-function ErrorBoundary({ children, onError }) {
-  const [err, setErr] = useState(false);
-  if (err) return <ProceduralHeadset solid={1} />;
-  return (
-    <Suspense fallback={<ProceduralHeadset solid={0.5} />}>
-      <FailProbe
-        onFail={() => {
-          setErr(true);
-          onError?.();
-        }}
-      />
-      {children}
-    </Suspense>
-  );
-}
-
-function FailProbe({ onFail }) {
-  useEffect(() => {
-    const t = setTimeout(() => {}, 12000);
-    return () => clearTimeout(t);
-  }, [onFail]);
-  return null;
 }

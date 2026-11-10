@@ -4,6 +4,7 @@ import { OrbitControls } from "@react-three/drei";
 import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
 import * as THREE from "three";
 import { buildGuardian } from "./monsterRig.js";
+import FbxBoundary from "./FbxBoundary.jsx";
 
 /**
  * Arena circles: L1/L2 Mixamo · L3 = Ch25 (different from the black Harbor Tyrant hero mesh).
@@ -101,7 +102,9 @@ export default function ArenaCircle({ level = "Easy", className = "" }) {
         <directionalLight position={[0, 3, -3]} intensity={0.35} color="#121210" />
         <hemisphereLight args={["#ffffff", "#f0eee8", 1.05]} />
         <Suspense fallback={null}>
-          <Guardian level={level} />
+          <FbxBoundary fallback={null}>
+            <Guardian level={level} />
+          </FbxBoundary>
         </Suspense>
         <OrbitControls enablePan={false} enableZoom={false} target={[0, 0.7, 0]} makeDefault />
       </Canvas>
