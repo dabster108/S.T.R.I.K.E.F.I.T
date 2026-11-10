@@ -69,3 +69,7 @@
 *.hlsl text eol=lf
 *.cginc text eol=lf
 *.compute text eol=lf
+
+# Vercel must receive real bytes for public web 3D assets (LFS pointers white-screen the landing).
+web/frontend/public/models-src/** filter= diff= merge= -text
+web/frontend/public/models/** filter= diff= merge= -text

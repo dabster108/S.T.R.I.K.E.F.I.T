@@ -9,7 +9,7 @@ import ProceduralHeadset from "./ProceduralHeadset.jsx";
 import FbxBoundary from "./FbxBoundary.jsx";
 
 const HMD_URL = "/models/hmd.glb";
-const HMD_FBX = "/models-src/oculus-quest-2/Oculus%20quest%202_uv.fbx";
+const HMD_FBX = "/models-src/oculus-quest-2/quest2.fbx";
 
 function FbxHeadset({ explode = 0, xray = false, onMapped }) {
   const fbx = useLoader(FBXLoader, HMD_FBX);

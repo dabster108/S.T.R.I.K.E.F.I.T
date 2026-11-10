@@ -6,7 +6,7 @@
       "id": "hmd",
       "role": "HMD",
       "glb": "hmd.glb",
-      "fbx": "oculus-quest-2/Oculus quest 2_uv.fbx",
+      "fbx": "oculus-quest-2/quest2.fbx",
       "hasGlb": false,
       "hasFbx": true,
       "bytes": null

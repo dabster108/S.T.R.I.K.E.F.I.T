@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "node scripts/verify-public-models.mjs && vite build",
     "preview": "vite preview",
     "test": "node --test src/lib/*.test.js src/motion/*.test.js src/demo/*.test.js",
     "models": "bash scripts/build-models.sh",

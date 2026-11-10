@@ -399,6 +399,35 @@ html.has-cursor summary {
   top: -22%;
   height: 78%;
 }
+.sf-strike-mark-ecg-path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: sf-mark-ecg 3.2s ease-in-out infinite;
+}
+@keyframes sf-mark-ecg {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0.35;
+  }
+  40% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.85;
+  }
+  100% {
+    stroke-dashoffset: -1;
+    opacity: 0.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-strike-mark-ecg-path {
+    animation: none;
+    stroke-dashoffset: 0;
+    opacity: 0.95;
+  }
+}
 .sf-strike-mark--nav .sf-strike-mark-text {
   font-size: 0.95rem;
   letter-spacing: -0.04em;

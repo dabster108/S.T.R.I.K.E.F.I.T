@@ -9,7 +9,7 @@ import FbxBoundary from "./FbxBoundary.jsx";
 import { useUiStore } from "../store/ui.js";
 
 /** Same FBX as `_SourceDownloads/Models/oculus-quest-2`. */
-const HMD_FBX = "/models-src/oculus-quest-2/Oculus%20quest%202_uv.fbx";
+const HMD_FBX = "/models-src/oculus-quest-2/quest2.fbx";
 const TEX_BASE = "/models-src/oculus-quest-2/textures/";
 
 const TEX_CACHE = new Map();
