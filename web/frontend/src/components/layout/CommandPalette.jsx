@@ -21,7 +21,7 @@ function Highlight({ text, needle }) {
   return (
     <>
       {text.slice(0, i)}
-      <mark className="rounded-sm bg-transparent font-extrabold text-[var(--accent-strong)]">{text.slice(i, i + needle.length)}</mark>
+      <mark className="rounded-sm bg-transparent font-extrabold text-[var(--ink)]">{text.slice(i, i + needle.length)}</mark>
       {text.slice(i + needle.length)}
     </>
   );
@@ -192,16 +192,16 @@ export default function CommandPalette({ open, onClose, onShortcuts }) {
 
   let index = -1;
   return (
-    <div className="fade-in fixed inset-0 z-50 flex items-start justify-center bg-gray-900/40 px-4 pt-[12vh]" onMouseDown={onClose}>
+    <div className="fade-in fixed inset-0 z-50 flex items-start justify-center bg-[var(--night)]/45 px-4 pt-[12vh] backdrop-blur-sm" onMouseDown={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Command palette"
-        className="pop-in w-full max-w-lg overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl"
+        className="pop-in w-full max-w-lg origin-center scale-[0.96] overflow-hidden rounded-[var(--radius-l)] border border-[var(--border)] bg-[var(--paper-2)] shadow-2xl backdrop-blur-md focus-within:scale-100"
         onMouseDown={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 border-b border-[var(--border)] px-4">
-          <Icon name="search" className="h-[18px] w-[18px] text-[var(--accent)]" />
+          <Icon name="search" className="h-[18px] w-[18px] text-[var(--ink-3)]" />
           <input
             ref={input}
             value={q}
@@ -238,14 +238,14 @@ export default function CommandPalette({ open, onClose, onShortcuts }) {
                     aria-selected={on}
                     onMouseMove={() => active !== i && setActive(i)}
                     onClick={() => go(item)}
-                    className={`flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 transition-colors duration-150 ${on ? "bg-[var(--accent-soft)] text-[var(--accent-strong)]" : "text-[var(--ink)]"}`}
+                    className={`flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 transition-colors duration-150 ${on ? "bg-[var(--paper-3)] text-[var(--ink)]" : "text-[var(--ink)]"}`}
                   >
                     {item.kind === "live" ? (
                       <span className="relative flex h-7 w-7 items-center justify-center rounded-full bg-[var(--good-soft)] text-[var(--good-ink)]">
                         <span className="status-live h-2.5 w-2.5 rounded-full bg-[var(--good)]" aria-hidden />
                       </span>
                     ) : item.kind === "player" ? (
-                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent)] text-xs font-extrabold text-white">{item.label.slice(0, 2).toUpperCase()}</span>
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--ink)] text-xs font-extrabold text-[var(--paper)]">{item.label.slice(0, 2).toUpperCase()}</span>
                     ) : (
                       <span className={`flex h-7 w-7 items-center justify-center rounded-lg ${on ? "bg-[var(--surface)]" : "bg-[var(--surface-muted)]"}`}>
                         <Icon name={item.icon} className="h-4 w-4" />

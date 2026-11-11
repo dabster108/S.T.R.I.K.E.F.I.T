@@ -46,7 +46,7 @@ function Breadcrumb() {
           <li key={i} className="flex min-w-0 items-center gap-1.5">
             {i > 0 && <Icon name="chevronRight" className="h-3.5 w-3.5 shrink-0 text-[var(--border-strong)]" />}
             {c.to ? (
-              <Link to={c.to} className="press truncate rounded text-[var(--muted)] hover:text-[var(--accent-strong)]">
+              <Link to={c.to} className="press truncate rounded text-[var(--ink-3)] hover:text-[var(--ink)]">
                 {c.label}
               </Link>
             ) : (
@@ -66,13 +66,13 @@ function PaletteTrigger({ onSearch }) {
     <button
       type="button"
       onClick={onSearch}
-      className="press group flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-left text-sm font-medium text-[var(--muted)] hover:border-[var(--border-strong)] hover:bg-[var(--surface)] sm:max-w-sm"
+      className="press group flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--paper-2)] px-3 py-2 text-left font-[family-name:var(--font-ui)] text-sm font-medium text-[var(--ink-3)] hover:border-[var(--border-strong)] hover:bg-[var(--paper)] sm:max-w-sm"
       aria-label="Search pages and players"
       aria-keyshortcuts={isMac ? "Meta+K" : "Control+K"}
     >
-      <Icon name="search" className="h-4 w-4 shrink-0 transition-colors group-hover:text-[var(--accent)]" />
+      <Icon name="search" className="h-4 w-4 shrink-0 text-[var(--ink-3)] transition-colors group-hover:text-[var(--ink)]" />
       <span className="truncate">Search pages and players…</span>
-      <kbd className="ml-auto hidden shrink-0 items-center gap-0.5 rounded-md border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 font-sans text-xs font-semibold text-[var(--ink-secondary)] sm:inline-flex">
+      <kbd className="ml-auto hidden shrink-0 items-center gap-0.5 rounded-md border border-[var(--border)] bg-[var(--paper)] px-1.5 py-0.5 font-[family-name:var(--font-mono)] text-xs font-semibold text-[var(--ink-2)] sm:inline-flex">
         {isMac ? <Icon name="command" className="h-3 w-3" /> : "Ctrl"}
         <span>K</span>
       </kbd>
@@ -119,24 +119,24 @@ function HeaderMenu() {
         <span className="hidden sm:inline">Guide</span>
       </button>
       {open && (
-        <div id="header-menu" className="fade-in absolute right-0 top-full z-30 mt-2 w-72 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2 shadow-[var(--shadow-lift)]">
+        <div id="header-menu" className="fade-in absolute right-0 top-full z-30 mt-2 w-72 rounded-2xl border border-[var(--border)] bg-[var(--paper)] p-2 shadow-[var(--shadow-lift)]">
           <button
             type="button"
-            className="press flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-[var(--surface-muted)]"
+            className="press flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-[var(--paper-2)]"
             onClick={() => {
               setOpen(false);
               button.current?.focus(); // the menu item is about to disappear: the tour gives focus back to the Guide button
               openTour();
             }}
           >
-            <Icon name="compass" className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-strong)]" />
+            <Icon name="compass" className="mt-0.5 h-4 w-4 shrink-0 text-[var(--ink)]" />
             <span>
               <span className="block text-sm font-bold text-[var(--ink)]">Take the tour</span>
               <span className="block text-xs font-medium text-[var(--muted)]">Five steps through the dashboard</span>
             </span>
           </button>
-          <Link to="/dashboard/guide" onClick={() => setOpen(false)} className="press flex items-start gap-3 rounded-xl px-3 py-2.5 hover:bg-[var(--surface-muted)]">
-            <Icon name="book" className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-strong)]" />
+          <Link to="/dashboard/guide" onClick={() => setOpen(false)} className="press flex items-start gap-3 rounded-xl px-3 py-2.5 hover:bg-[var(--paper-2)]">
+            <Icon name="book" className="mt-0.5 h-4 w-4 shrink-0 text-[var(--ink)]" />
             <span>
               <span className="block text-sm font-bold text-[var(--ink)]">User guide</span>
               <span className="block text-xs font-medium text-[var(--muted)]">Every page explained</span>
@@ -146,7 +146,7 @@ function HeaderMenu() {
             <label className="flex cursor-pointer items-start justify-between gap-3">
               <span>
                 <span className="flex items-center gap-1.5 text-sm font-bold text-[var(--ink)]">
-                  <Icon name="moon" className="h-4 w-4 text-[var(--accent-strong)]" /> Calm mode
+                  <Icon name="moon" className="h-4 w-4 text-[var(--ink)]" /> Calm mode
                 </span>
                 <span className="mt-0.5 block text-xs font-medium text-[var(--muted)]">No confetti, tilt, embers or floating cheers.</span>
               </span>
@@ -156,9 +156,9 @@ function HeaderMenu() {
                 aria-checked={calm}
                 aria-label="Calm mode"
                 onClick={() => setCalm(!calm)}
-                className={`relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors ${calm ? "bg-[var(--accent)]" : "bg-[var(--border-strong)]"}`}
+                className={`relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors ${calm ? "bg-[var(--ink)]" : "bg-[var(--border-strong)]"}`}
               >
-                <span className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-[var(--surface)] shadow-sm transition-transform" style={{ transform: calm ? "translateX(20px)" : "translateX(0)" }} />
+                <span className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-[var(--paper)] shadow-sm transition-transform" style={{ transform: calm ? "translateX(20px)" : "translateX(0)" }} />
               </button>
             </label>
           </div>
@@ -183,8 +183,8 @@ export default function Topbar({ onMenu, onSearch }) {
     <>
       <span ref={sentinel} className="block h-px" aria-hidden />
       <header
-        className={`sticky top-0 z-20 flex items-center gap-3 border-b bg-[var(--surface)] px-4 py-3 transition-[border-color,box-shadow] duration-300 sm:px-6 lg:px-8 ${
-          raised ? "border-[var(--border)] shadow-[0_1px_12px_rgb(15_23_42/0.06)]" : "border-transparent"
+        className={`sticky top-0 z-20 flex items-center gap-3 border-b bg-[var(--paper)] px-4 py-3 transition-[border-color,box-shadow] duration-300 sm:px-6 lg:px-8 ${
+          raised ? "border-[var(--border)] shadow-[0_1px_12px_rgb(18_18_16/0.06)]" : "border-transparent"
         }`}
       >
         <div className="hidden sm:block lg:hidden">
