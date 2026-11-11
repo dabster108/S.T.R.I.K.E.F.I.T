@@ -1,19 +1,19 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { Link, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { Link, Route, Routes, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useTelemetry } from "./hooks/useTelemetry.js";
-import { filterByRange } from "./lib/derive.js";
+import { filterByRange, RANGES } from "./lib/derive.js";
 import { GO_WINDOW_MS, goTarget } from "./lib/shortcuts.js";
 import { TITLES } from "./lib/breadcrumbs.js";
 import { formatNumber } from "./lib/format.js";
 import { LiveProvider, useLiveIds, useLiveMessages } from "./live/LiveProvider.jsx";
 import { liveStore } from "./live/liveStore.js";
-import { MobileNav, Sidebar } from "./components/layout/Sidebar.jsx";
-import Topbar from "./components/layout/Topbar.jsx";
+import { StudioDrawer, StudioRail, StudioTop } from "./components/layout/StudioNav.jsx";
 import CommandPalette from "./components/layout/CommandPalette.jsx";
 import { isDemo, setDemo } from "./demo/mode.js";
 import OverviewHeader from "./views/OverviewHeader.jsx";
 import ShortcutsOverlay, { isTypingTarget } from "./components/layout/ShortcutsOverlay.jsx";
 import { ToastStack, useToasts } from "./components/ui/Toasts.jsx";
+import RangeFallbackBanner from "./components/ui/RangeFallbackBanner.jsx";
 import { anotherModalOpen, AUTO_START_DELAY_MS, hasSeenTour, markTourSeen, TOUR_EVENT, tourAutoStartAllowed } from "./components/onboarding/tourState.js";
 import {
   AnalyticsSkeleton,
@@ -82,6 +82,8 @@ const write = (key, value) => {
   }
 };
 
+const RANGE_IDS = new Set(RANGES.map((r) => r.id));
+
 function Dashboard() {
   const location = useLocation();
   const { pathname } = location;
@@ -90,8 +92,15 @@ function Dashboard() {
   const pageKey = useRef(pathname);
   if (!renamed) pageKey.current = pathname;
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const section = pathname.replace(/^\/dashboard\/?/, "").split("/")[0];
-  const [range, setRangeState] = useState(() => read(RANGE_KEY, "all"));
+  const urlRange = searchParams.get("range");
+  const [range, setRangeState] = useState(() => {
+    if (urlRange && RANGE_IDS.has(urlRange)) return urlRange;
+    const stored = read(RANGE_KEY, "all");
+    return RANGE_IDS.has(stored) ? stored : "all";
+  });
+  const [stayEmpty, setStayEmpty] = useState(false);
   const [collapsed, setCollapsed] = useState(() => read(SIDEBAR_KEY, "0") === "1");
   const [menuOpen, setMenuOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -148,17 +157,41 @@ function Dashboard() {
     push({ tone: "good", title: "Player renamed", detail: `${payload.oldName} → ${payload.newName}` });
   });
 
-  const setRange = (r) => {
-    setRangeState(r);
-    write(RANGE_KEY, r);
-  };
+  const setRange = useCallback(
+    (r) => {
+      if (!RANGE_IDS.has(r)) return;
+      setStayEmpty(false);
+      setRangeState(r);
+      write(RANGE_KEY, r);
+      const next = new URLSearchParams(searchParams);
+      if (r === "all") next.delete("range");
+      else next.set("range", r);
+      setSearchParams(next, { replace: true });
+    },
+    [searchParams, setSearchParams]
+  );
+
+  useEffect(() => {
+    if (urlRange && RANGE_IDS.has(urlRange) && urlRange !== range) {
+      setRangeState(urlRange);
+      write(RANGE_KEY, urlRange);
+      setStayEmpty(false);
+    }
+  }, [urlRange, range]);
+
   const toggleSidebar = () =>
     setCollapsed((c) => {
       write(SIDEBAR_KEY, c ? "0" : "1");
       return !c;
     });
 
-  const filtered = useMemo(() => filterByRange(t.sessions, range), [t.sessions, range]);
+  const rawFiltered = useMemo(() => filterByRange(t.sessions, range), [t.sessions, range]);
+  const autoFallback = !stayEmpty && range !== "all" && rawFiltered.length === 0 && t.sessions.length > 0;
+  const effectiveRange = autoFallback ? "all" : range;
+  const filtered = useMemo(
+    () => (effectiveRange === range ? rawFiltered : filterByRange(t.sessions, effectiveRange)),
+    [rawFiltered, effectiveRange, range, t.sessions]
+  );
   const openSession = useCallback((id) => navigate(`/dashboard/session/${encodeURIComponent(id)}`), [navigate]);
 
   useEffect(() => {
@@ -197,25 +230,36 @@ function Dashboard() {
   const needsTelemetry = ["", "sessions", "leaderboard", "players"].includes(section);
   const Fallback = SKELETONS[section] || GenericSkeleton;
   const playerName = section === "player" ? decodeURIComponent(pathname.split("/")[3] || "") : ""; // the player page draws its heading from the URL at once
-  const overview = <DashboardView sessions={filtered} allSessions={t.sessions} events={t.events} eventsReady={t.eventsReady} range={range} onRange={setRange} openSession={openSession} />;
+  const overview = (
+    <DashboardView sessions={filtered} allSessions={t.sessions} events={t.events} eventsReady={t.eventsReady} range={effectiveRange} onRange={setRange} openSession={openSession} />
+  );
 
   return (
-    <div className="studio-shell relative min-h-screen text-[var(--ink)]" style={{ "--sb": collapsed ? "var(--sidebar-w-collapsed)" : "var(--sidebar-w)" }}>
+    <div className="studio-shell relative min-h-screen bg-[var(--paper)] text-[var(--ink)]" style={{ "--sb": collapsed ? "var(--sidebar-w-collapsed)" : "var(--sidebar-w)" }}>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-[var(--surface)] focus:px-3 focus:py-2 focus:font-semibold focus:shadow-lg"
       >
         Skip to content
       </a>
-      <Sidebar liveCount={liveCount} collapsed={collapsed} onToggle={toggleSidebar} />
-      <MobileNav open={menuOpen} onClose={() => setMenuOpen(false)} liveCount={liveCount} />
+      <StudioRail liveCount={liveCount} collapsed={collapsed} onToggle={toggleSidebar} />
+      <StudioDrawer open={menuOpen} onClose={() => setMenuOpen(false)} liveCount={liveCount} />
 
       <div className="min-w-0 lg:pl-[var(--sb)]">
-        <Topbar onMenu={() => setMenuOpen(true)} onSearch={() => setPaletteOpen(true)} />
+        <StudioTop onMenu={() => setMenuOpen(true)} onSearch={() => setPaletteOpen(true)} />
         {/* the Live Arena gets a wider column: it is meant to be read from across a room on a projector */}
-        <main id="main" className={`mx-auto min-h-[calc(100svh-4.5rem)] px-4 py-6 sm:px-6 lg:px-8 lg:py-8 ${section === "live" ? "max-w-[1760px]" : "max-w-7xl"}`}>
+        <main id="main" className={`mx-auto min-h-[calc(100svh-4.5rem)] px-4 py-6 sm:px-6 lg:px-8 lg:py-8 ${section === "live" ? "max-w-[1760px]" : "max-w-6xl"}`}>
           <div key={pageKey.current} className="page-in min-w-0">
-            {section === "" && <OverviewHeader shown={filtered.length} total={t.sessions.length} loading={t.loading} range={range} onRange={setRange} />}
+            {section === "" && (
+              <OverviewHeader shown={filtered.length} total={t.sessions.length} loading={t.loading} range={effectiveRange} onRange={setRange} />
+            )}
+            <RangeFallbackBanner
+              requested={range}
+              effective={effectiveRange}
+              total={t.sessions.length}
+              onStay={() => setStayEmpty(true)}
+              onUseAll={() => setRange("all")}
+            />
             {t.loading && needsTelemetry ? (
               <Fallback />
             ) : (
@@ -226,7 +270,7 @@ function Dashboard() {
                   <Route path="broadcast" element={<DashboardBroadcastView />} />
                   <Route path="players" element={<PlayersView sessions={t.sessions} />} />
                   <Route path="player/:name" element={<PlayerView />} />
-                  <Route path="sessions" element={<SessionsView sessions={filtered} range={range} onRange={setRange} openSession={openSession} />} />
+                  <Route path="sessions" element={<SessionsView sessions={filtered} range={effectiveRange} onRange={setRange} openSession={openSession} />} />
                   <Route
                     path="session/:id"
                     element={<SessionDetailView onDeleted={(s) => push({ tone: "info", title: "Session deleted", detail: s ? `${s.playerName} · ${s.level}` : undefined })} />}
@@ -259,18 +303,18 @@ function Dashboard() {
                 ["/dashboard/export", "Export data"],
                 ["/", "Public site"],
               ].map(([to, label]) => (
-                <Link key={to} to={to} className="press rounded hover:text-[var(--accent)] hover:underline">
+                <Link key={to} to={to} className="sf-mono press hover:text-[var(--strike)]">
                   {label}
                 </Link>
               ))}
             </nav>
-            <button type="button" onClick={() => setDemo(!isDemo())} className="press rounded font-semibold text-[var(--muted)] hover:text-[var(--accent)] hover:underline" title="Runs the whole site on scripted data: no server or internet needed">
+            <button type="button" onClick={() => setDemo(!isDemo())} className="sf-mono press text-[var(--ink-3)] hover:text-[var(--strike)]" title="Runs the whole site on scripted data: no server or internet needed">
               {isDemo() ? "Exit demo mode" : "Demo mode"}
             </button>
-            <p className="flex items-center gap-1.5">
-              <kbd className="rounded border border-[var(--border)] bg-[var(--surface)] px-1 font-sans">Ctrl</kbd>+<kbd className="rounded border border-[var(--border)] bg-[var(--surface)] px-1 font-sans">K</kbd> jump ·
-              <button type="button" onClick={() => setShortcutsOpen(true)} className="press rounded font-semibold text-[var(--accent)] hover:text-[var(--accent-strong)] hover:underline">
-                <kbd className="rounded border border-[var(--border)] bg-[var(--surface)] px-1 font-sans">?</kbd> shortcuts
+            <p className="sf-mono flex items-center gap-1.5 text-[var(--ink-3)]">
+              <kbd className="rounded border border-[var(--border)] px-1">Ctrl</kbd>+<kbd className="rounded border border-[var(--border)] px-1">K</kbd> jump ·
+              <button type="button" onClick={() => setShortcutsOpen(true)} className="press text-[var(--strike)] hover:underline">
+                <kbd className="rounded border border-[var(--border)] px-1">?</kbd> shortcuts
               </button>
             </p>
           </footer>
