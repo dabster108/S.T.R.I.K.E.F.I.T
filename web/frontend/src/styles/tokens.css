@@ -1,92 +1,101 @@
-/* STRIKEFIT design tokens — colours, type, radii, shadows.
-   Studio register (default): warm greige paper, near-black ink, tight Inter display type (Layers of Time / Atelier feel).
-   Cards stay slightly lighter than the page so charts and tables read crisply. Blue accent = game telemetry only, not the page wash. */
+/* STRIKEFIT shared tokens — landing + dashboard. Paper / ink / strike orange. */
 
 :root {
-  /* surfaces & ink — warm neutral gray (Claude / chat-app paper) */
-  --bg: #f3f1ea;
-  --bg-deep: #ebe8e0;
-  --surface: #f1f0ea;
-  --surface-muted: #e9e8e1;
-  --border: #d1d0c8;
-  --border-strong: #bbb9af;
-  --ink: #0a0a0a;
-  --ink-secondary: #2c2c2a;
-  --muted: #5a5a56;
-  --ink-inverse: #f5f5f2;
-  --tooltip-bg: #0a0a0a;
+  /* Brand base — white paper, ink type, strike orange-red (landing CTA). */
+  --paper: #ffffff;
+  --paper-2: #ffffff;
+  --paper-3: #f7f7f5;
+  --ink: #121210;
+  --ink-2: #5b5a52;
+  --ink-3: #8f8d82;
+  --strike: #ff3b1d;
+  --strike-ink: #ffffff;
+  --flash: #ff3b1d;
+  --win: #2e6b3f;
+  --win-glow: #3d8f52;
+  --loss: #8a1f1f;
+  --night: #151613;
+  --night-2: #1e201b;
+  --hairline: 1px solid rgba(18, 18, 16, 0.14);
 
-  /* editorial accent dot (header metadata) */
-  --studio-dot: #e91e8c;
+  --radius-s: 6px;
+  --radius-m: 14px;
+  --radius-l: 28px;
 
-  /* navy stack — CTA bands, live arena moments, dark chips */
-  --navy-950: #060a14;
-  --navy-900: #0a1020;
-  --navy-800: #0f172a;
-  --navy-700: #16203a;
+  --bg: var(--paper);
+  --bg-deep: var(--paper-3);
+  --surface: var(--paper);
+  --surface-muted: var(--paper-3);
+  --border: rgba(18, 18, 16, 0.14);
+  --border-strong: rgba(18, 18, 16, 0.28);
+  --ink-secondary: var(--ink-2);
+  --muted: var(--ink-3);
+  --ink-inverse: var(--paper);
+  --tooltip-bg: var(--night);
 
-  /* game accent (unchanged thresholds / charts) */
-  --accent: #2563eb;
-  --accent-strong: #1d4ed8;
-  --accent-soft: #e8eef8;
-  --accent-ring: #c5d4f0;
+  /* Accent aliases → strike (landing CTA orange) */
+  --accent: var(--strike);
+  --accent-strong: #e02f14;
+  --accent-soft: rgba(255, 59, 29, 0.1);
+  --accent-ring: rgba(255, 59, 29, 0.28);
+  --accent-glow: rgb(255 59 29 / 0.28);
 
-  --blue-100: #dbeafe;
-  --blue-300: #93c5fd;
-  --blue-400: #60a5fa;
-  --blue-500: #3b82f6;
-  --blue-800: #1e40af;
-  --blue-900: #1e3a8a;
-  --accent-glow: rgb(37 99 235 / 0.28);
+  --good: var(--win);
+  --good-soft: rgba(46, 107, 63, 0.14);
+  --good-ink: var(--win);
+  --warn: #9a6b16;
+  --warn-soft: rgba(154, 107, 22, 0.12);
+  --warn-ink: #7a5410;
+  --bad: var(--loss);
+  --bad-soft: rgba(138, 31, 31, 0.12);
+  --bad-ink: var(--loss);
 
-  --good: #059669;
-  --good-soft: #e8f5f0;
-  --warn: #d97706;
-  --warn-soft: #faf6eb;
-  --bad: #dc2626;
-  --bad-soft: #fceeee;
-  --bad-ink: #b91c1c;
-  --good-ink: #047857;
-  --warn-ink: #b45309;
+  --grid: rgba(18, 18, 16, 0.06);
+  --skeleton: transparent;
+  --level-1: var(--win);
+  --level-2: var(--ink);
+  --level-3: var(--strike);
+  --hp-player: var(--strike);
+  --hp-monster: var(--loss);
+  --hp-player-trail: rgba(255, 59, 29, 0.25);
+  --hp-monster-trail: rgba(138, 31, 31, 0.25);
+  --tier-tap: var(--ink-3);
+  --tier-light: var(--ink-2);
+  --tier-medium: var(--ink);
+  --tier-full: var(--strike);
 
-  --grid: #d9d8d1;
-  --skeleton: #d4d3cb;
-  --level-1: #2563eb;
-  --level-2: #d97706;
-  --level-3: #e11d48;
-  --hp-player: #2563eb;
-  --hp-monster: #e11d48;
-  --hp-player-trail: #bfdbfe;
-  --hp-monster-trail: #fecdd3;
-  --tier-tap: #60a5fa;
-  --tier-light: #3b82f6;
-  --tier-medium: #1d4ed8;
-  --tier-full: #1e3a8a;
+  --blue-100: var(--paper-3);
+  --blue-300: var(--ink-3);
+  --blue-400: var(--ink-2);
+  --blue-500: var(--ink);
+  --blue-800: var(--night-2);
+  --blue-900: var(--night);
+  --studio-dot: var(--strike);
+  --navy-950: #0b0c0a;
+  --navy-900: var(--night);
+  --navy-800: var(--night-2);
+  --navy-700: #2a2c26;
 
-  /* type — Inter everywhere; display scale uses extrabold tight tracking (no third-party display font) */
-  --font-ui: "Inter", "Inter Fallback", system-ui, -apple-system, sans-serif;
-  --font-display: var(--font-ui);
-  --fw-body: 500;
-  --fw-label: 600;
-  --fw-title: 700;
-  --fw-heading: 800;
-  --fs-display: clamp(2.75rem, 1.4rem + 5.8vw, 5.75rem);
-  --fs-h2: clamp(2rem, 1.3rem + 2.6vw, 3.35rem);
-  --fs-h1: clamp(1.65rem, 1.35rem + 1.2vw, 2.25rem);
-  --fs-h3: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
-  --fs-stat: clamp(1.75rem, 1.5rem + 0.9vw, 2.25rem);
-  --tracking-tight: -0.03em;
-  --tracking-tighter: -0.045em;
+  --font-display: "Inter Tight", "Inter Tight Fallback", system-ui, sans-serif;
+  --font-ui: "Space Grotesk", "Space Grotesk Fallback", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace;
+  --fw-body: 400;
+  --fw-label: 500;
+  --fw-title: 600;
+  --fw-heading: 700;
+  --fs-display: clamp(56px, 9vw, 176px);
+  --fs-h2: clamp(40px, 6vw, 112px);
+  --fs-h1: clamp(2.35rem, 1.5rem + 2.6vw, 3.6rem);
+  --fs-h3: clamp(1.15rem, 1rem + 0.5vw, 1.45rem);
+  --fs-stat: clamp(2.75rem, 1.6rem + 3.2vw, 5.5rem);
+  --tracking-tight: -0.05em;
+  --tracking-tighter: -0.06em;
 
-  --radius-sm: 6px;
-  --radius: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-  --shadow-card: 0 1px 0 rgb(10 10 10 / 0.04), 0 1px 2px rgb(10 10 10 / 0.06);
-  --shadow-sm: 0 1px 2px 0 rgb(10 10 10 / 0.06);
-  --shadow-lg: 0 12px 24px -8px rgb(10 10 10 / 0.12), 0 4px 8px -4px rgb(10 10 10 / 0.08);
-  --shadow-lift: 0 16px 36px -14px rgb(10 10 10 / 0.16), 0 6px 12px -6px rgb(10 10 10 / 0.08);
-  --shadow-glow: 0 8px 24px -6px var(--accent-glow);
+  --shadow-card: none;
+  --shadow-sm: none;
+  --shadow-lg: none;
+  --shadow-lift: none;
+  --shadow-glow: 0 0 0 1px rgba(255, 59, 29, 0.22);
 
   --motion-fast: 150ms;
   --motion-base: 250ms;
@@ -100,30 +109,82 @@
   --dur: var(--motion-base);
   --dur-slow: var(--motion-slow);
 
-  --sidebar-w: 15rem;
+  --sidebar-w: 16.75rem;
   --sidebar-w-collapsed: 4.5rem;
-  --nav-h: 4rem;
+  --nav-h: 3.35rem;
 
-  --grad-brand: linear-gradient(135deg, var(--blue-400) 0%, var(--accent) 45%, var(--blue-900) 100%);
+  --grad-brand: linear-gradient(135deg, var(--strike) 0%, var(--ink) 100%);
 }
 
-/* Dark islands (footer CTA, optional cards) — not the default page */
-.theme-dark {
-  --bg: var(--navy-900);
-  --bg-deep: var(--navy-950);
-  --surface: var(--navy-800);
-  --surface-muted: var(--navy-700);
-  --border: rgb(148 163 184 / 0.18);
-  --border-strong: rgb(148 163 184 / 0.32);
-  --ink: #f8fafc;
-  --ink-secondary: #cbd5e1;
-  --muted: #94a3b8;
-  --accent: #60a5fa;
-  --accent-strong: #93c5fd;
-  --accent-soft: rgb(96 165 250 / 0.14);
-  --accent-ring: rgb(96 165 250 / 0.38);
-  --grid: rgb(148 163 184 / 0.14);
-  --skeleton: rgb(148 163 184 / 0.16);
+.studio-shell,
+body {
+  font-family: var(--font-ui);
+}
+
+.studio-shell h1,
+.studio-shell h2,
+.studio-shell h3,
+.studio-shell .t-h1,
+.studio-shell .t-h2,
+.studio-shell .t-h3,
+.studio-shell .t-display,
+.studio-shell .sf-display,
+.studio-shell .sf-display-md,
+.studio-shell .sf-h2 {
+  font-family: var(--font-display);
+}
+.studio-shell p,
+.studio-shell .t-body,
+.studio-shell label,
+.studio-shell input,
+.studio-shell button,
+.studio-shell a,
+.studio-shell li,
+.studio-shell td,
+.studio-shell th {
+  font-family: var(--font-ui);
+}
+.studio-shell .sf-mono,
+.studio-shell .t-index,
+.studio-shell .t-eyebrow,
+.studio-shell .t-kicker,
+.studio-shell .readout,
+.studio-shell kbd {
+  font-family: var(--font-mono);
+}
+
+.theme-dark,
+.sf-night {
+  --bg: var(--night);
+  --bg-deep: #0b0c0a;
+  --surface: var(--night-2);
+  --surface-muted: #2a2c26;
+  --border: rgba(236, 233, 223, 0.12);
+  --border-strong: rgba(236, 233, 223, 0.22);
+  --ink: var(--paper);
+  --ink-secondary: rgba(236, 233, 223, 0.72);
+  --muted: rgba(236, 233, 223, 0.48);
+  --accent: var(--strike);
+  --accent-strong: #ff6a52;
+  --accent-soft: rgba(255, 59, 29, 0.16);
+  --accent-ring: rgba(255, 59, 29, 0.35);
+  --good: #6dbf7a;
+  --good-ink: #6dbf7a;
+  --good-soft: rgba(109, 191, 122, 0.14);
   color: var(--ink);
   color-scheme: dark;
+}
+
+.chip-easy {
+  background: var(--night);
+  color: #c8e6c9;
+}
+.chip-medium {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.chip-hard {
+  background: var(--strike);
+  color: var(--paper);
 }
