@@ -18,12 +18,6 @@ A fitness game that only rewards you when you actually move like you mean it.
   <sub>Landing hero — <code>SWING → HIT → LIVE</code>. <a href="docs/images/hero.gif">Scroll GIF</a> · <a href="https://strikefit.vercel.app">Live site</a>.</sub>
 </p>
 
-<p align="center">
-  <img src="docs/images/landing-arenas.jpg" alt="Three arena circles: Easy Gatekeeper with dual hammers, Medium Crimson Warden with dual swords, Hard Harbor Tyrant with twin axes" width="860">
-  <br>
-  <sub>The three arenas on the landing page — portraits show instantly, Unity FBX upgrades in.</sub>
-</p>
-
 ---
 
 ## Contents
@@ -137,9 +131,9 @@ There is no joystick locomotion. The player moves by physically stepping, which 
 ## Monsters
 
 <p align="center">
-  <img src="docs/images/landing-arenas.jpg" alt="Three arena circles from the live site: Gatekeeper (Easy), Crimson Warden (Medium), Harbor Tyrant (Hard)" width="100%">
+  <img src="docs/images/monsters.jpg" alt="The three guardians side by side: the Gatekeeper (Level 1), the Crimson Warden (Level 2) and the Harbor Tyrant (Level 3)" width="100%">
   <br>
-  <sub>Live site arenas — Easy / Medium / Hard. <a href="docs/images/monsters.jpg">Studio portrait sheet</a>.</sub>
+  <sub>Rendered from the Unity models. Level 3 is a bust crop of the model.</sub>
 </p>
 
 | Level | Name | Weapon | Notable behaviour |
@@ -443,14 +437,10 @@ Monster animation uses Humanoid-retargeted Mixamo clips (idle, several attack va
 ## Web dashboard
 
 <p align="center">
-  <a href="docs/images/dashboard-overview.png"><img src="docs/images/dashboard-overview.png" alt="Performance overview: battles, win rate, latest score and active time, with today's challenges and an activity feed" width="49%"></a>
-  <a href="docs/images/dashboard-live.png"><img src="docs/images/dashboard-live.png" alt="Live Arena with one simulated fight in progress: player and monster health bars, score, XP, hits, combo, swing speed and cheer buttons, beside an event feed" width="49%"></a>
+  <img src="docs/images/dashboard-overview.png" alt="STRIKEFIT dashboard overview in demo mode with mock battles, win rate, guardian breakdown and studio rail" width="860">
+  <br>
+  <sub>Dashboard overview with mock demo data (<code>?demo=1</code>). <a href="docs/images/dashboard-live.png">Live Arena</a> · <a href="docs/images/dashboard-scoreboard.png">Leaderboard</a>.</sub>
 </p>
-<p align="center">
-  <a href="docs/images/dashboard-player.png"><img src="docs/images/dashboard-player.png" alt="A player page with the Challenges card: three daily challenges and one weekly challenge with progress, and a next-step suggestion" width="49%"></a>
-  <a href="docs/images/dashboard-scoreboard.png"><img src="docs/images/dashboard-scoreboard.png" alt="Leaderboard with a podium for the top three players and the full standings below" width="49%"></a>
-</p>
-<p align="center"><sub>Overview, Live Arena, a player page and the leaderboard (click for full size). Shot from a local backend with simulated fights for players named Player 1, Player 2, Player 3 and Guest. The Live Arena fight is simulated data.</sub></p>
 
 What the dashboard does:
 

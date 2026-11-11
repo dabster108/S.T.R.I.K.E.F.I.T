@@ -288,10 +288,22 @@ html.has-cursor summary {
   }
 }
 .sf-hud-coords {
+  /* Top-left under the brand — never over the hero CTAs at the bottom. */
   position: absolute;
   left: 1.25rem;
-  bottom: 1.25rem;
+  top: 3.35rem;
+  margin: 0;
   color: var(--ink-3);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+  z-index: 1;
+}
+@media (max-width: 640px) {
+  .sf-hud-coords {
+    top: 3.1rem;
+    font-size: 0.62rem;
+  }
 }
 
 /* preloader */
