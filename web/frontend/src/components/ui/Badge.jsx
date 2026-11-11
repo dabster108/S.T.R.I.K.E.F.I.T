@@ -16,15 +16,16 @@ export function OutcomeBadge({ outcome }) {
   );
 }
 
+/* Easy = night + soft green, Medium = ink outline, Hard = strike fill */
 const LEVEL_CLS = {
-  Easy: "bg-sky-50 text-sky-700 ring-sky-200",
-  Medium: "bg-amber-50 text-amber-700 ring-amber-200",
-  Hard: "bg-rose-50 text-rose-700 ring-rose-200",
+  Easy: "bg-[var(--night)] text-[#c8e6c9] ring-[var(--night-2)]",
+  Medium: "bg-transparent text-[var(--ink)] ring-[var(--ink)]",
+  Hard: "bg-[var(--ink)] text-[var(--paper)] ring-[var(--ink)]",
 };
 
 export function LevelBadge({ level }) {
   return (
-    <span className={`inline-flex rounded-md px-1.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${LEVEL_CLS[level] || "bg-gray-50 text-gray-700 ring-gray-200"}`}>
+    <span className={`sf-mono inline-flex rounded-[var(--radius-s)] px-1.5 py-0.5 text-[10px] font-medium tracking-[0.08em] ring-1 ring-inset ${LEVEL_CLS[level] || "bg-[var(--paper-3)] text-[var(--ink-2)] ring-[var(--border)]"}`}>
       {level || "—"}
     </span>
   );

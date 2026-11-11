@@ -16,7 +16,7 @@ export function SegmentedControl({ options, value, onChange, label }) {
     e.currentTarget.querySelector(`[data-id="${CSS.escape(String(next.id))}"]`)?.focus();
   };
   return (
-    <div role="radiogroup" aria-label={label} onKeyDown={onKey} className="inline-flex rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-0.5">
+    <div role="radiogroup" aria-label={label} onKeyDown={onKey} className="inline-flex border border-[var(--border)] p-0.5">
       {options.map((o) => {
         const active = o.id === value;
         return (
@@ -28,8 +28,8 @@ export function SegmentedControl({ options, value, onChange, label }) {
             aria-checked={active}
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(o.id)}
-            className={`press rounded-md px-2.5 py-1 text-xs font-semibold ${
-              active ? "bg-[var(--surface)] text-[var(--ink)] shadow-sm ring-1 ring-[var(--border)]" : "text-[var(--muted)] hover:bg-[var(--surface)]/60 hover:text-[var(--ink)]"
+            className={`press sf-mono px-2.5 py-1.5 text-[10px] tracking-[0.08em] ${
+              active ? "bg-[var(--ink)] text-[var(--paper)]" : "bg-transparent text-[var(--ink-3)] hover:text-[var(--ink)]"
             }`}
           >
             {o.label}

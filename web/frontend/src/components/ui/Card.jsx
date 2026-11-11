@@ -7,7 +7,7 @@ export function Card({ as: Tag = "section", className = "", spotlight, children,
   return (
     <Tag
       data-spotlight={spot ? "" : undefined}
-      className={`min-w-0 rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-card)] ${spot ? "spotlight" : ""} ${className}`}
+      className={`sf-panel min-w-0 ${spot ? "spotlight" : ""} ${className}`}
       {...rest}
     >
       {children}
@@ -19,8 +19,8 @@ export function CardHeader({ title, subtitle, actions, className = "" }) {
   return (
     <div className={`flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] px-5 py-4 ${className}`}>
       <div className="min-w-0">
-        <h2 className="text-[0.95rem] font-bold tracking-tight text-[var(--ink)]">{title}</h2>
-        {subtitle && <p className="mt-0.5 text-xs font-medium leading-relaxed text-[var(--muted)]">{subtitle}</p>}
+        <h2 className="font-[family-name:var(--font-display)] text-[0.95rem] font-bold tracking-tight text-[var(--ink)]">{title}</h2>
+        {subtitle && <p className="mt-0.5 font-[family-name:var(--font-ui)] text-xs font-medium leading-relaxed text-[var(--ink-2)]">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -35,8 +35,8 @@ export function PageHeader({ eyebrow, title, description, actions, leading }) {
         {leading}
         <div className="min-w-0">
           {eyebrow && <p className="t-eyebrow">{eyebrow}</p>}
-          <h1 className="t-h1 mt-1 text-[var(--ink)]">{title}</h1>
-          {description && <p className="mt-1.5 max-w-2xl text-sm font-medium leading-relaxed text-[var(--muted)]">{description}</p>}
+          <h1 className="t-h1 mt-1 max-w-[18ch] text-[var(--ink)]">{title}</h1>
+          {description && <p className="t-body mt-2 max-w-[42ch]">{description}</p>}
         </div>
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

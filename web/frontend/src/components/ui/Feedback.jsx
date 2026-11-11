@@ -2,21 +2,21 @@ import { useEffect, useRef } from "react";
 import Button from "./Button.jsx";
 import Icon from "./Icon.jsx";
 
-// Small illustration: a soft blue disc, a slowly orbiting dashed ring, and the icon on a card.
+// Quiet empty-state art — paper / ink only (no orange disc).
 function EmptyArt({ icon, tone = "accent" }) {
   const bad = tone === "bad";
   return (
     <div className="relative h-20 w-20" aria-hidden>
       <svg viewBox="0 0 80 80" className="absolute inset-0 h-full w-full">
-        <circle cx="40" cy="40" r="38" fill={bad ? "var(--bad-soft)" : "var(--accent-soft)"} />
+        <circle cx="40" cy="40" r="38" fill={bad ? "var(--bad-soft)" : "var(--paper-3)"} />
         <g className="empty-orbit">
-          <circle cx="40" cy="40" r="30" fill="none" stroke={bad ? "#fecaca" : "var(--accent-ring)"} strokeWidth="1.5" strokeDasharray="3 5" />
-          <circle cx="70" cy="40" r="3.2" fill={bad ? "#fca5a5" : "var(--blue-300)"} />
-          <circle cx="16" cy="22" r="2" fill={bad ? "#fecaca" : "var(--accent-ring)"} />
+          <circle cx="40" cy="40" r="30" fill="none" stroke={bad ? "#fecaca" : "var(--border-strong)"} strokeWidth="1.5" strokeDasharray="3 5" />
+          <circle cx="70" cy="40" r="3.2" fill={bad ? "#fca5a5" : "var(--ink-3)"} />
+          <circle cx="16" cy="22" r="2" fill={bad ? "#fecaca" : "var(--border-strong)"} />
         </g>
       </svg>
       <span
-        className={`absolute inset-0 m-auto flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--surface)] shadow-[var(--shadow-lift)] ring-1 ring-[var(--border)] ${bad ? "text-[var(--bad)]" : "text-[var(--accent)]"}`}
+        className={`absolute inset-0 m-auto flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--paper)] shadow-[var(--shadow-lift)] ring-1 ring-[var(--border)] ${bad ? "text-[var(--bad)]" : "text-[var(--ink)]"}`}
       >
         <Icon name={icon} className="h-5 w-5" />
       </span>
@@ -43,7 +43,7 @@ export function Banner({ tone = "bad", title, children, action }) {
       ? "border-red-200 bg-[var(--bad-soft)] text-[var(--bad-ink)]"
       : tone === "warn"
         ? "border-amber-200 bg-[var(--warn-soft)] text-amber-700"
-        : "border-blue-200 bg-[var(--accent-soft)] text-[var(--accent-strong)]";
+        : "border-[var(--border)] bg-[var(--paper-2)] text-[var(--ink)]";
   return (
     <div className={`flash-in flex flex-wrap items-start gap-3 rounded-2xl border px-4 py-3 text-sm ${cls}`} role={tone === "bad" ? "alert" : "status"}>
       <Icon name={tone === "bad" ? "xCircle" : tone === "warn" ? "info" : "check"} className="mt-0.5 h-4 w-4 shrink-0" />
@@ -120,7 +120,7 @@ export function ConfirmDialog({ open, title, description, confirmLabel = "Confir
 
 export function ProgressBar({ value, max = 100, tone = "accent", label }) {
   const pct = max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;
-  const bar = tone === "good" ? "bg-[var(--good)]" : tone === "bad" ? "bg-[var(--bad)]" : "bg-[var(--accent)]";
+  const bar = tone === "good" ? "bg-[var(--good)]" : tone === "bad" ? "bg-[var(--bad)]" : "bg-[var(--ink)]";
   return (
     <div
       className="h-2 w-full overflow-hidden rounded-full bg-gray-100"
