@@ -32,7 +32,12 @@ function LeaderCard({ p, rank, playing }) {
   return (
     <Card as="article" className="group/card lift relative overflow-hidden hover:border-[var(--accent-ring)] md:col-span-2">
       <span className="absolute inset-y-0 left-0 w-1 bg-[var(--accent)]" aria-hidden />
-      <div className="grid gap-6 p-6 pl-7 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+      <div className="grid gap-6 p-6 pl-7 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-end">
+          <div className="flex h-28 w-28 shrink-0 items-center justify-center border border-[var(--border)] bg-[var(--paper)]" aria-hidden>
+          <span className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-tight text-[var(--ink)]">
+            {(p.playerName || "?").slice(0, 2).toUpperCase()}
+          </span>
+        </div>
         <div className="min-w-0">
           <div className="flex items-center gap-3">
             <span className="t-index">{rankLabel(rank)}</span>
@@ -67,14 +72,20 @@ function LeaderCard({ p, rank, playing }) {
   );
 }
 
-function PlayerCard({ p, rank, playing }) {
+function PlayerCard({ p, rank, playing, orb = true }) {
   return (
     <Card as="article" className="group/card lift p-5 hover:border-[var(--accent-ring)]">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-sm font-extrabold text-[var(--accent-strong)] ring-1 ring-inset ring-[var(--accent-ring)]">
-            {p.playerName.slice(0, 2).toUpperCase()}
-          </span>
+          {orb ? (
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center border border-[var(--border)] bg-[var(--paper)] text-sm font-bold text-[var(--ink)]" aria-hidden>
+              {(p.playerName || "?").slice(0, 2).toUpperCase()}
+            </span>
+          ) : (
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center border border-[var(--border)] text-sm font-bold text-[var(--ink)]" aria-hidden>
+              {p.playerName.slice(0, 2).toUpperCase()}
+            </span>
+          )}
           <div className="min-w-0">
             <Name p={p} />
             <p className="text-xs font-medium text-[var(--muted)]">Last played {formatRelative(p.lastPlayedAt)}</p>
@@ -136,7 +147,7 @@ export default function PlayersView({ sessions }) {
   }, [all, query]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 sf-dash">
       <PageHeader
         eyebrow="Profiles"
         title="Players"
@@ -157,7 +168,7 @@ export default function PlayersView({ sessions }) {
           {players.map((p) => {
             const rank = all.indexOf(p);
             const Cmp = rank === 0 && all.length > 1 ? LeaderCard : PlayerCard;
-            return <Cmp key={p.playerName} p={p} rank={rank} playing={playing.has(p.playerName)} />;
+            return <Cmp key={p.playerName} p={p} rank={rank} playing={playing.has(p.playerName)} orb={rank < 9} />;
           })}
         </div>
       )}

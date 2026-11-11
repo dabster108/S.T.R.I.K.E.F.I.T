@@ -10,11 +10,7 @@ import Guardians from "../components/story/Guardians.jsx";
 import StoryRun from "../components/story/StoryRun.jsx";
 
 function SlideCard({ slide, index }) {
-  const shade = [
-    "border-l-indigo-400/60",
-    "border-l-purple-400/60",
-    "border-l-rose-400/60",
-  ][index] ?? "border-l-[var(--border)]";
+  const shade = ["border-l-[var(--strike)]", "border-l-[var(--ink)]", "border-l-[var(--win-glow)]"][index] ?? "border-l-[var(--border)]";
   return (
     <div
       className={`rounded-xl border border-[var(--border)] border-l-4 ${shade} bg-[var(--surface)] px-6 py-5`}
@@ -33,7 +29,7 @@ export default function StoryView({ standalone = false }) {
   const slides = story.slides ?? [];
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8 sf-dash">
       <div className="mx-auto max-w-2xl">
         <PageHeader
           eyebrow="Lore"
