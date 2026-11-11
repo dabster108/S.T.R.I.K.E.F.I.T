@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "./styles/tokens.css";
 @import "./styles/fonts.css";
+@import "./styles/experience.css";
+@import "./styles/studio.css";
 
 @layer base {
   html,
@@ -120,7 +122,7 @@
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
-    box-shadow: 0 0 0 3px rgb(37 99 235 / 0.16);
+    box-shadow: 0 0 0 3px var(--accent-ring);
   }
 
   button,
@@ -147,13 +149,13 @@
   }
 
   /* ---------------------------------------------------------------- type scale */
-  /* display voice: tight extrabold Inter (studio / editorial) */
   .t-display {
     font-family: var(--font-display);
     font-size: var(--fs-display);
     font-weight: var(--fw-heading);
-    letter-spacing: var(--tracking-tighter);
-    line-height: 0.95;
+    letter-spacing: var(--tracking-tight);
+    line-height: 0.92;
+    font-feature-settings: "liga", "kern";
     text-wrap: balance;
   }
   .t-h2 {
@@ -161,7 +163,8 @@
     font-size: var(--fs-h2);
     font-weight: var(--fw-heading);
     letter-spacing: var(--tracking-tight);
-    line-height: 1.05;
+    line-height: 0.95;
+    font-feature-settings: "liga", "kern";
     text-wrap: balance;
   }
   .t-display em,
@@ -174,17 +177,30 @@
   .theme-dark .t-h2 em {
     color: var(--accent);
   }
+  /* Same Inter Tight voice as landing “Put the Quest on. Finish a battle.” */
   .t-h1 {
+    font-family: var(--font-display);
     font-size: var(--fs-h1);
-    font-weight: var(--fw-heading);
-    letter-spacing: var(--tracking-tight);
-    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    line-height: 1.05;
+    font-feature-settings: "liga", "kern";
+    text-wrap: balance;
   }
   .t-h3 {
+    font-family: var(--font-display);
     font-size: var(--fs-h3);
     font-weight: var(--fw-title);
     letter-spacing: -0.015em;
     line-height: 1.3;
+  }
+  /* Body copy — same stack as landing “Hits land on the dashboard…” */
+  .t-body {
+    font-family: var(--font-ui);
+    font-size: clamp(1.05rem, 1.35vw, 1.15rem);
+    font-weight: 450;
+    line-height: 1.5;
+    color: var(--ink-2);
   }
   .t-stat {
     font-size: var(--fs-stat);
@@ -194,11 +210,12 @@
     font-variant-numeric: tabular-nums;
   }
   .t-eyebrow {
-    font-size: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
     font-weight: var(--fw-title);
-    letter-spacing: 0.08em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--ink-3);
   }
 }
 
@@ -220,7 +237,7 @@
     font-weight: var(--fw-heading);
     letter-spacing: 0.06em;
     font-variant-numeric: tabular-nums;
-    color: var(--accent);
+    color: var(--ink-3);
     line-height: 1;
   }
   /* small uppercase label that sits above a figure or on a rule */
