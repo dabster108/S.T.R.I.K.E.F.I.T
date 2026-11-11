@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { api } from "../lib/api.js";
 import { levelName } from "../lib/game.js";
 import { formatDuration, formatNumber } from "../lib/format.js";
@@ -172,7 +172,7 @@ function ExportCsv() {
 export default function LabView() {
   const { data, error, reload } = useApi(() => api.lab(), []);
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 sf-dash">
       <PageHeader
         eyebrow="Research"
         title="Thesis Lab"

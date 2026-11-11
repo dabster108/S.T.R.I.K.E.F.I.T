@@ -219,7 +219,7 @@ export default function AnalyticsView() {
   if (!data && !error) return <AnalyticsSkeleton />;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 sf-dash">
       <PageHeader
         eyebrow="Research"
         title="Analytics"
