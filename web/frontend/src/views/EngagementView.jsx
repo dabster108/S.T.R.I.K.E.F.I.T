@@ -81,13 +81,12 @@ export default function EngagementView() {
   const setPlayer = (v) => setParams(v ? { player: v } : {}, { replace: true });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 sf-dash">
       <PageHeader
         eyebrow="Research"
         title="Engagement"
         description="Whether people come back: sessions over time for everyone, then the same for one player. Days follow your browser's time zone."
       />
-
       <SectionRule index="01" title="All players" />
       <SiteCalendar />
       {site.data?.engagement ? (

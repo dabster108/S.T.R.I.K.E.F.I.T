@@ -168,7 +168,7 @@ export default function ExportView() {
   const statusFor = (kind) => (status?.kind === kind ? status : null);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 sf-dash">
       <PageHeader eyebrow="Data" title="Export" description="Download raw sessions and events as CSV for thesis analysis in a spreadsheet, R or Python." />
 
       <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
