@@ -23,8 +23,14 @@ import LazyCanvas from "../3d/LazyCanvas.jsx";
 import { preloadLandingAssets } from "../lib/preloadLanding.js";
 import { HEART_PATH, HEART_VIEWBOX } from "../motion/heartPath.js";
 import { DEMO_CLIP } from "../content/showcaseShots.js";
+import { THESIS } from "../components/landing/shared.jsx";
 
 gsap.registerPlugin(ScrollTrigger);
+
+const THESIS_SCOPE =
+  "Applying Immersive Virtual Reality and Gamification Techniques to Deliver Interactive, Movement-Based Gameplay Experiences to Promote Physical Activity and Long-Term Fitness Engagement Among Young Adults Aged 18-24";
+
+const THESIS_PUNCH = "A fitness game that only rewards you when you actually move like you mean it.";
 
 const FLOW = ["SWING", "HIT", "TRACK", "LIVE"];
 
@@ -440,9 +446,22 @@ export default function ExperienceLanding() {
 
         <footer id="demo" className="sf-footer-block border-t border-[var(--border)] scroll-mt-20">
           <div className="sf-footer-demo sf-reveal">
-            {/* Brand stays outside the video box — no STRIKEFIT watermark on the clip */}
+            {/* Brand + thesis left · larger demo clip mid-right */}
             <div className="sf-footer-brand">
-              <StrikeMark size="footer" />
+              <StrikeMark size="footer" line="SWING → HIT → LIVE" />
+              <div className="sf-footer-thesis">
+                <span className="sf-footer-heart" aria-hidden>
+                  <svg viewBox="0 0 32 28" className="sf-footer-heart-svg">
+                    <path
+                      className="sf-footer-heart-path"
+                      d="M16 26 C16 26 2 16.5 2 9.2 C2 4.8 5.4 2 9.2 2 C12 2 14.2 3.5 16 6 C17.8 3.5 20 2 22.8 2 C26.6 2 30 4.8 30 9.2 C30 16.5 16 26 16 26 Z"
+                    />
+                  </svg>
+                </span>
+                <h2 className="sf-footer-thesis-title">{THESIS}</h2>
+                <p className="sf-footer-thesis-scope">{THESIS_SCOPE}</p>
+                <p className="sf-footer-thesis-punch">{THESIS_PUNCH}</p>
+              </div>
             </div>
             <div className="sf-footer-video">
               <p className="sf-mono mb-2 text-[10px] tracking-widest text-[var(--ink-3)]">DEMO · LEVEL 2</p>
