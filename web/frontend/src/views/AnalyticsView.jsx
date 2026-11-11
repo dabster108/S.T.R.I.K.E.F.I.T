@@ -221,7 +221,7 @@ export default function AnalyticsView() {
   return (
     <div className="space-y-6 sf-dash">
       <PageHeader
-        eyebrow="Research"
+        eyebrow="08 — Analysis · Analytics"
         title="Analytics"
         description="The thesis view: how hard people swing, whether effort holds up through a fight, and how the two levels differ."
         actions={

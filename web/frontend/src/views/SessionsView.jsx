@@ -80,7 +80,7 @@ export default function SessionsView({ sessions, range, onRange, openSession }) 
   return (
     <div className="space-y-6 sf-dash">
       <PageHeader
-        eyebrow="History"
+        eyebrow="03 — Studio · Sessions"
         title="Sessions"
         description="Every battle recorded by the backend, grouped by day. Open one for its full breakdown and a scrubbable replay."
         actions={

@@ -174,7 +174,7 @@ export default function LabView() {
   return (
     <div className="space-y-6 sf-dash">
       <PageHeader
-        eyebrow="Research"
+        eyebrow="09 — Analysis · Thesis Lab"
         title="Thesis Lab"
         description="Return rate, perceived exertion against swing speed, and a level-by-level comparison, each with the number of players or fights behind it."
         actions={<ExportCsv />}

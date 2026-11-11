@@ -169,7 +169,7 @@ export default function ExportView() {
 
   return (
     <div className="space-y-8 sf-dash">
-      <PageHeader eyebrow="Data" title="Export" description="Download raw sessions and events as CSV for thesis analysis in a spreadsheet, R or Python." />
+      <PageHeader eyebrow="11 — Tools · Export" title="Export" description="Download raw sessions and events as CSV for thesis analysis in a spreadsheet, R or Python." />
 
       <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
         <Step n={1} title="Choose what to include" subtitle="Dates filter on when a session started; both days are included." className="lg:sticky lg:top-20 lg:col-span-4 lg:self-start">

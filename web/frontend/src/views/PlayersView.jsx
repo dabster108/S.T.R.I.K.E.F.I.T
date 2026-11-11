@@ -149,7 +149,7 @@ export default function PlayersView({ sessions }) {
   return (
     <div className="space-y-6 sf-dash">
       <PageHeader
-        eyebrow="Profiles"
+        eyebrow="06 — Studio · Players"
         title="Players"
         description="Per-player progress, built from every recorded battle. Hover a name and use the pencil to rename a player everywhere; new fights still arrive under the name set in Unity (SessionReporter → Player Name)."
         actions={<SearchInput value={query} onChange={setQuery} placeholder="Search players…" label="Search players" />}

@@ -276,7 +276,7 @@ export default function LeaderboardView({ sessions, openSession }) {
   return (
     <div className="space-y-6 sf-dash">
       <PageHeader
-        eyebrow="Rankings"
+        eyebrow="04 — Studio · Leaderboard"
         title="Leaderboard"
         description={`${RULE_NOTE}, the same board the headset shows. Ties go to the faster run. This week starts on Monday.`}
         actions={

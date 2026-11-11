@@ -424,7 +424,7 @@ export default function CompareView() {
   return (
     <div className="space-y-6 sf-dash">
       <PageHeader
-        eyebrow="Research"
+        eyebrow="07 — Analysis · Compare"
         title="Compare"
         description="Two players, or the two playable levels, side by side: effort (how hard people swing), engagement (how much they play), and how their fights go over time."
         actions={<SegmentedControl label="Compare" options={MODES} value={mode} onChange={(v) => setParam("mode", v)} />}

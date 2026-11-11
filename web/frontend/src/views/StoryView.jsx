@@ -32,7 +32,7 @@ export default function StoryView({ standalone = false }) {
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8 sf-dash">
       <div className="mx-auto max-w-2xl">
         <PageHeader
-          eyebrow="Lore"
+          eyebrow="05 — Studio · Story"
           title="The Legend"
           description="The story the headset shows before the first battle. Three slides, then three guardians."
         />

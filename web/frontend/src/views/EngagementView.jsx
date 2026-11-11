@@ -83,7 +83,7 @@ export default function EngagementView() {
   return (
     <div className="space-y-6 sf-dash">
       <PageHeader
-        eyebrow="Research"
+        eyebrow="10 — Tools · Engagement"
         title="Engagement"
         description="Whether people come back: sessions over time for everyone, then the same for one player. Days follow your browser's time zone."
       />
