@@ -1193,7 +1193,7 @@ html.has-cursor summary {
   position: relative;
   width: var(--orbit-size);
   aspect-ratio: 1;
-  margin: 0 auto 2.1rem;
+  margin: 0 auto 2.75rem;
   color: var(--ink);
 }
 .sf-orbit--with-model {
@@ -1252,12 +1252,14 @@ html.has-cursor summary {
 }
 .sf-arena-portrait {
   position: absolute;
-  inset: 10% 12% 14%;
-  z-index: 0;
+  inset: 8% 10% 10%;
+  z-index: 1;
   display: grid;
   place-items: end center;
   pointer-events: none;
-  transition: opacity 0.45s ease;
+}
+.sf-arena-portrait.is-live {
+  animation: sf-arena-idle 3.6s ease-in-out infinite;
 }
 .sf-arena-portrait img {
   width: 100%;
@@ -1266,16 +1268,19 @@ html.has-cursor summary {
   object-position: bottom center;
   user-select: none;
 }
-.sf-arena-circle.is-model-ready .sf-arena-portrait {
-  /* Keep a soft underlay for a beat so the swap never flashes empty. */
-  opacity: 0.18;
-  pointer-events: none;
+@keyframes sf-arena-idle {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
 }
-.sf-arena-circle-canvas.is-ghost canvas {
-  background: transparent !important;
-}
-.sf-arena-circle-canvas.is-solid canvas {
-  background: #ffffff !important;
+@media (prefers-reduced-motion: reduce) {
+  .sf-arena-portrait.is-live {
+    animation: none;
+  }
 }
 .sf-arena-circle {
   position: relative;
@@ -1383,8 +1388,17 @@ html.has-cursor summary {
   }
 }
 .sf-arena-num {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem;
+  margin: 0.35rem 0 0;
   font-size: 0.72rem;
   letter-spacing: 0.08em;
+  line-height: 1.35;
+}
+.sf-arena-num .sf-strike {
+  flex: 0 0 auto;
 }
 .sf-arena-name {
   margin-top: 0.45rem;

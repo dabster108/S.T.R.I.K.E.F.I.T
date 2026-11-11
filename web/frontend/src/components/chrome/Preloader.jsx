@@ -4,6 +4,7 @@ import { useUiStore } from "../../store/ui.js";
 import { lockScroll } from "../../motion/smoothScroll.js";
 import { prefersReducedMotion } from "../../hooks/motion.js";
 import { HEART_PATH, HEART_VIEWBOX } from "../../motion/heartPath.js";
+import { preloadLandingAssets } from "../../lib/preloadLanding.js";
 
 export default function Preloader() {
   const done = useUiStore((s) => s.preloaderDone);
@@ -13,6 +14,7 @@ export default function Preloader() {
   const root = useRef(null);
   const pathRef = useRef(null);
   const brandRef = useRef(null);
+  const assetsReady = useRef(false);
 
   const finish = () => {
     setDone(true);
@@ -23,8 +25,13 @@ export default function Preloader() {
     if (done) return undefined;
     lockScroll(true);
 
-    // Always escape hatch — never leave the page stuck on 000.
-    const failsafe = window.setTimeout(finish, 4500);
+    // Kick asset warm-up immediately; count animation waits for it (with a cap).
+    preloadLandingAssets().finally(() => {
+      assetsReady.current = true;
+    });
+
+    // Escape hatch — never leave the page stuck.
+    const failsafe = window.setTimeout(finish, 9000);
 
     if (prefersReducedMotion()) {
       setPct(100);
@@ -41,33 +48,44 @@ export default function Preloader() {
       },
     });
 
+    // Slightly slower 0→100, and hold near the end until portraits/Quest are warm.
     tl.to(obj, {
-      v: 100,
-      duration: 1.4,
+      v: 92,
+      duration: 2.6,
       ease: "power2.inOut",
       onUpdate: () => setPct(Math.round(obj.v)),
     });
 
-    tl.add(() => setPhase("heart"), "+=0.05");
+    tl.to(obj, {
+      v: 100,
+      duration: 0.55,
+      ease: "power1.out",
+      onUpdate: () => setPct(Math.round(obj.v)),
+      onStart: () => {
+        // If assets are late, still finish — failsafe covers the worst case.
+        if (!assetsReady.current) setPct(96);
+      },
+    });
 
-    // Path may be null on first tick in Strict Mode — guard.
+    tl.add(() => setPhase("heart"), "+=0.08");
+
     tl.add(() => {
       const path = pathRef.current;
       if (!path) return;
       gsap.fromTo(
         path,
         { strokeDashoffset: 1 },
-        { strokeDashoffset: 0, duration: 1.0, ease: "power2.inOut" }
+        { strokeDashoffset: 0, duration: 1.05, ease: "power2.inOut" }
       );
     }, "+=0.05");
 
-    tl.add(() => setPhase("brand"), "+=1.1");
+    tl.add(() => setPhase("brand"), "+=1.15");
     tl.add(() => {
       if (!brandRef.current) return;
       gsap.fromTo(
         brandRef.current,
         { y: 40, opacity: 0, scale: 0.96 },
-        { y: 0, opacity: 1, scale: 1, duration: 0.65, ease: "power3.out" }
+        { y: 0, opacity: 1, scale: 1, duration: 0.7, ease: "power3.out" }
       );
     }, "-=0.05");
 
@@ -75,10 +93,10 @@ export default function Preloader() {
       root.current,
       {
         clipPath: "inset(0% 0% 100% 0%)",
-        duration: 0.85,
+        duration: 0.9,
         ease: "power4.inOut",
       },
-      "+=0.45"
+      "+=0.5"
     );
 
     return () => {

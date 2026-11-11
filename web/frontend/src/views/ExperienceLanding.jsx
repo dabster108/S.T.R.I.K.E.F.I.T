@@ -20,7 +20,7 @@ import QuestScene from "../3d/QuestScene.jsx";
 import MonsterScene from "../3d/MonsterScene.jsx";
 import ArenaCircle from "../3d/ArenaCircle.jsx";
 import LazyCanvas from "../3d/LazyCanvas.jsx";
-import { preloadQuestModel } from "../3d/questAssets.js";
+import { preloadLandingAssets } from "../lib/preloadLanding.js";
 import { HEART_PATH, HEART_VIEWBOX } from "../motion/heartPath.js";
 import { DEMO_CLIP } from "../content/showcaseShots.js";
 
@@ -97,7 +97,7 @@ function MilestoneRail() {
           Three arenas, each a step up
         </h2>
         <p className="sf-milestones-lede">
-          Guardians show instantly, then the live FBX upgrades in. Drag to turn. Hammers · swords · twin axes orbit outside.
+          Unity guardians in each circle — hammers, swords and twin axes orbit outside. L1 Gatekeeper · L2 Crimson Warden · L3 Harbor Tyrant.
         </p>
       </div>
 
@@ -160,7 +160,7 @@ export default function ExperienceLanding() {
   useEffect(() => {
     document.title = "STRIKEFIT · Softwarica research prototype";
     document.documentElement.classList.add("sf-experience");
-    preloadQuestModel();
+    preloadLandingAssets();
     return () => document.documentElement.classList.remove("sf-experience");
   }, []);
 
