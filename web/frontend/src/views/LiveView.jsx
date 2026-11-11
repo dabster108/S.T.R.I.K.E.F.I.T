@@ -15,13 +15,10 @@ import Button from "../components/ui/Button.jsx";
 import Icon from "../components/ui/Icon.jsx";
 import EventList, { collapseRepeats } from "../components/sessions/EventList.jsx";
 import { LiveChip } from "../components/live/LiveFight.jsx";
-import { LiveSkeleton } from "../components/ui/Skeletons.jsx";
 import ActivityFeed from "../components/engage/ActivityFeed.jsx";
 // The quiet arena is what most visits see first (no fight on): bundled with the page (under 2 kB gzipped) instead of a second
 // lazy hop, so its portraits are requested at once. The fight stage stays a lazy chunk.
 import QuietArena from "../components/live/arena/QuietArena.jsx";
-import MonsterPortrait from "../components/ui/MonsterPortrait.jsx";
-import { LEVEL_KEYS } from "../lib/arena.js";
 
 // The Live Arena. While a fight is on, one stage per fight (components/live/arena): who is fighting which monster, both health bars,
 // the attack the monster is winding up, the swing gauge, ghost pace and a kill-feed. When a fight ends its result stays for 8 seconds,
@@ -183,21 +180,11 @@ export default function LiveView() {
   };
   const copyLink = () => copyText(arenaLink(window.location.origin, active), "Link");
 
-  // Until the first snapshot arrives the page is a skeleton, but the three portraits the quiet arena will show start loading now,
-  // off screen, instead of after the snapshot (they were the page's largest paint, found 1.6 s late).
-  if (!ready)
-    return (
-      <>
-        <LiveSkeleton />
-        <div aria-hidden className="pointer-events-none fixed -left-[9999px] top-0 h-px w-px overflow-hidden">
-          {LEVEL_KEYS.map((k) => (
-            <MonsterPortrait key={k} level={k} size="sm" glow={false} eager />
-          ))}
-        </div>
-      </>
-    );
-
-  const stages = shown.length ? (
+  // Quiet arena does not need the live snapshot — show it immediately so the page never sticks on a skeleton when the server is down.
+  // Fight stages still wait for ready + live ids.
+  const stages = !ready ? (
+    <QuietArena />
+  ) : shown.length ? (
     <div className={shown.length > 1 ? "grid gap-12 2xl:grid-cols-2 2xl:gap-8" : ""}>
       {shown.map((id, i) => (
         <Suspense key={id} fallback={<StageSkeleton />}>
@@ -212,15 +199,15 @@ export default function LiveView() {
   const controls = (
     <div className="flex flex-wrap items-center gap-2">
       <CommentaryControls />
-      <Button icon="link" onClick={copyLink}>
+      <button type="button" onClick={copyLink} className="sf-cta-ghost !min-h-10 !px-4 text-sm">
         Copy link
-      </Button>
-      <Button icon={fs ? "minimize" : "maximize"} onClick={fs ? exit : enter} aria-pressed={fs} aria-keyshortcuts="F" title="Full screen for projecting (F)">
+      </button>
+      <button type="button" onClick={fs ? exit : enter} aria-pressed={fs} aria-keyshortcuts="F" title="Full screen for projecting (F)" className="sf-cta !min-h-10 !px-4 text-sm">
         {fs ? "Exit full screen" : "Full screen"}
-        <kbd className="ml-1.5 rounded border border-[var(--border)] bg-[var(--surface-muted)] px-1 font-sans text-[0.6875rem] font-bold text-[var(--ink-secondary)]" aria-hidden>
+        <kbd className="ml-1.5 border border-white/30 px-1 font-[family-name:var(--font-mono)] text-[0.65rem]" aria-hidden>
           F
         </kbd>
-      </Button>
+      </button>
     </div>
   );
   const status =
@@ -229,9 +216,9 @@ export default function LiveView() {
     ) : live === 1 ? (
       <LiveChip />
     ) : (
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-muted)] px-2.5 py-1 text-xs font-semibold text-[var(--ink-secondary)] ring-1 ring-inset ring-[var(--border)]">
-        <span className="h-2 w-2 rounded-full bg-gray-400" aria-hidden />
-        No fights right now
+      <span className="sf-mono inline-flex items-center gap-1.5 text-[var(--ink-3)]">
+        <span className="h-1.5 w-1.5 rounded-full bg-[var(--ink-3)]" aria-hidden />
+        NO FIGHTS RIGHT NOW
       </span>
     );
 
@@ -256,28 +243,46 @@ export default function LiveView() {
   }
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <p className="t-eyebrow">Live Arena</p>
-          {live > 1 ? status : live === 0 ? status : null /* one live fight already carries its own LIVE chip in the stage header */}
+    <div className="space-y-8 sf-dash">
+      <header className="sf-overview-hero !mb-2">
+        <div>
+          <p className="sf-mono">
+            <span className="text-[var(--strike)]">02</span> — REALTIME · LIVE ARENA
+          </p>
+          <h1 className="mt-3 text-[var(--ink)]">
+            Live
+            <br />
+            <span className="text-[var(--ink-2)]">Arena</span>
+          </h1>
+          <p className="sf-lede mt-4 max-w-[36ch]">Fights from the Quest land here in real time — player, boss HP, swing speed.</p>
         </div>
-        {controls}
-      </div>
+        <div className="flex flex-col items-start gap-3 sm:items-end">
+          {live > 0 ? (
+            <p className="sf-overview-counter">
+              {live}
+              <span className="sf-mono ml-2 text-[0.35em] tracking-[0.12em] text-[var(--ink-3)]">LIVE</span>
+            </p>
+          ) : (
+            status
+          )}
+          {controls}
+        </div>
+      </header>
+
       {players.length > 1 && <ArenaSwitcher players={players} choice={active} onChoose={choose} />}
 
       {stages}
 
       <section aria-labelledby="milestones-title">
-        <SectionRule id="milestones-title" index="01" title="Milestones · all players" />
+        <SectionRule id="milestones-title" index="03" title="Milestones · all players" />
         <ActivityFeed className="mt-4" limit={10} title="Activity" />
       </section>
 
       <section aria-labelledby="log-title">
-        <SectionRule id="log-title" index="02" title="Full event log" aside={<span className="readout text-xs font-bold text-[var(--muted)]">every event, with filters</span>} />
+        <SectionRule id="log-title" index="04" title="Full event log" aside={<span className="sf-mono text-[var(--ink-3)]">every event</span>} />
         <details className="group mt-4" onToggle={(e) => setLogOpen(e.currentTarget.open)}>
-          <summary className="press inline-flex cursor-pointer list-none items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)]">
-            <Icon name="list" className="h-4 w-4" /> {logOpen ? "Hide" : "Show"} the full event log
+          <summary className="press sf-mono inline-flex cursor-pointer list-none items-center gap-2 border border-[var(--border)] px-3.5 py-2 text-[11px] text-[var(--ink-2)] hover:text-[var(--ink)]">
+            <Icon name="list" className="h-4 w-4" /> {logOpen ? "HIDE" : "SHOW"} FULL EVENT LOG
           </summary>
           {logOpen && <FullEventLog />}
         </details>
