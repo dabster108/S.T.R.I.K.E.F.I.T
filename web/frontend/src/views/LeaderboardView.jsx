@@ -39,9 +39,9 @@ const OUTCOMES = [
 
 // Visual order 2-1-3; blocks rise 3rd, 2nd, then 1st.
 const PODIUM = [
-  { place: 2, height: "h-24 sm:h-28", block: "bg-gradient-to-b from-[var(--blue-100)] to-[var(--accent-soft)] text-[var(--accent-strong)]", medal: "bg-gray-100 text-gray-700 ring-gray-300", delay: 150 },
-  { place: 1, height: "h-32 sm:h-40", block: "bg-gradient-to-b from-[var(--accent)] to-[var(--accent-strong)] text-white", medal: "bg-amber-100 text-amber-800 ring-amber-300", delay: 300 },
-  { place: 3, height: "h-16 sm:h-20", block: "bg-gradient-to-b from-[var(--blue-100)] to-[var(--accent-soft)] text-[var(--accent-strong)]", medal: "bg-orange-50 text-orange-800 ring-orange-200", delay: 0 },
+  { place: 2, height: "h-24 sm:h-28", block: "bg-gradient-to-b from-[var(--paper-2)] to-[var(--paper-3)] text-[var(--ink)]", medal: "bg-[var(--paper-3)] text-[var(--ink-2)] ring-[var(--border)]", delay: 150 },
+  { place: 1, height: "h-32 sm:h-40", block: "bg-gradient-to-b from-[var(--ink)] to-[var(--night-2)] text-[var(--paper)]", medal: "bg-[var(--paper)] text-[var(--ink)] ring-[var(--border-strong)]", delay: 300 },
+  { place: 3, height: "h-16 sm:h-20", block: "bg-gradient-to-b from-[var(--paper-2)] to-[var(--paper-3)] text-[var(--ink)]", medal: "bg-[var(--paper-2)] text-[var(--ink-2)] ring-[var(--border)]", delay: 0 },
 ];
 
 function Score({ value }) {
@@ -109,15 +109,32 @@ const signed = (v, digits = 0) => `${v > 0 ? "+" : v < 0 ? "−" : "±"}${Math.a
 // One player's week against the week before (finished fights, best and average score).
 function YouVsLastWeek({ sessions }) {
   const names = useMemo(() => [...new Set(sessions.map((s) => s.playerName))].sort((a, b) => a.localeCompare(b)), [sessions]);
-  const latest = useMemo(() => [...sessions].sort((a, b) => new Date(b.startedAt) - new Date(a.startedAt))[0]?.playerName, [sessions]);
+  // Prefer the top scorer so the strip is never a dead sentence for a random empty week.
+  const topPlayer = useMemo(() => {
+    const best = new Map();
+    for (const s of sessions) {
+      const score = Number(s.score) || 0;
+      if (!best.has(s.playerName) || score > best.get(s.playerName)) best.set(s.playerName, score);
+    }
+    return [...best.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+  }, [sessions]);
   const [who, setWho] = useState(null);
-  const name = who || latest;
-  if (!name) return null;
-  const { thisWeek: a, lastWeek: b } = youVsLastWeek(sessions, name);
-  const line =
-    a.fights === 0 && b.fights === 0
-      ? "No finished fights this week or last week."
-      : `This week: ${a.fights} fight${a.fights === 1 ? "" : "s"}${a.best !== null ? `, best ${formatNumber(a.best)}` : ""}. Last week: ${b.fights} fight${b.fights === 1 ? "" : "s"}${b.best !== null ? `, best ${formatNumber(b.best)}` : ""}.`;
+  const name = who || topPlayer;
+  const week = useMemo(() => (name ? youVsLastWeek(sessions, name) : null), [sessions, name]);
+  const everBest = useMemo(() => {
+    if (!name) return null;
+    const mine = sessions.filter((s) => s.playerName === name);
+    if (!mine.length) return null;
+    return Math.max(...mine.map((s) => Number(s.score) || 0));
+  }, [sessions, name]);
+  if (!name || !week) return null;
+  const { thisWeek: a, lastWeek: b } = week;
+  const emptyWeeks = a.fights === 0 && b.fights === 0;
+  const line = emptyWeeks
+    ? everBest != null
+      ? `No fights this week or last — best ever ${formatNumber(everBest)}.`
+      : "No finished fights this week or last week."
+    : `This week: ${a.fights} fight${a.fights === 1 ? "" : "s"}${a.best !== null ? `, best ${formatNumber(a.best)}` : ""}. Last week: ${b.fights} fight${b.fights === 1 ? "" : "s"}${b.best !== null ? `, best ${formatNumber(b.best)}` : ""}.`;
   const delta = a.best !== null && b.best !== null ? a.best - b.best : null;
   return (
     <Card className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3">
@@ -254,10 +271,10 @@ export default function LeaderboardView({ sessions, openSession }) {
   const leader = ranked[0];
   const runnerUp = ranked[1];
   const margin = leader && runnerUp ? (Number(leader.score) || 0) - (Number(runnerUp.score) || 0) : null;
-  const MEDAL = ["bg-amber-100 text-amber-800 ring-amber-300", "bg-gray-100 text-gray-700 ring-gray-300", "bg-orange-50 text-orange-800 ring-orange-200"];
+  const MEDAL = ["bg-[var(--paper)] text-[var(--ink)] ring-[var(--border-strong)]", "bg-[var(--paper-3)] text-[var(--ink-2)] ring-[var(--border)]", "bg-[var(--paper-2)] text-[var(--ink-2)] ring-[var(--border)]"];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 sf-dash">
       <PageHeader
         eyebrow="Rankings"
         title="Leaderboard"

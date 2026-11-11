@@ -78,7 +78,7 @@ export default function SessionsView({ sessions, range, onRange, openSession }) 
   const chronological = sort.key === "endedAt";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 sf-dash">
       <PageHeader
         eyebrow="History"
         title="Sessions"
@@ -92,7 +92,6 @@ export default function SessionsView({ sessions, range, onRange, openSession }) 
           </>
         }
       />
-
       <FigureStrip
         items={[
           { label: "Matching battles", value: formatNumber(summary.sessions), sub: `${summary.victories} won · ${summary.defeats} lost`, lead: true },
