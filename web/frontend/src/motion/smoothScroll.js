@@ -60,6 +60,16 @@ export function scrollToTop(immediate = false) {
   else window.scrollTo({ top: 0, behavior: immediate ? "auto" : "smooth" });
 }
 
+/** Immediate jump for README GIF capture (`?readmeCapture=1`). */
+export function captureScrollTo(y) {
+  const top = Math.max(0, Math.round(y));
+  if (lenis) lenis.scrollTo(top, { immediate: true });
+  else window.scrollTo({ top, behavior: "instant" });
+  ScrollTrigger.update();
+  const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  useUiStore.getState().setScroll(top / max, 0);
+}
+
 export function lockScroll(lock) {
   if (lock) {
     document.documentElement.classList.add("sf-scroll-lock");

@@ -13,9 +13,9 @@ A fitness game that only rewards you when you actually move like you mean it.
 </div>
 
 <p align="center">
-  <img src="docs/images/landing-hero.png" alt="STRIKEFIT landing hero: brand mark with SWING → HIT → LIVE, Meta Quest headset, and Open dashboard CTA" width="860">
+  <img src="docs/images/hero.gif" alt="STRIKEFIT: loading 0→100, then the landing hero with the Meta Quest headset moving as you scroll" width="860">
   <br>
-  <sub>Landing hero — <code>SWING → HIT → LIVE</code>. <a href="docs/images/hero.gif">Scroll GIF</a> · <a href="https://strikefit.vercel.app">Live site</a>.</sub>
+  <sub>From the preloader into the live hero — Quest moves with the scroll. <a href="docs/images/landing-hero.png">Still</a> · <a href="https://strikefit.vercel.app">Live site</a>.</sub>
 </p>
 
 ---

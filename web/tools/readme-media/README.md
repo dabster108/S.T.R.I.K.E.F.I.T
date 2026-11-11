@@ -4,7 +4,7 @@ Local-only tools that produce the images in `docs/images/` used by the main READ
 
 | Script | Output | Needs |
 |---|---|---|
-| `hero-frames.mjs` + `build-gif.py` | `hero.gif` (1280x720, about 10 s, 12.5 fps, 256-colour palette, loops) and `hero-poster.png` | a running site, Brave, Python 3 + Pillow |
+| `hero-frames.mjs` + `build-gif.py` | `hero.gif` (1280x720: preloader → Quest motion → milestones, ~12 fps, loops) and `hero-poster.png` | a running site, Brave, Python 3 + Pillow |
 | `dashboard-shots.mjs` | `dashboard-overview.png`, `dashboard-live.png`, `dashboard-player.png`, `dashboard-scoreboard.png` (1440 px wide viewport) | a running site and a **local** backend, Brave |
 | `monsters-composite.py` | `monsters.jpg` (1600 px wide, three portraits, labelled) | Python 3 + Pillow |
 
@@ -23,13 +23,14 @@ Local-only tools that produce the images in `docs/images/` used by the main READ
 cd web/frontend && BACKEND_URL=http://localhost:4010 npx vite --port 5180 --strictPort &
 
 cd web/tools/readme-media
-node hero-frames.mjs --url http://localhost:5180 --out /tmp/hero-frames --fps 12.5
-python3 build-gif.py --frames /tmp/hero-frames --out ../../../docs/images/hero.gif --poster ../../../docs/images/hero-poster.png --fps 12.5
+node hero-frames.mjs --url 'http://localhost:5180' --out /tmp/hero-frames --fps 12
+# optional: keep every other frame, then encode leaner for GitHub
+python3 build-gif.py --frames /tmp/hero-frames --out ../../../docs/images/hero.gif --poster ../../../docs/images/hero-poster.png --fps 10 --colors 144 --width 960
 node dashboard-shots.mjs --site http://localhost:5180 --api http://localhost:4010
 python3 monsters-composite.py
 ```
 
-`hero.gif` is about 4 MB. If it grows, lower `--colors` in `build-gif.py` or shorten the holds in `hero-frames.mjs`. The images are kept out of Git LFS by `docs/images/.gitattributes`.
+`hero.gif` captures the preloader → hero Quest motion → milestones (~2–4 MB). If it grows, lower `--colors` / `--width` or decimate frames. Images stay out of Git LFS via `docs/images/.gitattributes`.
 
 ## Not produced here
 

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { startSmoothScroll, stopSmoothScroll } from "../motion/smoothScroll.js";
+import { startSmoothScroll, stopSmoothScroll, captureScrollTo } from "../motion/smoothScroll.js";
 import { splitWords } from "../motion/splitText.js";
 import { useUiStore } from "../store/ui.js";
 import { audio } from "../audio/engine.js";
@@ -173,7 +173,14 @@ export default function ExperienceLanding() {
     document.title = "STRIKEFIT · Softwarica research prototype";
     document.documentElement.classList.add("sf-experience");
     preloadLandingAssets();
-    return () => document.documentElement.classList.remove("sf-experience");
+    // Bridge for web/tools/readme-media/hero-frames.mjs (GIF capture).
+    if (typeof window !== "undefined" && new URLSearchParams(window.location.search).has("readmeCapture")) {
+      window.__SF_CAPTURE__ = { scrollTo: captureScrollTo };
+    }
+    return () => {
+      document.documentElement.classList.remove("sf-experience");
+      if (typeof window !== "undefined") delete window.__SF_CAPTURE__;
+    };
   }, []);
 
   useEffect(() => {
