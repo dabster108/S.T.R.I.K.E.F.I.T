@@ -1089,27 +1089,29 @@ html.has-cursor summary {
 }
 .sf-footer-demo {
   display: grid;
-  gap: 1.5rem;
+  gap: 1.75rem;
   align-items: end;
   margin-bottom: 2rem;
 }
 @media (min-width: 900px) {
   .sf-footer-demo {
-    grid-template-columns: minmax(0, 1.2fr) minmax(220px, 380px);
-    gap: 2rem;
+    /* Brand left · larger demo clip mid-right (not flush to the edge) */
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 560px);
+    gap: clamp(1.5rem, 4vw, 3rem);
     align-items: center;
+    padding-right: clamp(1rem, 6vw, 4.5rem);
   }
 }
 .sf-footer-brand {
   min-width: 0;
 }
 .sf-footer-brand .sf-strike-mark--footer .sf-strike-mark-text {
-  font-size: clamp(48px, 12vw, 140px);
+  font-size: clamp(48px, 11vw, 128px);
 }
 .sf-footer-video {
   width: 100%;
-  max-width: 380px;
-  justify-self: end;
+  max-width: 560px;
+  justify-self: stretch;
 }
 .sf-footer-video-frame {
   position: relative;
@@ -1119,6 +1121,7 @@ html.has-cursor summary {
   background: var(--night);
   aspect-ratio: 16 / 9;
   width: 100%;
+  box-shadow: 0 18px 40px rgb(18 18 16 / 0.08);
 }
 .sf-monster-split {
   display: grid;
@@ -1601,6 +1604,51 @@ html.has-cursor summary {
   border-top: var(--hairline);
 }
 
+.sf-research-course {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.05rem, 2.4vw, 1.35rem);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.sf-research-course::after {
+  content: "";
+  display: block;
+  width: 3.5rem;
+  height: 3px;
+  margin-top: 0.85rem;
+  background: var(--strike);
+}
+.sf-research-pillars {
+  display: grid;
+  gap: 1rem;
+}
+@media (min-width: 800px) {
+  .sf-research-pillars {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.15rem;
+  }
+}
+.sf-research-card {
+  border: 1px solid var(--border);
+  background: #fff;
+  padding: 1.35rem 1.25rem 1.45rem;
+  min-height: 100%;
+}
+.sf-research-card h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.sf-research-card p {
+  margin-top: 0.55rem;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
 .sf-principles-row {
   display: grid;
   gap: 1.75rem;

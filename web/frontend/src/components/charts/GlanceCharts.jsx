@@ -63,19 +63,19 @@ export function OutcomeMeter({ stats }) {
   }));
   return (
     <div className="@container">
-      <p className="flex items-baseline gap-2">
+      <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
         <span className="text-5xl font-extrabold leading-none tracking-tight tabular-nums text-[var(--ink)]">{winRateText(stats)}</span>
         <span className="text-sm font-semibold text-[var(--muted)]">win rate</span>
       </p>
       <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold text-[var(--ink-secondary)]">
-        <span className="rounded-full bg-[var(--surface-muted)] px-2.5 py-1">{formatNumber(stats.victories || 0)} wins</span>
-        <span className="rounded-full bg-[var(--surface-muted)] px-2.5 py-1">{formatNumber(stats.defeats || 0)} losses</span>
+        <span className="rounded-full bg-[var(--surface-muted)] px-2.5 py-1 tabular-nums">{formatNumber(stats.victories || 0)} wins</span>
+        <span className="rounded-full bg-[var(--surface-muted)] px-2.5 py-1 tabular-nums">{formatNumber(stats.defeats || 0)} losses</span>
       </div>
       <p className="mt-1.5 text-xs font-medium text-[var(--muted)]">
         of {formatNumber(decided)} decided {decided === 1 ? "battle" : "battles"}
         {stats.abandoned ? `, ${formatNumber(stats.abandoned)} abandoned not counted` : ""}
       </p>
-      <div className="mt-5">
+      <div className="mt-5 max-w-[220px]">
         <DonutChart ariaLabel={`Battle outcomes: ${donut.map((o) => `${o.label} ${o.value}`).join(", ")}`} segments={donut} />
       </div>
     </div>
@@ -89,7 +89,7 @@ export function LevelBars({ levels }) {
   const ticks = [0, Math.round(max / 2), max].filter((v, i, a) => a.indexOf(v) === i);
   return (
     <div data-tip-root className="@container relative">
-      <div className="mb-2 hidden grid-cols-[5.5rem_1fr_6.5rem] gap-3 @sm:grid text-[0.68rem] font-bold uppercase tracking-wider text-[var(--muted)]" aria-hidden>
+      <div className="mb-2 hidden grid-cols-[5.5rem_1fr_5.25rem] gap-3 @sm:grid text-[0.68rem] font-bold uppercase tracking-wider text-[var(--muted)]" aria-hidden>
         <span>Level</span>
         <span>Battles by outcome</span>
         <span className="text-right">Battles · win</span>
@@ -109,22 +109,22 @@ export function LevelBars({ levels }) {
                 setTip({ x: r.left - box.left + r.width / 2, y: r.top - box.top, value: formatNumber(l.sessions), label: `battles · ${name} · ${OUTCOMES.filter((o) => l[o.key]).map((o) => `${l[o.key]} ${o.label.toLowerCase()}`).join(", ")}` });
               }}
               onBlur={() => setTip(null)}
-              className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1.5 rounded-xl border border-transparent px-2 py-2.5 outline-none @sm:grid-cols-[5.5rem_1fr_6.5rem] transition-colors hover:border-[var(--border)] hover:bg-[var(--surface-muted)] focus-visible:ring-2 focus-visible:ring-[var(--accent-ring)]"
+              className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1.5 rounded-xl border border-transparent px-2 py-2.5 outline-none @sm:grid-cols-[5.5rem_1fr_5.25rem] transition-colors hover:border-[var(--border)] hover:bg-[var(--surface-muted)] focus-visible:ring-2 focus-visible:ring-[var(--accent-ring)]"
             >
               <span className="truncate text-sm font-bold text-[var(--ink)]">{name}</span>
-              <span className="order-last col-span-2 @sm:order-none @sm:col-span-1">
+              <span className="order-last col-span-2 min-w-0 @sm:order-none @sm:col-span-1">
                 <Segments counts={l} total={l.sessions} scale={l.sessions / max} height="h-4" onTip={setTip} name={name} />
               </span>
-              <span className="text-right text-sm tabular-nums">
-                <span className="font-extrabold text-[var(--ink)]">{formatNumber(l.sessions)}</span>
-                <span className="ml-2 text-xs font-semibold text-[var(--muted)]">{winRateText(l)}</span>
+              <span className="flex min-w-[4.75rem] flex-col items-end justify-center gap-0.5 text-right tabular-nums">
+                <span className="text-sm font-extrabold leading-none text-[var(--ink)]">{formatNumber(l.sessions)}</span>
+                <span className="text-[0.7rem] font-semibold leading-none text-[var(--muted)]">{winRateText(l)}</span>
               </span>
             </li>
           );
         })}
       </ul>
       {/* recessive axis under the bar column */}
-      <div className="mt-2 grid grid-cols-[1fr] gap-3 @sm:grid-cols-[5.5rem_1fr_6.5rem]" aria-hidden>
+      <div className="mt-2 grid grid-cols-[1fr] gap-3 @sm:grid-cols-[5.5rem_1fr_5.25rem]" aria-hidden>
         <span className="hidden @sm:block" />
         <span className="relative h-4 border-t border-[var(--border)] text-[0.68rem] font-semibold tabular-nums text-[var(--muted)]">
           {ticks.map((t) => (

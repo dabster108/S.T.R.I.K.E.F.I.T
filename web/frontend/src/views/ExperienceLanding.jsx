@@ -30,9 +30,15 @@ const FLOW = ["SWING", "HIT", "TRACK", "LIVE"];
 
 const TEAM = [
   ["Dikshanta", "Product · web · Unity telemetry bridge"],
-  ["Softwarica College", "BSc (Hons) Computing — research prototype host"],
+  ["Softwarica College", "Host · BSc (Hons) Computing with Artificial Intelligence"],
   ["SessionReporter", "Unity → API: hits, HP, scores, live stream"],
   ["STRIKEFIT web", "Landing, Live Arena, thesis charts, export"],
+];
+
+const RESEARCH_PILLARS = [
+  ["Effort as damage", "Controller velocity at impact — not gesture detection."],
+  ["Live telemetry", "Every hit streams to the public dashboard in real time."],
+  ["Thesis surface", "Analytics, compare, lab and CSV export for the write-up."],
 ];
 
 const PRINCIPLES = [
@@ -368,34 +374,50 @@ export default function ExperienceLanding() {
           </div>
         </section>
 
-        <section id="softwarica" className="border-t border-[var(--border)] px-6 py-24 sm:px-10">
-          <p className="sf-mono mb-4 sf-reveal">
-            <span className="sf-strike">04</span> —— RESEARCH
-          </p>
-          <h2 className="sf-display-md" data-split>
-            Softwarica College <span className="sf-ink-2">prototype</span>
-          </h2>
-          <p className="sf-body mt-5 max-w-[48ch] sf-reveal">
-            STRIKEFIT is a VR fitness research build: Unity on Meta Quest reports every hit through SessionReporter; this React site is the live and thesis-facing surface.
-          </p>
-          <ul className="sf-team mt-12">
-            {TEAM.map(([who, what]) => (
-              <li key={who} className="sf-reveal">
-                <p className="font-semibold text-[var(--ink)]">{who}</p>
-                <p className="mt-1 text-sm text-[var(--ink-2)]">{what}</p>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-10 flex flex-wrap gap-3 sf-reveal">
-            <Link to="/about/method" className="sf-cta-ghost">
-              Method
-            </Link>
-            <Link to="/dashboard/guide" className="sf-cta-ghost">
-              User guide
-            </Link>
-            <Link to="/dashboard/lab" className="sf-cta-ghost">
-              Thesis Lab
-            </Link>
+        <section id="softwarica" className="sf-research border-t border-[var(--border)] px-6 py-24 sm:px-10">
+          <div className="sf-research-inner mx-auto max-w-6xl">
+            <p className="sf-mono mb-3 sf-reveal">
+              <span className="sf-strike">04</span> —— RESEARCH
+            </p>
+            <p className="sf-research-course sf-reveal">Computing with Artificial Intelligence</p>
+            <h2 className="sf-display-md mt-4" data-split>
+              Softwarica College <span className="sf-ink-2">prototype</span>
+            </h2>
+            <p className="sf-body mt-5 max-w-[52ch] sf-reveal">
+              STRIKEFIT is a VR fitness research build for Softwarica College: Unity on Meta Quest reports every hit through SessionReporter; this React site is the live and thesis-facing surface.
+            </p>
+
+            <div className="sf-research-pillars mt-12">
+              {RESEARCH_PILLARS.map(([t, d], i) => (
+                <article key={t} className="sf-research-card sf-reveal">
+                  <p className="sf-mono mb-3">
+                    <span className="sf-strike">{String(i + 1).padStart(2, "0")}</span>
+                  </p>
+                  <h3>{t}</h3>
+                  <p>{d}</p>
+                </article>
+              ))}
+            </div>
+
+            <ul className="sf-team mt-12">
+              {TEAM.map(([who, what]) => (
+                <li key={who} className="sf-reveal">
+                  <p className="font-semibold text-[var(--ink)]">{who}</p>
+                  <p className="mt-1 text-sm text-[var(--ink-2)]">{what}</p>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-10 flex flex-wrap gap-3 sf-reveal">
+              <Link to="/about/method" className="sf-cta-ghost">
+                Method
+              </Link>
+              <Link to="/dashboard/guide" className="sf-cta-ghost">
+                User guide
+              </Link>
+              <Link to="/dashboard/lab" className="sf-cta">
+                Thesis Lab
+              </Link>
+            </div>
           </div>
         </section>
 
