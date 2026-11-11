@@ -422,7 +422,7 @@ export default function CompareView() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 sf-dash">
       <PageHeader
         eyebrow="Research"
         title="Compare"
