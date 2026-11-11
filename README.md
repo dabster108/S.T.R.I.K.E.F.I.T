@@ -13,9 +13,15 @@ A fitness game that only rewards you when you actually move like you mean it.
 </div>
 
 <p align="center">
-  <img src="docs/images/hero.gif" alt="Ten second scroll through the STRIKEFIT site: the landing hero with a live arena preview, the How it works section with the swing-speed slider, and the three monsters" width="860">
+  <img src="docs/images/landing-hero.png" alt="STRIKEFIT landing hero: brand mark with SWING → HIT → LIVE, Meta Quest headset, and Open dashboard CTA" width="860">
   <br>
-  <sub>The landing page, top to bottom. <a href="docs/images/hero-poster.png">Still frame</a>.</sub>
+  <sub>Landing hero — <code>SWING → HIT → LIVE</code>. <a href="docs/images/hero.gif">Scroll GIF</a> · <a href="https://strikefit.vercel.app">Live site</a>.</sub>
+</p>
+
+<p align="center">
+  <img src="docs/images/landing-arenas.jpg" alt="Three arena circles: Easy Gatekeeper with dual hammers, Medium Crimson Warden with dual swords, Hard Harbor Tyrant with twin axes" width="860">
+  <br>
+  <sub>The three arenas on the landing page — portraits show instantly, Unity FBX upgrades in.</sub>
 </p>
 
 ---
@@ -131,9 +137,9 @@ There is no joystick locomotion. The player moves by physically stepping, which 
 ## Monsters
 
 <p align="center">
-  <img src="docs/images/monsters.jpg" alt="The three guardians side by side: the Gatekeeper (Level 1), the Crimson Warden (Level 2) and the Harbor Tyrant (Level 3)" width="100%">
+  <img src="docs/images/landing-arenas.jpg" alt="Three arena circles from the live site: Gatekeeper (Easy), Crimson Warden (Medium), Harbor Tyrant (Hard)" width="100%">
   <br>
-  <sub>Rendered from the Unity models. Level 3 is a bust crop of the model.</sub>
+  <sub>Live site arenas — Easy / Medium / Hard. <a href="docs/images/monsters.jpg">Studio portrait sheet</a>.</sub>
 </p>
 
 | Level | Name | Weapon | Notable behaviour |

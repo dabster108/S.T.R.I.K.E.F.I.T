@@ -377,6 +377,7 @@ html.has-cursor summary {
 .sf-strike-mark {
   position: relative;
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   margin: 0;
@@ -390,6 +391,17 @@ html.has-cursor summary {
   letter-spacing: -0.065em;
   color: var(--ink);
   text-transform: uppercase;
+}
+.sf-strike-mark-line {
+  position: relative;
+  z-index: 1;
+  margin-top: 0.85rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: clamp(0.72rem, 1.4vw, 0.9rem);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--strike);
 }
 .sf-strike-mark-ecg {
   position: absolute;
@@ -1226,6 +1238,33 @@ html.has-cursor summary {
   object-fit: contain;
   object-position: center top;
 }
+.sf-arena-portrait {
+  position: absolute;
+  inset: 10% 12% 14%;
+  z-index: 0;
+  display: grid;
+  place-items: end center;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+.sf-arena-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  user-select: none;
+}
+.sf-arena-circle.is-model-ready .sf-arena-portrait {
+  /* Keep a soft underlay for a beat so the swap never flashes empty. */
+  opacity: 0.18;
+  pointer-events: none;
+}
+.sf-arena-circle-canvas.is-ghost canvas {
+  background: transparent !important;
+}
+.sf-arena-circle-canvas.is-solid canvas {
+  background: #ffffff !important;
+}
 .sf-arena-circle {
   position: relative;
   width: 100%;
@@ -1237,8 +1276,11 @@ html.has-cursor summary {
   isolation: isolate;
   clip-path: circle(50% at 50% 50%);
 }
+.sf-arena-circle-canvas {
+  z-index: 1;
+}
 .sf-arena-circle-canvas,
-.sf-arena-circle > div {
+.sf-arena-circle > div:not(.sf-arena-portrait) {
   position: absolute !important;
   inset: 0 !important;
   width: 100% !important;

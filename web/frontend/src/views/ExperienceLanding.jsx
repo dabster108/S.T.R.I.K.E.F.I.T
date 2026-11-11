@@ -97,7 +97,7 @@ function MilestoneRail() {
           Three arenas, each a step up
         </h2>
         <p className="sf-milestones-lede">
-          Real Unity FBX inside each circle — drag to turn. Hammers · swords · twin axes orbit outside. L1 Gatekeeper · L2 Crimson Warden · L3 Harbor Tyrant.
+          Guardians show instantly, then the live FBX upgrades in. Drag to turn. Hammers · swords · twin axes orbit outside.
         </p>
       </div>
 
