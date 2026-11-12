@@ -182,6 +182,7 @@ export default function ExperienceLanding() {
   const root = useRef(null);
   const [heroReady, setHeroReady] = useState(false);
   const [mountQuest, setMountQuest] = useState(false);
+  const [mountExpertFbx, setMountExpertFbx] = useState(false);
   const lightMonsters = preferLightMonsters();
   const setChapter = useUiStore((s) => s.setChapter);
   const setScroll = useUiStore((s) => s.setScroll);
@@ -213,6 +214,12 @@ export default function ExperienceLanding() {
   }, [preloaderDone]);
 
   useEffect(() => {
+    // Harbor Tyrant FBX is ~51MB — never race the hero; upgrade after idle if the device can take it.
+    if (lightMonsters || !preloaderDone) return undefined;
+    return whenIdle(() => setMountExpertFbx(true), 3200);
+  }, [lightMonsters, preloaderDone]);
+
+  useEffect(() => {
     if (!preloaderDone) return undefined;
     const reduced = prefersReducedMotion();
     if (reduced) {
@@ -227,6 +234,12 @@ export default function ExperienceLanding() {
     );
     return () => tl.kill();
   }, [preloaderDone]);
+
+  useEffect(() => {
+    // Harbor Tyrant FBX is ~51MB — never race the hero; upgrade after idle if the device can take it.
+    if (lightMonsters || !preloaderDone) return undefined;
+    return whenIdle(() => setMountExpertFbx(true), 3200);
+  }, [lightMonsters, preloaderDone]);
 
   useEffect(() => {
     if (!preloaderDone) return undefined;
@@ -356,13 +369,23 @@ export default function ExperienceLanding() {
         {/* Heart-rate flow — white */}
         <FlowMarquee />
 
-        {/* Level 3 chapter — Harbor Tyrant mesh in black. Arenas below keep the same L3 model in colour. */}
+        {/* Level 3 chapter — FBX only on capable devices; portrait stand-in otherwise. */}
         <section id="ch-monsters" data-chapter={1} className="sf-chapter sf-chapter-monsters">
           <div className="sf-monster-split">
             <div className="sf-expert-stage-wrap">
-              <ClearStage className="sf-monster-stage sf-expert-canvas" dpr={[1, 1.5]} camera={{ position: [0.3, 1.1, 3.4], fov: 32 }}>
-                <MonsterScene focus="expert" idleMotion steady={false} />
-              </ClearStage>
+              {mountExpertFbx ? (
+                <ClearStage
+                  className="sf-monster-stage sf-expert-canvas"
+                  dpr={[1, 1.25]}
+                  rootMargin="40px 0px"
+                  camera={{ position: [0.3, 1.1, 3.4], fov: 32 }}
+                  placeholder={<ExpertPortrait />}
+                >
+                  <MonsterScene focus="expert" idleMotion steady={false} />
+                </ClearStage>
+              ) : (
+                <ExpertPortrait />
+              )}
             </div>
             <div className="sf-monster-copy">
               <p className="sf-mono">
