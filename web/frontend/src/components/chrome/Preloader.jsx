@@ -31,7 +31,7 @@ export default function Preloader() {
     });
 
     // Escape hatch — never leave the page stuck.
-    const failsafe = window.setTimeout(finish, 9000);
+    const failsafe = window.setTimeout(finish, 6500);
 
     if (prefersReducedMotion()) {
       setPct(100);
