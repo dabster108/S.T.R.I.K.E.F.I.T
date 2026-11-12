@@ -172,7 +172,10 @@ export default function QuestScene({ scrollLinked = true }) {
           <ProceduralHeadset solid={1} />
         )}
       </Suspense>
-      <OrbitControls makeDefault enablePan={false} enableZoom={false} maxPolarAngle={Math.PI * 0.65} minPolarAngle={Math.PI * 0.25} />
+      {/* Orbit only when not scroll-driven — otherwise it fights Lenis and costs input work. */}
+      {!scrollLinked && (
+        <OrbitControls makeDefault enablePan={false} enableZoom={false} maxPolarAngle={Math.PI * 0.65} minPolarAngle={Math.PI * 0.25} />
+      )}
     </>
   );
 }
