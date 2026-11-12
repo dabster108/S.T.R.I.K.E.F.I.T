@@ -1,5 +1,5 @@
 import { MONSTER_IMAGES } from "./monsters.js";
-import { whenIdle } from "./deviceTier.js";
+import { preloadQuestModel } from "../3d/questAssets.js";
 
 function loadImage(src) {
   return new Promise((resolve) => {
@@ -12,10 +12,17 @@ function loadImage(src) {
 }
 
 /**
- * Warm only the tiny arena portraits before the preloader ends.
- * Quest FBX (~10MB) starts after first paint so new-device first visits aren't blocked.
+ * Warm tiny arena portraits (awaited) and kick the Quest FBX download in parallel
+ * without blocking the preloader — so the real headset is ready sooner.
  */
 export async function preloadLandingAssets() {
+  // Fire-and-forget: start the ~10MB Quest fetch immediately, don't await it.
+  try {
+    preloadQuestModel();
+  } catch {
+    /* best-effort */
+  }
+
   const urls = ["Easy", "Medium", "Hard"].flatMap((level) => {
     const m = MONSTER_IMAGES[level];
     return [m?.webp?.[480]].filter(Boolean);
@@ -23,17 +30,14 @@ export async function preloadLandingAssets() {
   await Promise.all(urls.map(loadImage));
 }
 
-/** Kick Quest download once the hero has painted (idle). Safe to call multiple times. */
+/** Idempotent warm — safe if preloadLandingAssets already started the fetch. */
 let questWarmStarted = false;
 export function warmQuestModelLater() {
   if (questWarmStarted || typeof window === "undefined") return;
   questWarmStarted = true;
-  whenIdle(async () => {
-    try {
-      const { preloadQuestModel } = await import("../3d/questAssets.js");
-      preloadQuestModel();
-    } catch {
-      /* best-effort */
-    }
-  }, 1800);
+  try {
+    preloadQuestModel();
+  } catch {
+    /* best-effort */
+  }
 }

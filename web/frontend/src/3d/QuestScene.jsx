@@ -8,7 +8,7 @@ import ProceduralHeadset from "./ProceduralHeadset.jsx";
 import FbxBoundary from "./FbxBoundary.jsx";
 import { HMD_FBX, HMD_TEX_BASE } from "./questAssets.js";
 import { useUiStore } from "../store/ui.js";
-import { getDeviceTier, whenIdle } from "../lib/deviceTier.js";
+import { getDeviceTier } from "../lib/deviceTier.js";
 
 const TEX_BASE = HMD_TEX_BASE;
 const TEX_CACHE = new Map();
@@ -136,10 +136,9 @@ function QuestModel({ scrollLinked = true, lite = false }) {
   );
 }
 
-/** Meta Quest 2 — procedural first, FBX after idle so new devices don't hitch on load. */
+/** Meta Quest 2 — blank while FBX loads (no blocky placeholder), real model as soon as ready. */
 export default function QuestScene({ scrollLinked = true }) {
   const [failed, setFailed] = useState(false);
-  const [allowFbx, setAllowFbx] = useState(false);
   const { gl } = useThree();
   const tier = getDeviceTier();
   const lite = tier !== "high";
@@ -148,28 +147,21 @@ export default function QuestScene({ scrollLinked = true }) {
     gl.domElement.style.touchAction = "none";
   }, [gl]);
 
-  useEffect(() => {
-    // Let the hero UI paint with a light procedural headset, then swap in the FBX.
-    return whenIdle(() => setAllowFbx(true), tier === "low" ? 2800 : 900);
-  }, [tier]);
-
-  const showFbx = allowFbx && !failed;
-
   return (
     <>
       <ambientLight intensity={1.2} />
       <directionalLight position={[4, 6, 5]} intensity={1.35} color="#ffffff" />
       {!lite && <directionalLight position={[-5, 3, 2]} intensity={0.7} color="#ffffff" />}
       <hemisphereLight args={["#ffffff", "#f4f4f2", 0.95]} />
-      <Suspense fallback={<ProceduralHeadset solid={1} />}>
-        {showFbx ? (
+      <Suspense fallback={null}>
+        {failed ? (
+          <ProceduralHeadset solid={1} />
+        ) : (
           <FbxBoundary fallback={<ProceduralHeadset solid={1} />} onError={() => setFailed(true)}>
             <Bounds fit margin={1.25}>
               <QuestModel scrollLinked={scrollLinked} lite={lite} />
             </Bounds>
           </FbxBoundary>
-        ) : (
-          <ProceduralHeadset solid={1} />
         )}
       </Suspense>
       {/* Orbit only when not scroll-driven — otherwise it fights Lenis and costs input work. */}

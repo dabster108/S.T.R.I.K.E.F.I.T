@@ -206,10 +206,9 @@ export default function ExperienceLanding() {
   useEffect(() => {
     if (!preloaderDone) return undefined;
     // Mount WebGL one tick after the preloader so the hero copy paints first.
-    return whenIdle(() => {
-      setMountQuest(true);
-      warmQuestModelLater();
-    }, 450);
+    // Mount ASAP after preloader; Quest FBX was already kicked off during preload.
+    warmQuestModelLater();
+    return whenIdle(() => setMountQuest(true), 120);
   }, [preloaderDone]);
 
   useEffect(() => {
