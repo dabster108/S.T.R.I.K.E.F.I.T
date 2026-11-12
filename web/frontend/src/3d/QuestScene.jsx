@@ -8,10 +8,9 @@ import ProceduralHeadset from "./ProceduralHeadset.jsx";
 import FbxBoundary from "./FbxBoundary.jsx";
 import { HMD_FBX, HMD_TEX_BASE } from "./questAssets.js";
 import { useUiStore } from "../store/ui.js";
+import { getDeviceTier } from "../lib/deviceTier.js";
 
-/** Downscaled web maps (~1MB total). Skips 40MB+ normal maps that hitch the GPU. */
 const TEX_BASE = HMD_TEX_BASE;
-
 const TEX_CACHE = new Map();
 
 function tex(file, srgb) {
@@ -20,12 +19,12 @@ function tex(file, srgb) {
   const t = new THREE.TextureLoader().load(`${TEX_BASE}${file}`);
   t.flipY = false;
   t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-  t.anisotropy = 4;
+  t.anisotropy = getDeviceTier() === "high" ? 4 : 1;
   TEX_CACHE.set(key, t);
   return t;
 }
 
-function applyLocalMaps(root) {
+function applyLocalMaps(root, lite) {
   root.traverse((obj) => {
     if (!obj.isMesh) return;
     const name = (obj.name || "").toLowerCase();
@@ -36,26 +35,36 @@ function applyLocalMaps(root) {
     const mat = new THREE.MeshStandardMaterial({
       color: "#ffffff",
       map: tex(`${p}BaseColor.png`, true),
-      roughnessMap: tex(`${p}Roughness.png`, false),
-      metalnessMap: tex(`${p}Metallic.png`, false),
+      // Mid/low: skip extra maps — biggest GPU upload win after the FBX itself.
+      roughnessMap: lite ? null : tex(`${p}Roughness.png`, false),
+      metalnessMap: lite ? null : tex(`${p}Metallic.png`, false),
       metalness: isLens ? 0.05 : 0.2,
       roughness: isLens ? 0.16 : 0.5,
-      side: THREE.DoubleSide,
+      side: THREE.FrontSide,
     });
 
-    if (!isCtrl) {
+    if (!isCtrl && !lite) {
       mat.emissiveMap = tex(`${p}Emissive.png`, true);
       mat.emissive = new THREE.Color(isLens ? "#3BA7FF" : "#ffffff");
       mat.emissiveIntensity = isLens ? 1.4 : 0.3;
+    } else if (isLens) {
+      mat.emissive = new THREE.Color("#3BA7FF");
+      mat.emissiveIntensity = 0.9;
     }
 
     obj.material = mat;
     obj.castShadow = false;
     obj.receiveShadow = false;
+    obj.frustumCulled = true;
   });
 }
 
-function BlueLensGlow() {
+function BlueLensGlow({ lite }) {
+  if (lite) {
+    return (
+      <pointLight color="#3BA7FF" intensity={1.6} distance={1.4} decay={2} position={[0, 0.08, 0.35]} />
+    );
+  }
   return (
     <group position={[0, 0.06, 0.28]}>
       <pointLight color="#3BA7FF" intensity={2.2} distance={1.6} decay={2} position={[-0.16, 0.02, 0.1]} />
@@ -68,11 +77,7 @@ function BlueLensGlow() {
   );
 }
 
-/**
- * Scroll-scrubbed slide: headset drifts left ↔ right while yawing,
- * like a product turntable synced to page scroll.
- */
-function QuestModel({ scrollLinked = true }) {
+function QuestModel({ scrollLinked = true, lite = false }) {
   const fbx = useLoader(FBXLoader, HMD_FBX, (loader) => {
     loader.setResourcePath(TEX_BASE);
   });
@@ -86,21 +91,19 @@ function QuestModel({ scrollLinked = true }) {
     const clone = fbx.clone(true);
     normalizeModel(clone);
     hardenMaterials(clone);
-    applyLocalMaps(clone);
+    applyLocalMaps(clone, lite);
     return clone;
-  }, [fbx]);
+  }, [fbx, lite]);
 
   useFrame((state, dt) => {
     if (!slide.current || !spin.current) return;
     const k = Math.min(1, dt * 3.2);
 
     if (scrollLinked) {
-      // Ease progress; velocity adds a short kick so slides feel alive while scrolling.
       const kick = THREE.MathUtils.clamp(velocity * 0.0009, -0.12, 0.12);
       smooth.current.p += (progress - smooth.current.p) * Math.min(1, dt * 2.4);
 
       const p = smooth.current.p;
-      // Full sweep: start right → cross left mid-page → settle slightly right again.
       const targetX = Math.sin((p + kick) * Math.PI * 1.15) * -1.55;
       const targetY = Math.sin(p * Math.PI) * 0.18 + Math.sin(state.clock.elapsedTime * 0.7) * 0.025;
       const targetRy = -0.55 + p * Math.PI * 1.15 + kick * 0.8;
@@ -126,39 +129,42 @@ function QuestModel({ scrollLinked = true }) {
       <group ref={spin}>
         <Center>
           <primitive object={root} />
-          <BlueLensGlow />
+          <BlueLensGlow lite={lite} />
         </Center>
       </group>
     </group>
   );
 }
 
-/** Meta Quest 2 — headset + controllers, scroll-driven slide, no stage chrome. */
+/** Meta Quest 2 — procedural first, FBX after idle so new devices don't hitch on load. */
 export default function QuestScene({ scrollLinked = true }) {
   const [failed, setFailed] = useState(false);
+  const [allowFbx, setAllowFbx] = useState(true);
   const { gl } = useThree();
+  const tier = getDeviceTier();
+  const lite = tier !== "high";
 
   useEffect(() => {
     gl.domElement.style.touchAction = "none";
   }, [gl]);
 
+  const showFbx = allowFbx && !failed;
+
   return (
     <>
-      <ambientLight intensity={1.4} />
-      <directionalLight position={[4, 6, 5]} intensity={1.5} color="#ffffff" />
-      <directionalLight position={[-5, 3, 2]} intensity={0.8} color="#ffffff" />
-      <directionalLight position={[0, 2, -3]} intensity={0.45} color="#cfe9ff" />
-      <hemisphereLight args={["#ffffff", "#f4f4f2", 1]} />
-      <Suspense fallback={null}>
-        {failed ? (
-          <ProceduralHeadset solid={1} />
-        ) : (
+      <ambientLight intensity={1.2} />
+      <directionalLight position={[4, 6, 5]} intensity={1.35} color="#ffffff" />
+      {!lite && <directionalLight position={[-5, 3, 2]} intensity={0.7} color="#ffffff" />}
+      <hemisphereLight args={["#ffffff", "#f4f4f2", 0.95]} />
+      <Suspense fallback={<ProceduralHeadset solid={1} />}>
+        {showFbx ? (
           <FbxBoundary fallback={<ProceduralHeadset solid={1} />} onError={() => setFailed(true)}>
-            {/* No `observe` — continuous refit would cancel the scroll slide. */}
             <Bounds fit margin={1.25}>
-              <QuestModel scrollLinked={scrollLinked} />
+              <QuestModel scrollLinked={scrollLinked} lite={lite} />
             </Bounds>
           </FbxBoundary>
+        ) : (
+          <ProceduralHeadset solid={1} />
         )}
       </Suspense>
       <OrbitControls makeDefault enablePan={false} enableZoom={false} maxPolarAngle={Math.PI * 0.65} minPolarAngle={Math.PI * 0.25} />
