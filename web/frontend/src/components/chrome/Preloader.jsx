@@ -48,21 +48,20 @@ export default function Preloader() {
       },
     });
 
-    // Slightly slower 0→100, and hold near the end until portraits/Quest are warm.
+    // Portraits-only warm-up — Quest FBX loads after first paint, so keep this snappy.
     tl.to(obj, {
       v: 92,
-      duration: 2.6,
+      duration: 1.7,
       ease: "power2.inOut",
       onUpdate: () => setPct(Math.round(obj.v)),
     });
 
     tl.to(obj, {
       v: 100,
-      duration: 0.55,
+      duration: 0.4,
       ease: "power1.out",
       onUpdate: () => setPct(Math.round(obj.v)),
       onStart: () => {
-        // If assets are late, still finish — failsafe covers the worst case.
         if (!assetsReady.current) setPct(96);
       },
     });
