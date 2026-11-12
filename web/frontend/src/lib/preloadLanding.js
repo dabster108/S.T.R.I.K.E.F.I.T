@@ -1,4 +1,5 @@
 import { MONSTER_IMAGES } from "./monsters.js";
+import { whenIdle } from "./deviceTier.js";
 
 function loadImage(src) {
   return new Promise((resolve) => {
@@ -20,4 +21,19 @@ export async function preloadLandingAssets() {
     return [m?.webp?.[480]].filter(Boolean);
   });
   await Promise.all(urls.map(loadImage));
+}
+
+/** Kick Quest download once the hero has painted (idle). Safe to call multiple times. */
+let questWarmStarted = false;
+export function warmQuestModelLater() {
+  if (questWarmStarted || typeof window === "undefined") return;
+  questWarmStarted = true;
+  whenIdle(async () => {
+    try {
+      const { preloadQuestModel } = await import("../3d/questAssets.js");
+      preloadQuestModel();
+    } catch {
+      /* best-effort */
+    }
+  }, 1800);
 }
