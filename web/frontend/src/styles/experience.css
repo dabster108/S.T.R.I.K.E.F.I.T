@@ -1400,6 +1400,24 @@ html.has-cursor summary {
   overflow: hidden;
   background: #ffffff;
 }
+.sf-expert-portrait {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #ffffff;
+}
+.sf-expert-portrait picture,
+.sf-expert-portrait img {
+  display: block;
+  width: min(100%, 420px);
+  height: auto;
+  max-height: 92%;
+  object-fit: contain;
+  filter: grayscale(1) contrast(1.15) brightness(0.42);
+  user-select: none;
+  pointer-events: none;
+}
 /* Portrait underlays removed — they stacked under the WebGL canvas and looked like overlapping models. */
 .sf-expert-stage-wrap .sf-monster-stage,
 .sf-expert-stage-wrap .sf-stage-live {
