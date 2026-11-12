@@ -18,8 +18,8 @@ export default function ArenaCircle({ level = "Easy", className = "" }) {
           width={img.width}
           height={img.height}
           decoding="async"
-          loading="eager"
-          fetchPriority="high"
+          loading="lazy"
+          fetchPriority={level === "Easy" ? "high" : "low"}
           draggable={false}
         />
       </picture>
