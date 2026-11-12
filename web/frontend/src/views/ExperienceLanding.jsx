@@ -335,14 +335,18 @@ export default function ExperienceLanding() {
                 </div>
               )}
             </div>
-            <ClearStage
-              className="sf-hero-stage"
-              dpr={[1, 1.35]}
-              rootMargin="600px 0px"
-              camera={{ position: [2.2, 1.05, 5.4], fov: 30 }}
-            >
-              <QuestScene scrollLinked />
-            </ClearStage>
+            {mountQuest ? (
+              <ClearStage
+                className="sf-hero-stage"
+                dpr={[1, 1.2]}
+                rootMargin="80px 0px"
+                camera={{ position: [2.2, 1.05, 5.4], fov: 30 }}
+              >
+                <QuestScene scrollLinked />
+              </ClearStage>
+            ) : (
+              <div className="sf-hero-stage sf-3d-placeholder" aria-hidden />
+            )}
           </div>
         </section>
 
