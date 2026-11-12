@@ -13,7 +13,7 @@ function loadImage(src) {
 
 /**
  * Warm only the tiny arena portraits before the preloader ends.
- * Quest FBX (~10MB) starts after first paint so new devices aren't blocked.
+ * Quest FBX (~10MB) starts after first paint so new-device first visits aren't blocked.
  */
 export async function preloadLandingAssets() {
   const urls = ["Easy", "Medium", "Hard"].flatMap((level) => {

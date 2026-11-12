@@ -92,7 +92,6 @@ function ExpertPortrait() {
   );
 }
 
-
 /** Heart-rate style beat — white field, red ECG, words drift L→R. */
 function FlowMarquee() {
   const pause = usePauseOffscreen();
@@ -234,12 +233,6 @@ export default function ExperienceLanding() {
     );
     return () => tl.kill();
   }, [preloaderDone]);
-
-  useEffect(() => {
-    // Harbor Tyrant FBX is ~51MB — never race the hero; upgrade after idle if the device can take it.
-    if (lightMonsters || !preloaderDone) return undefined;
-    return whenIdle(() => setMountExpertFbx(true), 3200);
-  }, [lightMonsters, preloaderDone]);
 
   useEffect(() => {
     if (!preloaderDone) return undefined;
