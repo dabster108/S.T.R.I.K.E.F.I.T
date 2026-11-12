@@ -1,4 +1,3 @@
-import { preloadQuestModel } from "../3d/questAssets.js";
 import { MONSTER_IMAGES } from "./monsters.js";
 
 function loadImage(src) {
@@ -11,12 +10,14 @@ function loadImage(src) {
   });
 }
 
-/** Warm hero Quest + the three arena portraits before the preloader finishes. */
+/**
+ * Warm only the tiny arena portraits before the preloader ends.
+ * Quest FBX (~10MB) starts after first paint so new devices aren't blocked.
+ */
 export async function preloadLandingAssets() {
-  preloadQuestModel();
   const urls = ["Easy", "Medium", "Hard"].flatMap((level) => {
     const m = MONSTER_IMAGES[level];
-    return [m?.webp?.[480], m?.avif?.[480]].filter(Boolean);
+    return [m?.webp?.[480]].filter(Boolean);
   });
   await Promise.all(urls.map(loadImage));
 }
