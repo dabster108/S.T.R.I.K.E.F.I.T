@@ -20,7 +20,9 @@ import QuestScene from "../3d/QuestScene.jsx";
 import MonsterScene from "../3d/MonsterScene.jsx";
 import ArenaCircle from "../3d/ArenaCircle.jsx";
 import LazyCanvas from "../3d/LazyCanvas.jsx";
-import { preloadLandingAssets } from "../lib/preloadLanding.js";
+import { preloadLandingAssets, warmQuestModelLater } from "../lib/preloadLanding.js";
+import { preferLightMonsters, stageDpr, whenIdle } from "../lib/deviceTier.js";
+import { MONSTER_IMAGES } from "../lib/monsters.js";
 import { HEART_PATH, HEART_VIEWBOX } from "../motion/heartPath.js";
 import { DEMO_CLIP } from "../content/showcaseShots.js";
 import { THESIS } from "../components/landing/shared.jsx";
@@ -63,18 +65,33 @@ const BAND_COLOR = {
 };
 
 /** White clear — mounts WebGL only when near the viewport. */
-function ClearStage({ children, className = "", camera, dpr = [1, 1.25], rootMargin }) {
+function ClearStage({ children, className = "", camera, dpr = [1, 1.2], rootMargin = "140px 0px", placeholder }) {
   return (
     <LazyCanvas
       className={`sf-stage-live ${className}`}
       camera={camera}
-      dpr={dpr}
+      dpr={stageDpr(dpr)}
       rootMargin={rootMargin}
+      placeholder={placeholder}
     >
       {children}
     </LazyCanvas>
   );
 }
+
+/** Instant Harbor Tyrant stand-in — skips the ~51MB executioner FBX on mid/low devices. */
+function ExpertPortrait() {
+  const img = MONSTER_IMAGES.Hard;
+  return (
+    <div className="sf-expert-portrait" aria-hidden>
+      <picture>
+        <source type="image/webp" srcSet={`${img.webp[480]} 480w, ${img.webp[960]} 960w`} sizes="(max-width: 900px) 80vw, 420px" />
+        <img src={img.webp[960]} alt="" width={img.width} height={img.height} decoding="async" loading="lazy" draggable={false} />
+      </picture>
+    </div>
+  );
+}
+
 
 /** Heart-rate style beat — white field, red ECG, words drift L→R. */
 function FlowMarquee() {
