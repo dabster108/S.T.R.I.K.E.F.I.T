@@ -8,7 +8,7 @@ import ProceduralHeadset from "./ProceduralHeadset.jsx";
 import FbxBoundary from "./FbxBoundary.jsx";
 import { HMD_FBX, HMD_TEX_BASE } from "./questAssets.js";
 import { useUiStore } from "../store/ui.js";
-import { getDeviceTier } from "../lib/deviceTier.js";
+import { getDeviceTier, whenIdle } from "../lib/deviceTier.js";
 
 const TEX_BASE = HMD_TEX_BASE;
 const TEX_CACHE = new Map();
@@ -139,7 +139,7 @@ function QuestModel({ scrollLinked = true, lite = false }) {
 /** Meta Quest 2 — procedural first, FBX after idle so new devices don't hitch on load. */
 export default function QuestScene({ scrollLinked = true }) {
   const [failed, setFailed] = useState(false);
-  const [allowFbx, setAllowFbx] = useState(true);
+  const [allowFbx, setAllowFbx] = useState(false);
   const { gl } = useThree();
   const tier = getDeviceTier();
   const lite = tier !== "high";
@@ -147,6 +147,11 @@ export default function QuestScene({ scrollLinked = true }) {
   useEffect(() => {
     gl.domElement.style.touchAction = "none";
   }, [gl]);
+
+  useEffect(() => {
+    // Let the hero UI paint with a light procedural headset, then swap in the FBX.
+    return whenIdle(() => setAllowFbx(true), tier === "low" ? 2800 : 900);
+  }, [tier]);
 
   const showFbx = allowFbx && !failed;
 
