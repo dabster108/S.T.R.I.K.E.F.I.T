@@ -26,3 +26,27 @@ export function getDeviceTier() {
   if (!cached) cached = readTier();
   return cached;
 }
+
+/** Skip Harbor Tyrant FBX (~51MB) — use a portrait stand-in instead. */
+export function preferLightMonsters() {
+  return getDeviceTier() !== "high";
+}
+
+/** Cap WebGL DPR for hero / monster stages. */
+export function stageDpr(preferred = [1, 1.25]) {
+  const tier = getDeviceTier();
+  if (tier === "low") return [1, 1];
+  if (tier === "mid") return [1, Math.min(preferred[1] ?? 1.15, 1.15)];
+  return preferred;
+}
+
+/** Run after first paint when the browser is idle (or after a short timeout). */
+export function whenIdle(fn, timeout = 1200) {
+  if (typeof window === "undefined") return () => {};
+  if (typeof window.requestIdleCallback === "function") {
+    const id = window.requestIdleCallback(() => fn(), { timeout });
+    return () => window.cancelIdleCallback?.(id);
+  }
+  const t = window.setTimeout(fn, Math.min(400, timeout));
+  return () => window.clearTimeout(t);
+}
