@@ -181,6 +181,8 @@ function MilestoneRail() {
 export default function ExperienceLanding() {
   const root = useRef(null);
   const [heroReady, setHeroReady] = useState(false);
+  const [mountQuest, setMountQuest] = useState(false);
+  const lightMonsters = preferLightMonsters();
   const setChapter = useUiStore((s) => s.setChapter);
   const setScroll = useUiStore((s) => s.setScroll);
   const preloaderDone = useUiStore((s) => s.preloaderDone);
@@ -189,6 +191,7 @@ export default function ExperienceLanding() {
   useEffect(() => {
     document.title = "STRIKEFIT · Softwarica research prototype";
     document.documentElement.classList.add("sf-experience");
+    // Portraits only — Quest FBX waits until after first paint.
     preloadLandingAssets();
     // Bridge for web/tools/readme-media/hero-frames.mjs (GIF capture).
     if (typeof window !== "undefined" && new URLSearchParams(window.location.search).has("readmeCapture")) {
@@ -199,6 +202,15 @@ export default function ExperienceLanding() {
       if (typeof window !== "undefined") delete window.__SF_CAPTURE__;
     };
   }, []);
+
+  useEffect(() => {
+    if (!preloaderDone) return undefined;
+    // Mount WebGL one tick after the preloader so the hero copy paints first.
+    return whenIdle(() => {
+      setMountQuest(true);
+      warmQuestModelLater();
+    }, 450);
+  }, [preloaderDone]);
 
   useEffect(() => {
     if (!preloaderDone) return undefined;
