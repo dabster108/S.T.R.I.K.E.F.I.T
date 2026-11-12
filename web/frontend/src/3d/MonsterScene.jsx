@@ -119,11 +119,10 @@ export default function MonsterScene({ focus = "03", idleMotion = true, steady =
   const black = Boolean(m.black);
   return (
     <>
-      <ambientLight intensity={black ? 0.85 : 1.85} />
-      <directionalLight position={[3, 7, 5]} intensity={black ? 1.6 : 2.2} color="#FFFFFF" />
-      <directionalLight position={[-4, 3, 3]} intensity={black ? 0.7 : 1.25} color="#FFFFFF" />
-      <directionalLight position={[0, 4, -4]} intensity={black ? 1.1 : 0.7} color="#121210" />
-      <hemisphereLight args={black ? ["#3a3834", "#0c0c0b", 0.85] : ["#FFFFFF", "#f2f0ea", 1.1]} />
+      <ambientLight intensity={black ? 0.85 : 1.5} />
+      <directionalLight position={[3, 7, 5]} intensity={black ? 1.45 : 1.9} color="#FFFFFF" />
+      <directionalLight position={[-4, 3, 3]} intensity={black ? 0.55 : 0.95} color="#FFFFFF" />
+      <hemisphereLight args={black ? ["#3a3834", "#0c0c0b", 0.85] : ["#FFFFFF", "#f2f0ea", 1]} />
       <MonsterOrFallback url={m.url} idleMotion={idleMotion} black={black} steady={steady} />
       <OrbitControls enablePan={false} enableZoom={false} minDistance={1.2} maxDistance={8} target={[0, 0.9, 0]} makeDefault />
     </>
