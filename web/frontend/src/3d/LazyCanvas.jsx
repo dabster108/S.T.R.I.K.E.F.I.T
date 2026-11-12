@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import * as THREE from "three";
 import { useNearViewport } from "../hooks/useNearViewport.js";
@@ -7,6 +7,7 @@ import { getDeviceTier } from "../lib/deviceTier.js";
 /**
  * White R3F stage that only mounts WebGL when near the viewport.
  * Lower DPR / no AA on mid-low devices so first paint stays smooth.
+ * Pauses the frame loop while the tab is hidden to save battery/GPU.
  */
 export default function LazyCanvas({
   children,
@@ -21,11 +22,18 @@ export default function LazyCanvas({
 }) {
   const host = useRef(null);
   const near = useNearViewport(host, { rootMargin });
+  const [visible, setVisible] = useState(typeof document === "undefined" ? true : document.visibilityState !== "hidden");
   const clear = transparent ? 0 : 1;
   const tier = getDeviceTier();
   const aa = tier === "high";
   const cappedDpr =
     tier === "low" ? [1, 1] : tier === "mid" ? [1, Math.min(dpr?.[1] ?? 1.15, 1.15)] : dpr;
+
+  useEffect(() => {
+    const onVis = () => setVisible(document.visibilityState !== "hidden");
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
 
   return (
     <div ref={host} className={className} style={{ position: "relative", width: "100%", height: "100%", ...style }}>
@@ -33,7 +41,7 @@ export default function LazyCanvas({
         <Canvas
           dpr={cappedDpr}
           camera={camera}
-          frameloop="always"
+          frameloop={visible ? "always" : "never"}
           gl={{
             antialias: aa,
             alpha: transparent,
