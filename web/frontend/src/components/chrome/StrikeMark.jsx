@@ -2,6 +2,11 @@ import { HEART_PATH, HEART_VIEWBOX } from "../../motion/heartPath.js";
 
 const DEFAULT_STEPS = ["SWING", "HIT", "LIVE"];
 
+/**
+ * STRIKEFIT wordmark with the red ECG / heartbeat stroke from the brand mark.
+ * size: "hero" | "nav" | "footer"
+ * Hero line uses soft separators (no arrows). Three-colour glow behind the logo.
+ */
 export default function StrikeMark({
   size = "hero",
   className = "",
@@ -11,11 +16,19 @@ export default function StrikeMark({
   const steps = Array.isArray(line)
     ? line
     : typeof line === "string" && line
-      ? line.split(/\s*(?:→|->|—|–|\||\/|\·|\.)\s*/).map((s) => s.trim()).filter(Boolean)
+      ? line
+          .split(/\s*(?:→|->|—|–|\||\/|\·|\.)\s*/)
+          .map((s) => s.trim())
+          .filter(Boolean)
       : [];
 
   return (
     <Tag className={`sf-strike-mark sf-strike-mark--${size} ${className}`} aria-label="STRIKEFIT">
+      <span className="sf-strike-mark-glow" aria-hidden>
+        <i className="sf-strike-mark-glow-blob sf-strike-mark-glow-blob--a" />
+        <i className="sf-strike-mark-glow-blob sf-strike-mark-glow-blob--b" />
+        <i className="sf-strike-mark-glow-blob sf-strike-mark-glow-blob--c" />
+      </span>
       <svg className="sf-strike-mark-ecg" viewBox={HEART_VIEWBOX} aria-hidden preserveAspectRatio="none">
         <path
           className="sf-strike-mark-ecg-path"
