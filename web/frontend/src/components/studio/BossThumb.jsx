@@ -7,7 +7,7 @@ const ArenaCircle = lazy(() => import("../../3d/ArenaCircle.jsx"));
 
 const ORDER = ["Easy", "Medium", "Hard"];
 
-/** Three rotating guardian thumbs — Gatekeeper / Crimson Warden / Harbor Tyrant. */
+/** Three guardian medals — same circle, same crop, soft level wash behind. */
 export default function BossThumbRow({ levels = [] }) {
   const byKey = Object.fromEntries(levels.map((l) => [l.level, l]));
   return (
@@ -18,11 +18,16 @@ export default function BossThumbRow({ levels = [] }) {
         const stats = byKey[key];
         const name = g.name || l?.monster || key;
         return (
-          <article key={key} className="sf-boss-card">
-            <div className="sf-boss-stage">
-              <Suspense fallback={<div className="sf-load-line m-8" />}>
-                <ArenaCircle level={key} />
-              </Suspense>
+          <article key={key} className={`sf-boss-card sf-boss-card--${key.toLowerCase()}`}>
+            <div className={`sf-boss-stage sf-boss-stage--${key.toLowerCase()}`}>
+              <div className="sf-boss-medal" aria-hidden>
+                <span className="sf-boss-halo" />
+                <div className="sf-boss-ring">
+                  <Suspense fallback={<div className="sf-boss-ring-fallback" />}>
+                    <ArenaCircle level={key} className="sf-boss-circle" />
+                  </Suspense>
+                </div>
+              </div>
             </div>
             <div className="sf-boss-meta">
               <p className="sf-mono">
