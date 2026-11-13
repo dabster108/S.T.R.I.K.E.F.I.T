@@ -385,7 +385,7 @@ html.has-cursor summary {
     #ffffff;
 }
 
-/* Brand mark — tight STRIKEFIT + red ECG (logo reference) */
+/* Brand mark — tight STRIKEFIT + red ECG + three-colour arena glow */
 .sf-strike-mark {
   position: relative;
   display: inline-flex;
@@ -395,6 +395,62 @@ html.has-cursor summary {
   margin: 0;
   line-height: 0.82;
   isolation: isolate;
+}
+.sf-strike-mark-glow {
+  position: absolute;
+  inset: -28% -18% -18%;
+  z-index: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.sf-strike-mark-glow-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(28px);
+  opacity: 0.55;
+  mix-blend-mode: multiply;
+}
+.sf-strike-mark-glow-blob--a {
+  width: 46%;
+  height: 70%;
+  left: 4%;
+  top: 12%;
+  background: #2e6b3f;
+  animation: sf-glow-drift 7s ease-in-out infinite;
+}
+.sf-strike-mark-glow-blob--b {
+  width: 42%;
+  height: 66%;
+  left: 32%;
+  top: 8%;
+  background: #5b3d9a;
+  animation: sf-glow-drift 8.5s ease-in-out infinite reverse;
+}
+.sf-strike-mark-glow-blob--c {
+  width: 48%;
+  height: 72%;
+  right: 2%;
+  top: 10%;
+  background: #ff3b1d;
+  opacity: 0.62;
+  animation: sf-glow-drift 6.4s ease-in-out infinite 0.4s;
+}
+@keyframes sf-glow-drift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(3%, -4%) scale(1.08);
+  }
+}
+.sf-strike-mark--nav .sf-strike-mark-glow {
+  inset: -40% -20% -30%;
+  opacity: 0.85;
+}
+.sf-strike-mark--nav .sf-strike-mark-glow-blob {
+  filter: blur(10px);
+  opacity: 0.4;
 }
 .sf-strike-mark-text {
   position: relative;
@@ -420,7 +476,10 @@ html.has-cursor summary {
   text-transform: uppercase;
   color: var(--strike);
 }
-.sf-strike-mark-step { display: inline-flex; align-items: center; }
+.sf-strike-mark-step {
+  display: inline-flex;
+  align-items: center;
+}
 .sf-strike-mark-word {
   display: inline-block;
   color: var(--ink);
@@ -438,11 +497,28 @@ html.has-cursor summary {
   animation: sf-mark-sep 2.4s ease-in-out infinite;
 }
 @keyframes sf-mark-sep {
-  0%, 100% { opacity: 0.35; transform: scaleX(0.7); }
-  50% { opacity: 1; transform: scaleX(1); }
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scaleX(0.7);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sf-strike-mark-sep { animation: none; opacity: 0.75; transform: none; }
+  .sf-strike-mark-sep {
+    animation: none;
+    opacity: 0.75;
+    transform: none;
+  }
+  .sf-strike-mark-glow-blob {
+    animation: none;
+  }
+  .sf-strike-mark-word {
+    color: var(--strike);
+  }
 }
 .sf-strike-mark-ecg {
 .sf-strike-mark-ecg {
