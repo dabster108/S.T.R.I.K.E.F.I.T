@@ -394,6 +394,7 @@ html.has-cursor summary {
   justify-content: center;
   margin: 0;
   line-height: 0.82;
+  isolation: isolate;
 }
 .sf-strike-mark-text {
   position: relative;
@@ -407,14 +408,43 @@ html.has-cursor summary {
 .sf-strike-mark-line {
   position: relative;
   z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 0;
   margin-top: 0.85rem;
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: clamp(0.72rem, 1.4vw, 0.9rem);
-  font-weight: 600;
-  letter-spacing: 0.22em;
+  font-weight: 700;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--strike);
 }
+.sf-strike-mark-step { display: inline-flex; align-items: center; }
+.sf-strike-mark-word {
+  display: inline-block;
+  color: var(--ink);
+  will-change: transform, opacity, color;
+}
+.sf-strike-mark-sep {
+  display: inline-block;
+  width: 1.35rem;
+  height: 2px;
+  margin: 0 0.55rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--strike), transparent);
+  opacity: 0.85;
+  transform-origin: center;
+  animation: sf-mark-sep 2.4s ease-in-out infinite;
+}
+@keyframes sf-mark-sep {
+  0%, 100% { opacity: 0.35; transform: scaleX(0.7); }
+  50% { opacity: 1; transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-strike-mark-sep { animation: none; opacity: 0.75; transform: none; }
+}
+.sf-strike-mark-ecg {
 .sf-strike-mark-ecg {
   position: absolute;
   left: -2%;
