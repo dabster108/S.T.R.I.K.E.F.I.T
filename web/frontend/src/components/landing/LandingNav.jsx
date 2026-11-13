@@ -72,8 +72,8 @@ export default function LandingNav({ live }) {
               key={to}
               to={to}
               aria-current={isActive(to, end) ? "page" : undefined}
-              className={`nav-link whitespace-nowrap rounded text-sm font-semibold transition-colors hover:text-[var(--accent)] ${
-                isActive(to, end) ? "text-[var(--accent)]" : "text-[var(--ink-secondary)]"
+              className={`nav-link whitespace-nowrap rounded text-sm font-bold tracking-tight transition-colors hover:text-[var(--accent)] ${
+                isActive(to, end) ? "text-[var(--accent)]" : "text-[var(--ink)]"
               }`}
             >
               {label}
