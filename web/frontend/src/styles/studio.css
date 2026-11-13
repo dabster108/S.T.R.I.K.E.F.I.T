@@ -370,7 +370,7 @@ html.studio-site body::before {
   color: var(--strike);
 }
 
-/* Boss thumbs */
+/* Boss thumbs — circular medals, shared crop, soft level wash */
 .sf-boss-row {
   display: grid;
   gap: 0;
@@ -379,36 +379,43 @@ html.studio-site body::before {
   overflow: hidden;
 }
 @media (min-width: 900px) {
-  .sf-boss-row {
-    grid-template-columns: repeat(3, 1fr);
-  }
+  .sf-boss-row { grid-template-columns: repeat(3, 1fr); }
 }
 .sf-boss-card {
   border-bottom: var(--hairline);
   background: var(--paper);
 }
 @media (min-width: 900px) {
-  .sf-boss-card {
-    border-bottom: 0;
-    border-right: var(--hairline);
-  }
-  .sf-boss-card:last-child {
-    border-right: 0;
-  }
+  .sf-boss-card { border-bottom: 0; border-right: var(--hairline); }
+  .sf-boss-card:last-child { border-right: 0; }
 }
 .sf-boss-stage {
-  height: 200px;
-  background: #fff;
+  position: relative;
+  height: clamp(220px, 28vw, 268px);
+  display: grid;
+  place-items: center;
   border-bottom: var(--hairline);
+  overflow: hidden;
+  background: linear-gradient(180deg, #f6f5f1 0%, #ffffff 72%);
 }
-.sf-boss-stage .sf-arena-circle,
-.sf-boss-stage .sf-arena-circle-canvas {
+.sf-boss-medal {
+  position: relative;
+  width: min(176px, 58%);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+.sf-boss-ring {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1.5px solid #d8d5ce;
 }
-.sf-boss-meta {
-  padding: 0.85rem 1rem 1.1rem;
-}
+.sf-boss-meta { padding: 0.95rem 1.05rem 1.2rem; }
 .sf-boss-meta h3 {
   font-family: var(--font-display);
   font-size: clamp(1.35rem, 2vw, 1.85rem);
@@ -418,6 +425,7 @@ html.studio-site body::before {
 }
 
 /* Overview headline */
+
 .sf-overview-hero {
   display: grid;
   gap: 1.5rem;
