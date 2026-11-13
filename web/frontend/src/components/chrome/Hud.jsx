@@ -48,7 +48,7 @@ export default function Hud({ mode = "landing" }) {
   return (
     <div className={`sf-hud ${mode === "landing" ? "sf-hud-landing" : "sf-hud-app"}`}>
       <div className="sf-hud-top">
-        <Link to="/" className="sf-mono sf-hud-brand" data-cursor-text="HOME">
+        <Link to="/" className="sf-hud-brand" data-cursor-text="HOME">
           STRIKEFIT®
         </Link>
         {mode === "landing" && (
