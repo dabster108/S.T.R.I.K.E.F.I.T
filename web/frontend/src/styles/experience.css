@@ -618,8 +618,9 @@ html.has-cursor summary {
   }
 }
 .sf-strike-mark--nav .sf-strike-mark-text {
-  font-size: 0.95rem;
-  letter-spacing: -0.04em;
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.045em;
 }
 .sf-strike-mark--nav .sf-strike-mark-ecg {
   top: -40%;
