@@ -18,12 +18,18 @@ function BossWaiting({ levelKey }) {
   const g = guardianForKey(levelKey) || {};
   const m = monsterFor(levelKey);
   const name = (g.name || m?.name || l?.monster || levelKey).replace(/^The\s+/i, "");
+  const tone = String(levelKey || "Easy").toLowerCase();
   return (
-    <li className="sf-boss-card min-w-0">
-      <div className="sf-boss-stage !h-[220px]">
-        <Suspense fallback={<div className="sf-load-line m-10" />}>
-          <ArenaCircle level={levelKey} />
-        </Suspense>
+    <li className={`sf-boss-card sf-boss-card--${tone} min-w-0`}>
+      <div className={`sf-boss-stage sf-boss-stage--${tone}`}>
+        <div className="sf-boss-medal" aria-hidden>
+          <span className="sf-boss-halo" />
+          <div className="sf-boss-ring">
+            <Suspense fallback={<div className="sf-boss-ring-fallback" />}>
+              <ArenaCircle level={levelKey} className="sf-boss-circle" />
+            </Suspense>
+          </div>
+        </div>
       </div>
       <div className="sf-boss-meta">
         <p className="sf-mono">
