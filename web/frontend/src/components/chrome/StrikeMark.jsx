@@ -1,11 +1,19 @@
 import { HEART_PATH, HEART_VIEWBOX } from "../../motion/heartPath.js";
 
-/**
- * STRIKEFIT wordmark with the red ECG / heartbeat stroke from the brand mark.
- * size: "hero" | "nav" | "footer"
- * Hero line is a game-status readout, not a quote.
- */
-export default function StrikeMark({ size = "hero", className = "", as: Tag = "p", line = size === "hero" ? "SWING → HIT → LIVE" : "" }) {
+const DEFAULT_STEPS = ["SWING", "HIT", "LIVE"];
+
+export default function StrikeMark({
+  size = "hero",
+  className = "",
+  as: Tag = "p",
+  line = size === "hero" ? DEFAULT_STEPS : "",
+}) {
+  const steps = Array.isArray(line)
+    ? line
+    : typeof line === "string" && line
+      ? line.split(/\s*(?:→|->|—|–|\||\/|\·|\.)\s*/).map((s) => s.trim()).filter(Boolean)
+      : [];
+
   return (
     <Tag className={`sf-strike-mark sf-strike-mark--${size} ${className}`} aria-label="STRIKEFIT">
       <svg className="sf-strike-mark-ecg" viewBox={HEART_VIEWBOX} aria-hidden preserveAspectRatio="none">
@@ -21,7 +29,16 @@ export default function StrikeMark({ size = "hero", className = "", as: Tag = "p
         />
       </svg>
       <span className="sf-strike-mark-text">STRIKEFIT</span>
-      {line ? <span className="sf-strike-mark-line">{line}</span> : null}
+      {steps.length > 0 ? (
+        <span className="sf-strike-mark-line" aria-label={steps.join(" to ")}>
+          {steps.map((step, i) => (
+            <span key={`${step}-${i}`} className="sf-strike-mark-step" style={{ "--i": i }}>
+              {i > 0 ? <span className="sf-strike-mark-sep" aria-hidden /> : null}
+              <span className="sf-strike-mark-word">{step}</span>
+            </span>
+          ))}
+        </span>
+      ) : null}
     </Tag>
   );
 }
