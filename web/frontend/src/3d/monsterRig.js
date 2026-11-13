@@ -77,22 +77,54 @@ function cloneMaterials(root) {
   });
 }
 
+const MAP_KEYS = [
+  "map",
+  "normalMap",
+  "roughnessMap",
+  "metalnessMap",
+  "aoMap",
+  "emissiveMap",
+  "bumpMap",
+  "displacementMap",
+  "alphaMap",
+  "lightMap",
+  "envMap",
+];
+
+/** Drop FBX textures after clone — silhouette / clay never needs them on GPU. */
+function disposeMaps(material) {
+  if (!material) return;
+  MAP_KEYS.forEach((key) => {
+    const tex = material[key];
+    if (tex?.dispose) tex.dispose();
+    if (key in material) material[key] = null;
+  });
+}
+
+/** Shared unlit black — Harbor Tyrant expert silhouette (no PBR, no maps). */
+function makeSilhouetteMaterial() {
+  return new THREE.MeshBasicMaterial({
+    color: "#0a0a0a",
+    side: THREE.FrontSide,
+    toneMapped: false,
+  });
+}
+
 export function liftMaterials(root, { black = false } = {}) {
+  const silhouette = black ? makeSilhouetteMaterial() : null;
   root.traverse((obj) => {
     if (!obj.isMesh && !obj.isSkinnedMesh) return;
     obj.visible = obj.visible !== false;
-    obj.frustumCulled = false;
+    // Skinned hero: keep culled off so limbs never pop; static meshes can cull.
+    obj.frustumCulled = !obj.isSkinnedMesh;
+    obj.castShadow = false;
+    obj.receiveShadow = false;
     if (black) {
-      // Replace materials entirely — FBX maps otherwise keep the clay look.
-      const mat = new THREE.MeshStandardMaterial({
-        color: "#0b0b0b",
-        metalness: 0.2,
-        roughness: 0.62,
-        emissive: new THREE.Color("#121210"),
-        emissiveIntensity: 0.06,
-        side: THREE.FrontSide,
-      });
-      obj.material = Array.isArray(obj.material) ? obj.material.map(() => mat.clone()) : mat;
+      const prev = obj.material;
+      if (Array.isArray(prev)) prev.forEach(disposeMaps);
+      else disposeMaps(prev);
+      // One shared unlit material for the whole guardian — cheapest draw.
+      obj.material = silhouette;
       return;
     }
     const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
@@ -129,10 +161,11 @@ export function liftMaterials(root, { black = false } = {}) {
  */
 export function buildGuardian(fbx, { black = false, targetHeight = 1.55, forceFightStance = false } = {}) {
   const clone = skeletonClone(fbx);
-  cloneMaterials(clone);
+  // Black silhouette replaces every material — skip cloning FBX mats + texture harden.
+  if (!black) cloneMaterials(clone);
   pruneGhostMeshes(clone);
   normalizeModel(clone);
-  hardenMaterials(clone);
+  if (!black) hardenMaterials(clone);
   liftMaterials(clone, { black });
 
   // Never autoplay dance / hip-hop clips (Level 1 FBX is literally "Hip Hop Dancing").
@@ -164,6 +197,18 @@ export function buildGuardian(fbx, { black = false, targetHeight = 1.55, forceFi
   box2.getCenter(c);
   clone.position.sub(c);
   clone.position.y += (box2.max.y - box2.min.y) * 0.5;
+  clone.updateMatrixWorld(true);
+
+  // Freeze bone local matrices after final pose — silhouette has no mixer.
+  if (black && !mixer) {
+    clone.traverse((obj) => {
+      if (obj.isBone || obj.type === "Bone") {
+        obj.updateMatrix();
+        obj.matrixAutoUpdate = false;
+      }
+      if (obj.isSkinnedMesh && obj.skeleton) obj.skeleton.update();
+    });
+  }
 
   return { root: clone, mixer };
 }

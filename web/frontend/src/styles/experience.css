@@ -108,54 +108,6 @@ html.sf-experience .sf-grid-guides {
   color: var(--strike);
 }
 
-/* Scroll-scrubbed ink: starts washed, fills black → solid as you scroll the hero */
-.sf-ink-fill {
-  display: inline;
-  background-image: linear-gradient(
-    90deg,
-    var(--ink) 0%,
-    var(--ink) 42%,
-    color-mix(in srgb, var(--ink) 28%, transparent) 58%,
-    color-mix(in srgb, var(--ink) 18%, transparent) 100%
-  );
-  background-size: 220% 100%;
-  background-position: 100% 0;
-  background-repeat: no-repeat;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-}
-.sf-ink-fill--soft {
-  background-image: linear-gradient(
-    90deg,
-    var(--ink-2) 0%,
-    var(--ink-2) 42%,
-    color-mix(in srgb, var(--ink-2) 30%, transparent) 58%,
-    color-mix(in srgb, var(--ink-2) 16%, transparent) 100%
-  );
-}
-.sf-ink-fill--lede {
-  background-image: linear-gradient(
-    90deg,
-    var(--ink-2) 0%,
-    var(--ink-2) 40%,
-    color-mix(in srgb, var(--ink-2) 35%, transparent) 55%,
-    color-mix(in srgb, var(--ink-2) 20%, transparent) 100%
-  );
-}
-@media (prefers-reduced-motion: reduce) {
-  .sf-ink-fill,
-  .sf-ink-fill--soft,
-  .sf-ink-fill--lede {
-    background: none;
-    color: var(--ink-2);
-    -webkit-text-fill-color: currentColor;
-  }
-  .sf-ink-fill {
-    color: var(--ink);
-  }
-}
 .sf-lede,
 .sf-body {
   font-family: var(--font-ui);
@@ -439,7 +391,7 @@ html.has-cursor summary {
     #ffffff;
 }
 
-/* Brand mark — tight STRIKEFIT + red ECG + three-colour arena glow */
+/* Brand mark — tight STRIKEFIT + red ECG; SWING / HIT / LIVE highlight L→R */
 .sf-strike-mark {
   position: relative;
   display: inline-flex;
@@ -448,63 +400,6 @@ html.has-cursor summary {
   justify-content: center;
   margin: 0;
   line-height: 0.82;
-  isolation: isolate;
-}
-.sf-strike-mark-glow {
-  position: absolute;
-  inset: -28% -18% -18%;
-  z-index: 0;
-  pointer-events: none;
-  overflow: visible;
-}
-.sf-strike-mark-glow-blob {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(28px);
-  opacity: 0.55;
-  mix-blend-mode: multiply;
-}
-.sf-strike-mark-glow-blob--a {
-  width: 46%;
-  height: 70%;
-  left: 4%;
-  top: 12%;
-  background: #2e6b3f;
-  animation: sf-glow-drift 7s ease-in-out infinite;
-}
-.sf-strike-mark-glow-blob--b {
-  width: 42%;
-  height: 66%;
-  left: 32%;
-  top: 8%;
-  background: #5b3d9a;
-  animation: sf-glow-drift 8.5s ease-in-out infinite reverse;
-}
-.sf-strike-mark-glow-blob--c {
-  width: 48%;
-  height: 72%;
-  right: 2%;
-  top: 10%;
-  background: #ff3b1d;
-  opacity: 0.62;
-  animation: sf-glow-drift 6.4s ease-in-out infinite 0.4s;
-}
-@keyframes sf-glow-drift {
-  0%,
-  100% {
-    transform: translate(0, 0) scale(1);
-  }
-  50% {
-    transform: translate(3%, -4%) scale(1.08);
-  }
-}
-.sf-strike-mark--nav .sf-strike-mark-glow {
-  inset: -40% -20% -30%;
-  opacity: 0.85;
-}
-.sf-strike-mark--nav .sf-strike-mark-glow-blob {
-  filter: blur(10px);
-  opacity: 0.4;
 }
 .sf-strike-mark-text {
   position: relative;
@@ -536,8 +431,27 @@ html.has-cursor summary {
 }
 .sf-strike-mark-word {
   display: inline-block;
-  color: var(--ink);
-  will-change: transform, opacity, color;
+  color: var(--ink-3);
+  opacity: 0.45;
+  animation: sf-word-hl 3.6s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * 1.2s);
+}
+@keyframes sf-word-hl {
+  0%,
+  6%,
+  100% {
+    color: var(--ink-3);
+    opacity: 0.45;
+  }
+  10%,
+  26% {
+    color: var(--strike);
+    opacity: 1;
+  }
+  32% {
+    color: var(--ink);
+    opacity: 0.7;
+  }
 }
 .sf-strike-mark-sep {
   display: inline-block;
@@ -546,32 +460,14 @@ html.has-cursor summary {
   margin: 0 0.55rem;
   border-radius: 999px;
   background: linear-gradient(90deg, transparent, var(--strike), transparent);
-  opacity: 0.85;
+  opacity: 0.55;
   transform-origin: center;
-  animation: sf-mark-sep 2.4s ease-in-out infinite;
-}
-@keyframes sf-mark-sep {
-  0%,
-  100% {
-    opacity: 0.35;
-    transform: scaleX(0.7);
-  }
-  50% {
-    opacity: 1;
-    transform: scaleX(1);
-  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sf-strike-mark-sep {
-    animation: none;
-    opacity: 0.75;
-    transform: none;
-  }
-  .sf-strike-mark-glow-blob {
-    animation: none;
-  }
   .sf-strike-mark-word {
+    animation: none;
     color: var(--strike);
+    opacity: 1;
   }
 }
 .sf-strike-mark-ecg {
@@ -1575,9 +1471,31 @@ html.has-cursor summary {
   height: auto;
   max-height: 92%;
   object-fit: contain;
-  filter: grayscale(1) contrast(1.2) brightness(0.38);
+  filter: grayscale(1) contrast(1.35) brightness(0.22);
   user-select: none;
   pointer-events: none;
+  transform-origin: 50% 70%;
+  will-change: transform;
+  animation: sf-expert-portrait-drift 8s ease-in-out infinite;
+}
+@keyframes sf-expert-portrait-drift {
+  0%,
+  100% {
+    transform: translate3d(-1.5%, 0, 0) rotate(-1.2deg);
+  }
+  50% {
+    transform: translate3d(1.5%, -0.6%, 0) rotate(1.2deg);
+  }
+}
+.sf-expert-stage-wrap.is-light .sf-expert-portrait img {
+  filter: grayscale(1) contrast(1.4) brightness(0.12);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-expert-portrait picture,
+  .sf-expert-portrait img {
+    animation: none;
+    will-change: auto;
+  }
 }
 /* WebGL sits above the waiting portrait; once mesh-ready the portrait is unmounted. */
 .sf-expert-stage-wrap .sf-monster-stage,

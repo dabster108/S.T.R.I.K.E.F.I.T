@@ -19,15 +19,20 @@ export default function LazyCanvas({
   placeholder = null,
   /** When true, clear is transparent so a portrait underlay can show through. */
   transparent = false,
+  /** "always" | "demand" — demand paints only on invalidate (lean expert stage). */
+  frameloop = "always",
+  /** Skip antialias even on high-tier (silhouette / flat stages). */
+  flat = false,
 }) {
   const host = useRef(null);
   const near = useNearViewport(host, { rootMargin });
   const [visible, setVisible] = useState(typeof document === "undefined" ? true : document.visibilityState !== "hidden");
   const clear = transparent ? 0 : 1;
   const tier = getDeviceTier();
-  const aa = tier === "high";
+  const aa = !flat && tier === "high";
   const cappedDpr =
-    tier === "low" ? [1, 1] : tier === "mid" ? [1, Math.min(dpr?.[1] ?? 1.15, 1.15)] : dpr;
+    flat || tier === "low" ? [1, 1] : tier === "mid" ? [1, Math.min(dpr?.[1] ?? 1.1, 1.1)] : dpr;
+  const loop = !visible ? "never" : frameloop;
 
   useEffect(() => {
     const onVis = () => setVisible(document.visibilityState !== "hidden");
@@ -41,21 +46,22 @@ export default function LazyCanvas({
         <Canvas
           dpr={cappedDpr}
           camera={camera}
-          frameloop={visible ? "always" : "never"}
+          frameloop={loop}
           gl={{
             antialias: aa,
             alpha: transparent,
-            powerPreference: tier === "low" ? "low-power" : "high-performance",
+            powerPreference: flat || tier !== "high" ? "low-power" : "high-performance",
             preserveDrawingBuffer: false,
             stencil: false,
             depth: true,
           }}
-          performance={{ min: tier === "low" ? 0.35 : 0.5 }}
+          performance={{ min: flat || tier === "low" ? 0.3 : 0.5 }}
           style={{ background: transparent ? "transparent" : "#ffffff", width: "100%", height: "100%" }}
           onCreated={({ gl, scene }) => {
             gl.setClearColor(0xffffff, clear);
-            const cap = tier === "low" ? 1 : tier === "mid" ? 1.15 : 1.5;
+            const cap = flat || tier === "low" ? 1 : tier === "mid" ? 1.1 : 1.35;
             gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, cap));
+            gl.shadowMap.enabled = false;
             scene.background = transparent ? null : new THREE.Color("#ffffff");
             scene.fog = null;
           }}

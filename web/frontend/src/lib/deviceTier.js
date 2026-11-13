@@ -9,13 +9,14 @@ function readTier() {
   if (typeof window === "undefined") return "high";
   try {
     const saveData = Boolean(navigator.connection?.saveData);
-    const slowNet = /2g|slow-2g/i.test(navigator.connection?.effectiveType || "");
+    const slowNet = /2g|slow-2g|3g/i.test(navigator.connection?.effectiveType || "");
     const cores = navigator.hardwareConcurrency || 4;
     const mem = navigator.deviceMemory || 8;
-    const narrow = window.matchMedia("(max-width: 720px)").matches;
+    const narrow = window.matchMedia("(max-width: 900px)").matches;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Harbor Tyrant FBX is ~51MB — bias toward mid/low unless the machine is clearly strong.
     if (saveData || slowNet || reduced || mem <= 2 || cores <= 2) return "low";
-    if (narrow || mem <= 4 || cores <= 4) return "mid";
+    if (narrow || mem <= 4 || cores <= 6) return "mid";
     return "high";
   } catch {
     return "mid";
@@ -36,8 +37,13 @@ export function preferLightMonsters() {
 export function stageDpr(preferred = [1, 1.25]) {
   const tier = getDeviceTier();
   if (tier === "low") return [1, 1];
-  if (tier === "mid") return [1, Math.min(preferred[1] ?? 1.15, 1.15)];
+  if (tier === "mid") return [1, Math.min(preferred[1] ?? 1.1, 1.1)];
   return preferred;
+}
+
+/** Expert / Harbor Tyrant stage — always DPR 1 (silhouette does not need retina). */
+export function expertStageDpr() {
+  return [1, 1];
 }
 
 /** Run after first paint when the browser is idle (or after a short timeout). */

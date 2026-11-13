@@ -1,4 +1,4 @@
-import { Suspense, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useLoader, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
@@ -64,7 +64,26 @@ function FrameMeshes({ object, padding = 1.55 }) {
   return null;
 }
 
-function OneMonster({ url, idleMotion = true, black = false, steady = true, onReady }) {
+/**
+ * Demand-loop ticker — ~18fps idle sway without a continuous 60fps render.
+ * OrbitControls still invalidate on drag via R3F.
+ */
+function LeanTicker({ active }) {
+  const { invalidate } = useThree();
+  useEffect(() => {
+    if (!active) return undefined;
+    let id = 0;
+    const tick = () => {
+      invalidate();
+      id = window.setTimeout(tick, 55);
+    };
+    id = window.setTimeout(tick, 55);
+    return () => window.clearTimeout(id);
+  }, [active, invalidate]);
+  return null;
+}
+
+function OneMonster({ url, idleMotion = true, black = false, steady = true, lean = false, onReady }) {
   const fbx = useLoader(FBXLoader, url);
   const built = useMemo(
     () =>
@@ -77,6 +96,8 @@ function OneMonster({ url, idleMotion = true, black = false, steady = true, onRe
     [fbx, black]
   );
   const g = useRef();
+  const spin = lean ? 0.22 : 0.38;
+  const swayPeriod = lean ? 9 : 7;
 
   useLayoutEffect(() => {
     if (built?.root) onReady?.();
@@ -90,11 +111,11 @@ function OneMonster({ url, idleMotion = true, black = false, steady = true, onRe
       g.current.rotation.y = -0.35;
       return;
     }
-    // Expert / showcase — slow spin + L/R sway (previous behaviour).
-    g.current.rotation.y += dt * 0.38;
-    const sway = Math.sin((s.clock.elapsedTime * Math.PI * 2) / 7) * 0.22;
+    // Expert / showcase — slow spin + L/R sway (cheaper when lean).
+    g.current.rotation.y += dt * spin;
+    const sway = Math.sin((s.clock.elapsedTime * Math.PI * 2) / swayPeriod) * (lean ? 0.14 : 0.22);
     g.current.position.x += (sway - g.current.position.x) * Math.min(1, dt * 2);
-    g.current.position.y = Math.sin(s.clock.elapsedTime * 0.55) * 0.04;
+    g.current.position.y = Math.sin(s.clock.elapsedTime * 0.55) * (lean ? 0.025 : 0.04);
   });
 
   return (
@@ -105,30 +126,50 @@ function OneMonster({ url, idleMotion = true, black = false, steady = true, onRe
   );
 }
 
-function MonsterOrFallback({ url, idleMotion, black, steady, onReady }) {
+function MonsterOrFallback({ url, idleMotion, black, steady, lean, onReady }) {
   const [failed, setFailed] = useState(false);
   if (failed) return <LoadFallback />;
   return (
     <Suspense fallback={<LoadFallback />}>
       <FbxBoundary fallback={<LoadFallback />} onError={() => setFailed(true)}>
-        <OneMonster url={url} idleMotion={idleMotion} black={black} steady={steady} onReady={onReady} />
+        <OneMonster url={url} idleMotion={idleMotion} black={black} steady={steady} lean={lean} onReady={onReady} />
       </FbxBoundary>
     </Suspense>
   );
 }
 
 /** `focus="expert"` = black Expert AI mesh; `03` = Harbor Tyrant for arenas. */
-export default function MonsterScene({ focus = "03", idleMotion = true, steady = true, onReady }) {
+export default function MonsterScene({ focus = "03", idleMotion = true, steady = true, lean = false, onReady }) {
   const m = MONSTERS[focus] || MONSTERS["03"];
   const black = Boolean(m.black);
+  const isLean = lean || black;
+
   return (
     <>
-      <ambientLight intensity={black ? 0.85 : 1.5} />
-      <directionalLight position={[3, 7, 5]} intensity={black ? 1.45 : 1.9} color="#FFFFFF" />
-      <directionalLight position={[-4, 3, 3]} intensity={black ? 0.55 : 0.95} color="#FFFFFF" />
-      <hemisphereLight args={black ? ["#3a3834", "#0c0c0b", 0.85] : ["#FFFFFF", "#f2f0ea", 1]} />
-      <MonsterOrFallback url={m.url} idleMotion={idleMotion} black={black} steady={steady} onReady={onReady} />
-      <OrbitControls enablePan={false} enableZoom={false} minDistance={1.2} maxDistance={8} target={[0, 0.9, 0]} makeDefault />
+      {black ? (
+        // Unlit MeshBasic silhouette — one fill light is enough for depth cueing (optional).
+        <ambientLight intensity={1} />
+      ) : (
+        <>
+          <ambientLight intensity={1.5} />
+          <directionalLight position={[3, 7, 5]} intensity={1.9} color="#FFFFFF" />
+          <directionalLight position={[-4, 3, 3]} intensity={0.95} color="#FFFFFF" />
+          <hemisphereLight args={["#FFFFFF", "#f2f0ea", 1]} />
+        </>
+      )}
+      <MonsterOrFallback url={m.url} idleMotion={idleMotion} black={black} steady={steady} lean={isLean} onReady={onReady} />
+      {isLean ? <LeanTicker active={idleMotion && !steady} /> : null}
+      <OrbitControls
+        enablePan={false}
+        enableZoom={false}
+        enableDamping={!isLean}
+        dampingFactor={0.08}
+        rotateSpeed={isLean ? 0.7 : 1}
+        minDistance={1.2}
+        maxDistance={8}
+        target={[0, 0.9, 0]}
+        makeDefault
+      />
     </>
   );
 }

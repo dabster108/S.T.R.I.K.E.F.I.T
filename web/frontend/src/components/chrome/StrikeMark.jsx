@@ -5,7 +5,7 @@ const DEFAULT_STEPS = ["SWING", "HIT", "LIVE"];
 /**
  * STRIKEFIT wordmark with the red ECG / heartbeat stroke from the brand mark.
  * size: "hero" | "nav" | "footer"
- * Hero line uses soft separators (no arrows). Three-colour glow behind the logo.
+ * Hero line uses soft separators; SWING / HIT / LIVE highlight left → right.
  */
 export default function StrikeMark({
   size = "hero",
@@ -24,11 +24,6 @@ export default function StrikeMark({
 
   return (
     <Tag className={`sf-strike-mark sf-strike-mark--${size} ${className}`} aria-label="STRIKEFIT">
-      <span className="sf-strike-mark-glow" aria-hidden>
-        <i className="sf-strike-mark-glow-blob sf-strike-mark-glow-blob--a" />
-        <i className="sf-strike-mark-glow-blob sf-strike-mark-glow-blob--b" />
-        <i className="sf-strike-mark-glow-blob sf-strike-mark-glow-blob--c" />
-      </span>
       <svg className="sf-strike-mark-ecg" viewBox={HEART_VIEWBOX} aria-hidden preserveAspectRatio="none">
         <path
           className="sf-strike-mark-ecg-path"
@@ -45,9 +40,11 @@ export default function StrikeMark({
       {steps.length > 0 ? (
         <span className="sf-strike-mark-line" aria-label={steps.join(" to ")}>
           {steps.map((step, i) => (
-            <span key={`${step}-${i}`} className="sf-strike-mark-step" style={{ "--i": i }}>
+            <span key={`${step}-${i}`} className="sf-strike-mark-step">
               {i > 0 ? <span className="sf-strike-mark-sep" aria-hidden /> : null}
-              <span className="sf-strike-mark-word">{step}</span>
+              <span className="sf-strike-mark-word" style={{ "--i": i }}>
+                {step}
+              </span>
             </span>
           ))}
         </span>

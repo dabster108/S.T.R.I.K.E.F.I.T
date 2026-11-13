@@ -22,7 +22,7 @@ import MonsterScene from "../3d/MonsterScene.jsx";
 import ArenaCircle from "../3d/ArenaCircle.jsx";
 import LazyCanvas from "../3d/LazyCanvas.jsx";
 import { preloadLandingAssets, warmQuestModelLater } from "../lib/preloadLanding.js";
-import { preferLightMonsters, stageDpr, whenIdle } from "../lib/deviceTier.js";
+import { preferLightMonsters, stageDpr, expertStageDpr, whenIdle } from "../lib/deviceTier.js";
 import { MONSTER_IMAGES } from "../lib/monsters.js";
 import { HEART_PATH, HEART_VIEWBOX } from "../motion/heartPath.js";
 import { DEMO_CLIP } from "../content/showcaseShots.js";
@@ -66,15 +66,27 @@ const BAND_COLOR = {
 };
 
 /** White clear — mounts WebGL only when near the viewport. */
-function ClearStage({ children, className = "", camera, dpr = [1, 1.2], rootMargin = "140px 0px", placeholder, transparent = false }) {
+function ClearStage({
+  children,
+  className = "",
+  camera,
+  dpr = [1, 1.2],
+  rootMargin = "140px 0px",
+  placeholder,
+  transparent = false,
+  frameloop = "always",
+  flat = false,
+}) {
   return (
     <LazyCanvas
       className={`sf-stage-live ${className}`}
       camera={camera}
-      dpr={stageDpr(dpr)}
+      dpr={flat ? expertStageDpr() : stageDpr(dpr)}
       rootMargin={rootMargin}
       placeholder={placeholder}
       transparent={transparent}
+      frameloop={frameloop}
+      flat={flat}
     >
       {children}
     </LazyCanvas>
@@ -106,33 +118,42 @@ function ExpertPortrait() {
 /**
  * Portrait while waiting. Once the 3D mesh is ready, portrait is removed so
  * we never stack silhouette + WebGL (the Harbor Tyrant double-ghost glitch).
- * Footer brand uses the same SWING / HIT / LIVE steps without arrow glyphs.
+ * Lean path: DPR 1, demand frameloop, unlit silhouette, delayed FBX.
  */
 function ExpertStage({ lightMonsters }) {
   const wrap = useRef(null);
-  const near = useNearViewport(wrap, { rootMargin: "120px 0px" });
+  const near = useNearViewport(wrap, { rootMargin: "80px 0px" });
   const [allowFbx, setAllowFbx] = useState(false);
   const [meshReady, setMeshReady] = useState(false);
   const onMeshReady = useCallback(() => setMeshReady(true), []);
 
   useEffect(() => {
     if (lightMonsters || !near) return undefined;
-    // Only start the ~51MB mesh after the section is actually visible.
-    return whenIdle(() => setAllowFbx(true), 600);
+    // Defer the ~51MB mesh until the section is on screen and the main thread is idle.
+    return whenIdle(() => setAllowFbx(true), 1400);
   }, [lightMonsters, near]);
 
+  // Unmount WebGL when scrolled away — frees the ~51MB GPU footprint.
+  useEffect(() => {
+    if (near) return;
+    setAllowFbx(false);
+    setMeshReady(false);
+  }, [near]);
+
   return (
-    <div ref={wrap} className={`sf-expert-stage-wrap${meshReady ? " is-mesh-ready" : ""}`}>
+    <div ref={wrap} className={`sf-expert-stage-wrap${meshReady ? " is-mesh-ready" : ""}${lightMonsters ? " is-light" : ""}`}>
       {!meshReady ? <ExpertPortrait /> : null}
       {allowFbx ? (
         <ClearStage
           className="sf-monster-stage sf-expert-canvas"
-          dpr={[1, 1.2]}
+          dpr={expertStageDpr()}
           rootMargin="0px"
           transparent={!meshReady}
+          frameloop="demand"
+          flat
           camera={{ position: [0.3, 1.1, 3.4], fov: 32 }}
         >
-          <MonsterScene focus="expert" idleMotion steady={false} onReady={onMeshReady} />
+          <MonsterScene focus="expert" idleMotion steady={false} lean onReady={onMeshReady} />
         </ClearStage>
       ) : null}
     </div>
@@ -270,26 +291,6 @@ export default function ExperienceLanding() {
       { y: 36, opacity: 0 },
       { y: 0, opacity: 1, duration: 0.85, stagger: 0.08, ease: "power3.out" }
     );
-    // SWING → HIT → LIVE: each word enters L→R in black, then settles on strike red.
-    tl.fromTo(
-      ".sf-strike-mark-step .sf-strike-mark-word",
-      { x: -22, opacity: 0, color: "#121210" },
-      {
-        x: 0,
-        opacity: 1,
-        color: "#121210",
-        duration: 0.5,
-        stagger: 0.2,
-        ease: "power2.out",
-      },
-      "-=0.35"
-    );
-    tl.to(".sf-strike-mark-step .sf-strike-mark-word", {
-      color: "var(--strike)",
-      duration: 0.4,
-      stagger: 0.1,
-      ease: "power1.out",
-    });
     return () => tl.kill();
   }, [preloaderDone]);
 
@@ -363,25 +364,6 @@ export default function ExperienceLanding() {
         scrollTrigger: { trigger: ".sf-arena-grid", start: "top 85%", toggleActions: "play none none none" },
       });
 
-      // Hero copy: black → full ink as you scroll through the first section.
-      if (!reduced) {
-        root.current?.querySelectorAll(".sf-ink-fill").forEach((el) => {
-          gsap.fromTo(
-            el,
-            { backgroundPosition: "100% 0" },
-            {
-              backgroundPosition: "0% 0",
-              ease: "none",
-              scrollTrigger: {
-                trigger: ".sf-hero",
-                start: "top top",
-                end: "bottom top",
-                scrub: 0.55,
-              },
-            }
-          );
-        });
-      }
     }, root);
 
     return () => {
@@ -404,13 +386,10 @@ export default function ExperienceLanding() {
           <div className="sf-hero-grid mt-6 lg:mt-8">
             <div className="flex flex-col gap-6 lg:gap-7">
               <h1 className="sf-display sf-hero-copy">
-                <span className="sf-ink-fill">From a swing</span>{" "}
-                <span className="sf-ink-fill sf-ink-fill--soft">to a score</span>
+                From a swing <span className="sf-ink-2">to a score</span>
               </h1>
               <p className="sf-lede sf-hero-copy">
-                <span className="sf-ink-fill sf-ink-fill--lede">
-                  A Softwarica research prototype: Meta Quest swings become live telemetry on this site.
-                </span>
+                A Softwarica research prototype: Meta Quest swings become live telemetry on this site.
               </p>
               {heroReady && (
                 <div className="sf-hero-copy flex flex-wrap gap-3">
