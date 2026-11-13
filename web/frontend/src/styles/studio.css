@@ -379,7 +379,9 @@ html.studio-site body::before {
   overflow: hidden;
 }
 @media (min-width: 900px) {
-  .sf-boss-row { grid-template-columns: repeat(3, 1fr); }
+  .sf-boss-row {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 .sf-boss-card {
   --boss-aura: #c9e265;
@@ -388,12 +390,29 @@ html.studio-site body::before {
   border-bottom: var(--hairline);
   background: var(--paper);
 }
-.sf-boss-card--easy { --boss-aura: #c9e265; --boss-core: #eefab0; --boss-outline: #a8d12e; }
-.sf-boss-card--medium { --boss-aura: #9b6bf2; --boss-core: #e59bff; --boss-outline: #7c3aed; }
-.sf-boss-card--hard { --boss-aura: #ff5a36; --boss-core: #ffd166; --boss-outline: #ff2d2d; }
+.sf-boss-card--easy {
+  --boss-aura: #c9e265;
+  --boss-core: #eefab0;
+  --boss-outline: #a8d12e;
+}
+.sf-boss-card--medium {
+  --boss-aura: #9b6bf2;
+  --boss-core: #e59bff;
+  --boss-outline: #7c3aed;
+}
+.sf-boss-card--hard {
+  --boss-aura: #ff5a36;
+  --boss-core: #ffd166;
+  --boss-outline: #ff2d2d;
+}
 @media (min-width: 900px) {
-  .sf-boss-card { border-bottom: 0; border-right: var(--hairline); }
-  .sf-boss-card:last-child { border-right: 0; }
+  .sf-boss-card {
+    border-bottom: 0;
+    border-right: var(--hairline);
+  }
+  .sf-boss-card:last-child {
+    border-right: 0;
+  }
 }
 .sf-boss-stage {
   position: relative;
@@ -402,7 +421,18 @@ html.studio-site body::before {
   place-items: center;
   border-bottom: var(--hairline);
   overflow: hidden;
-  background: linear-gradient(180deg, #f6f5f1 0%, #ffffff 72%);
+  background:
+    radial-gradient(ellipse 88% 72% at 50% 58%, color-mix(in srgb, var(--boss-aura) 34%, transparent) 0%, transparent 68%),
+    radial-gradient(circle at 50% 100%, color-mix(in srgb, var(--boss-core) 18%, transparent), transparent 55%),
+    linear-gradient(180deg, #f6f5f1 0%, #ffffff 72%);
+}
+.sf-boss-stage::before {
+  content: "";
+  position: absolute;
+  inset: 12% 10% auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--boss-outline) 35%, transparent), transparent);
+  pointer-events: none;
 }
 .sf-boss-medal {
   position: relative;
@@ -410,6 +440,15 @@ html.studio-site body::before {
   aspect-ratio: 1;
   display: grid;
   place-items: center;
+}
+.sf-boss-halo {
+  position: absolute;
+  inset: -10%;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--boss-aura) 42%, transparent) 0%, transparent 70%);
+  filter: blur(6px);
+  pointer-events: none;
+  z-index: 0;
 }
 .sf-boss-ring {
   position: relative;
@@ -419,9 +458,44 @@ html.studio-site body::before {
   border-radius: 50%;
   overflow: hidden;
   background: #ffffff;
-  border: 1.5px solid #d8d5ce;
+  border: 1.5px solid color-mix(in srgb, var(--boss-outline) 55%, #d8d5ce);
+  box-shadow:
+    0 0 0 6px color-mix(in srgb, var(--boss-core) 28%, transparent),
+    0 14px 28px rgb(18 18 16 / 0.08);
 }
-.sf-boss-meta { padding: 0.95rem 1.05rem 1.2rem; }
+.sf-boss-ring-fallback {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(145deg, #f0eee8, #fff);
+}
+.sf-boss-stage .sf-arena-circle,
+.sf-boss-stage .sf-boss-circle,
+.sf-boss-stage .sf-arena-circle-canvas {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  border-radius: 50%;
+  background: transparent !important;
+}
+/* Steady, identical crop for all three — no float, bust framed the same */
+.sf-boss-stage .sf-arena-portrait {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  animation: none !important;
+}
+.sf-boss-stage .sf-arena-portrait img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+  object-position: center 12%;
+  transform: none !important;
+}
+.sf-boss-meta {
+  padding: 0.95rem 1.05rem 1.2rem;
+}
 .sf-boss-meta h3 {
   font-family: var(--font-display);
   font-size: clamp(1.35rem, 2vw, 1.85rem);
