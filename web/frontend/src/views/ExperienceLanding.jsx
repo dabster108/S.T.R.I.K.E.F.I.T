@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useNearViewport } from "../hooks/useNearViewport.js";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -65,7 +66,7 @@ const BAND_COLOR = {
 };
 
 /** White clear — mounts WebGL only when near the viewport. */
-function ClearStage({ children, className = "", camera, dpr = [1, 1.2], rootMargin = "140px 0px", placeholder }) {
+function ClearStage({ children, className = "", camera, dpr = [1, 1.2], rootMargin = "140px 0px", placeholder, transparent = false }) {
   return (
     <LazyCanvas
       className={`sf-stage-live ${className}`}
@@ -73,21 +74,66 @@ function ClearStage({ children, className = "", camera, dpr = [1, 1.2], rootMarg
       dpr={stageDpr(dpr)}
       rootMargin={rootMargin}
       placeholder={placeholder}
+      transparent={transparent}
     >
       {children}
     </LazyCanvas>
   );
 }
 
-/** Instant Harbor Tyrant stand-in — skips the ~51MB executioner FBX on mid/low devices. */
+/** Instant Harbor Tyrant stand-in (~30KB webp) — always paints while the heavy FBX is away. */
 function ExpertPortrait() {
   const img = MONSTER_IMAGES.Hard;
   return (
     <div className="sf-expert-portrait" aria-hidden>
       <picture>
         <source type="image/webp" srcSet={`${img.webp[480]} 480w, ${img.webp[960]} 960w`} sizes="(max-width: 900px) 80vw, 420px" />
-        <img src={img.webp[960]} alt="" width={img.width} height={img.height} decoding="async" loading="lazy" draggable={false} />
+        <img
+          src={img.webp[480]}
+          alt=""
+          width={img.width}
+          height={img.height}
+          decoding="async"
+          loading="eager"
+          fetchPriority="high"
+          draggable={false}
+        />
       </picture>
+    </div>
+  );
+}
+
+/**
+ * Portrait while waiting. Once the 3D mesh is ready, portrait is removed so
+ * we never stack silhouette + WebGL (the Harbor Tyrant “double ghost” glitch).
+ */
+function ExpertStage({ lightMonsters }) {
+  const wrap = useRef(null);
+  const near = useNearViewport(wrap, { rootMargin: "120px 0px" });
+  const [allowFbx, setAllowFbx] = useState(false);
+  const [meshReady, setMeshReady] = useState(false);
+  const onMeshReady = useCallback(() => setMeshReady(true), []);
+
+  useEffect(() => {
+    if (lightMonsters || !near) return undefined;
+    // Only start the ~51MB mesh after the section is actually visible.
+    return whenIdle(() => setAllowFbx(true), 600);
+  }, [lightMonsters, near]);
+
+  return (
+    <div ref={wrap} className={`sf-expert-stage-wrap${meshReady ? " is-mesh-ready" : ""}`}>
+      {!meshReady ? <ExpertPortrait /> : null}
+      {allowFbx ? (
+        <ClearStage
+          className="sf-monster-stage sf-expert-canvas"
+          dpr={[1, 1.2]}
+          rootMargin="0px"
+          transparent={!meshReady}
+          camera={{ position: [0.3, 1.1, 3.4], fov: 32 }}
+        >
+          <MonsterScene focus="expert" idleMotion steady={false} onReady={onMeshReady} />
+        </ClearStage>
+      ) : null}
     </div>
   );
 }
@@ -181,7 +227,6 @@ export default function ExperienceLanding() {
   const root = useRef(null);
   const [heroReady, setHeroReady] = useState(false);
   const [mountQuest, setMountQuest] = useState(false);
-  const [mountExpertFbx, setMountExpertFbx] = useState(false);
   const lightMonsters = preferLightMonsters();
   const setChapter = useUiStore((s) => s.setChapter);
   const setScroll = useUiStore((s) => s.setScroll);
@@ -210,12 +255,6 @@ export default function ExperienceLanding() {
     warmQuestModelLater();
     return whenIdle(() => setMountQuest(true), 120);
   }, [preloaderDone]);
-
-  useEffect(() => {
-    // Harbor Tyrant FBX is ~51MB — never race the hero; upgrade after idle if the device can take it.
-    if (lightMonsters || !preloaderDone) return undefined;
-    return whenIdle(() => setMountExpertFbx(true), 3200);
-  }, [lightMonsters, preloaderDone]);
 
   useEffect(() => {
     if (!preloaderDone) return undefined;
@@ -302,6 +341,9 @@ export default function ExperienceLanding() {
         ease: "power3.out",
         scrollTrigger: { trigger: ".sf-arena-grid", start: "top 85%", toggleActions: "play none none none" },
       });
+          );
+        });
+      }
     }, root);
 
     return () => {
@@ -361,24 +403,10 @@ export default function ExperienceLanding() {
         {/* Heart-rate flow — white */}
         <FlowMarquee />
 
-        {/* Level 3 chapter — FBX only on capable devices; portrait stand-in otherwise. */}
+        {/* Level 3 chapter — portrait instantly; 3D upgrades only when this block is on-screen. */}
         <section id="ch-monsters" data-chapter={1} className="sf-chapter sf-chapter-monsters">
           <div className="sf-monster-split">
-            <div className="sf-expert-stage-wrap">
-              {mountExpertFbx ? (
-                <ClearStage
-                  className="sf-monster-stage sf-expert-canvas"
-                  dpr={[1, 1.25]}
-                  rootMargin="40px 0px"
-                  camera={{ position: [0.3, 1.1, 3.4], fov: 32 }}
-                  placeholder={<ExpertPortrait />}
-                >
-                  <MonsterScene focus="expert" idleMotion steady={false} />
-                </ClearStage>
-              ) : (
-                <ExpertPortrait />
-              )}
-            </div>
+            <ExpertStage lightMonsters={lightMonsters} />
             <div className="sf-monster-copy">
               <p className="sf-mono">
                 <span className="sf-strike">02</span>
@@ -503,7 +531,7 @@ export default function ExperienceLanding() {
           <div className="sf-footer-demo sf-reveal">
             {/* Brand + thesis left · larger demo clip mid-right */}
             <div className="sf-footer-brand">
-              <StrikeMark size="footer" line="SWING → HIT → LIVE" />
+              <StrikeMark size="footer" line={["SWING", "HIT", "LIVE"]} />
               <div className="sf-footer-thesis">
                 <span className="sf-footer-heart" aria-hidden>
                   <svg viewBox="0 0 32 28" className="sf-footer-heart-svg">
