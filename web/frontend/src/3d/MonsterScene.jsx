@@ -2,15 +2,18 @@ import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 
 import { useFrame, useLoader, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
+import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import * as THREE from "three";
 import { buildGuardian } from "./monsterRig.js";
 import FbxBoundary from "./FbxBoundary.jsx";
 
 /**
  * Hero chapter (`expert`) = Harbor Tyrant executioner in black.
+ * Uses a baked ~0.25MB Draco GLB (same mesh, not the 51MB FBX).
  * Arena L3 uses Ch25 (see ArenaCircle) — not this mesh.
  */
-const EXECUTIONER = "/models-src/monsters/monster-03-hard-executioner.fbx";
+const EXECUTIONER_GLB = "/models/monster-03-expert.glb";
 const CH25 = "/models-src/monsters/monster-03b-hard-ch25.fbx";
 const MONSTERS = {
   "01": {
@@ -30,13 +33,23 @@ const MONSTERS = {
   },
   expert: {
     id: "expert",
-    url: `${EXECUTIONER}?role=expert`,
+    url: EXECUTIONER_GLB,
     levelKey: "Hard",
     black: true,
+    glb: true,
   },
 };
 
-/** Empty while FBX loads — never a portrait underlay (that caused the double-stack overlap). */
+let draco;
+function withDraco(loader) {
+  if (!draco) {
+    draco = new DRACOLoader();
+    draco.setDecoderPath("/draco/gltf/");
+  }
+  loader.setDRACOLoader(draco);
+}
+
+/** Empty while mesh loads — never a portrait underlay (double-stack glitch). */
 function LoadFallback() {
   return null;
 }
@@ -64,10 +77,7 @@ function FrameMeshes({ object, padding = 1.55 }) {
   return null;
 }
 
-/**
- * Demand-loop ticker — ~18fps idle sway without a continuous 60fps render.
- * OrbitControls still invalidate on drag via R3F.
- */
+/** Demand-loop ticker — ~18fps idle sway; OrbitControls still invalidate on drag. */
 function LeanTicker({ active }) {
   const { invalidate } = useThree();
   useEffect(() => {
@@ -83,6 +93,45 @@ function LeanTicker({ active }) {
   return null;
 }
 
+/** Pre-baked black static silhouette (~250KB Draco GLB). */
+function ExpertSilhouette({ idleMotion = true, lean = true, onReady }) {
+  const gltf = useLoader(GLTFLoader, EXECUTIONER_GLB, withDraco);
+  const root = useMemo(() => {
+    const scene = gltf.scene.clone(true);
+    scene.traverse((obj) => {
+      if (!obj.isMesh) return;
+      obj.castShadow = false;
+      obj.receiveShadow = false;
+      obj.frustumCulled = true;
+      const mat = new THREE.MeshBasicMaterial({ color: "#0a0a0a", toneMapped: false });
+      obj.material = mat;
+    });
+    return scene;
+  }, [gltf]);
+  const g = useRef();
+  const spin = lean ? 0.22 : 0.38;
+  const swayPeriod = lean ? 9 : 7;
+
+  useLayoutEffect(() => {
+    if (root) onReady?.();
+  }, [root, onReady]);
+
+  useFrame((s, dt) => {
+    if (!g.current || !idleMotion) return;
+    g.current.rotation.y += dt * spin;
+    const sway = Math.sin((s.clock.elapsedTime * Math.PI * 2) / swayPeriod) * (lean ? 0.14 : 0.22);
+    g.current.position.x += (sway - g.current.position.x) * Math.min(1, dt * 2);
+    g.current.position.y = Math.sin(s.clock.elapsedTime * 0.55) * (lean ? 0.025 : 0.04);
+  });
+
+  return (
+    <group ref={g}>
+      <primitive object={root} />
+      <FrameMeshes object={root} padding={1.2} />
+    </group>
+  );
+}
+
 function OneMonster({ url, idleMotion = true, black = false, steady = true, lean = false, onReady }) {
   const fbx = useLoader(FBXLoader, url);
   const built = useMemo(
@@ -90,7 +139,6 @@ function OneMonster({ url, idleMotion = true, black = false, steady = true, lean
       buildGuardian(fbx, {
         black,
         targetHeight: black ? 1.85 : 1.5,
-        // Expert + steady arena views: bind pose + fight stance (no Mixamo T-pose / dance).
         forceFightStance: true,
       }),
     [fbx, black]
@@ -111,7 +159,6 @@ function OneMonster({ url, idleMotion = true, black = false, steady = true, lean
       g.current.rotation.y = -0.35;
       return;
     }
-    // Expert / showcase — slow spin + L/R sway (cheaper when lean).
     g.current.rotation.y += dt * spin;
     const sway = Math.sin((s.clock.elapsedTime * Math.PI * 2) / swayPeriod) * (lean ? 0.14 : 0.22);
     g.current.position.x += (sway - g.current.position.x) * Math.min(1, dt * 2);
@@ -126,13 +173,17 @@ function OneMonster({ url, idleMotion = true, black = false, steady = true, lean
   );
 }
 
-function MonsterOrFallback({ url, idleMotion, black, steady, lean, onReady }) {
+function MonsterOrFallback({ url, idleMotion, black, steady, lean, glb, onReady }) {
   const [failed, setFailed] = useState(false);
   if (failed) return <LoadFallback />;
   return (
     <Suspense fallback={<LoadFallback />}>
       <FbxBoundary fallback={<LoadFallback />} onError={() => setFailed(true)}>
-        <OneMonster url={url} idleMotion={idleMotion} black={black} steady={steady} lean={lean} onReady={onReady} />
+        {glb ? (
+          <ExpertSilhouette idleMotion={idleMotion} lean={lean} onReady={onReady} />
+        ) : (
+          <OneMonster url={url} idleMotion={idleMotion} black={black} steady={steady} lean={lean} onReady={onReady} />
+        )}
       </FbxBoundary>
     </Suspense>
   );
@@ -147,7 +198,6 @@ export default function MonsterScene({ focus = "03", idleMotion = true, steady =
   return (
     <>
       {black ? (
-        // Unlit MeshBasic silhouette — one fill light is enough for depth cueing (optional).
         <ambientLight intensity={1} />
       ) : (
         <>
@@ -157,7 +207,15 @@ export default function MonsterScene({ focus = "03", idleMotion = true, steady =
           <hemisphereLight args={["#FFFFFF", "#f2f0ea", 1]} />
         </>
       )}
-      <MonsterOrFallback url={m.url} idleMotion={idleMotion} black={black} steady={steady} lean={isLean} onReady={onReady} />
+      <MonsterOrFallback
+        url={m.url}
+        idleMotion={idleMotion}
+        black={black}
+        steady={steady}
+        lean={isLean}
+        glb={Boolean(m.glb)}
+        onReady={onReady}
+      />
       {isLean ? <LeanTicker active={idleMotion && !steady} /> : null}
       <OrbitControls
         enablePan={false}

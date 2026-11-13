@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test": "node --test src/lib/*.test.js src/motion/*.test.js src/demo/*.test.js",
     "models": "bash scripts/build-models.sh",
+    "bake:expert": "node scripts/bake-expert-glb.mjs",
     "verify:3d": "node scripts/verify-3d.mjs",
     "check:stream": "node scripts/check-stream-release.mjs"
   },
@@ -33,9 +34,11 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1",
     "@tailwindcss/vite": "^4.3.3",
     "@vitejs/plugin-react": "^4.3.4",
     "tailwindcss": "^4.3.3",
-    "vite": "^6.0.3"
+    "vite": "^6.0.3",
+    "ws": "^8.23.0"
   }
 }

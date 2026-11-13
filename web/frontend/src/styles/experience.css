@@ -1455,6 +1455,12 @@ html.has-cursor summary {
   max-height: 720px;
   overflow: hidden;
   background: #ffffff;
+  cursor: grab;
+  touch-action: none;
+}
+.sf-expert-stage-wrap.is-light {
+  cursor: default;
+  touch-action: auto;
 }
 .sf-expert-portrait {
   position: absolute;

@@ -136,7 +136,7 @@ function QuestModel({ scrollLinked = true, lite = false }) {
   );
 }
 
-/** Meta Quest 2 — blank while FBX loads (no blocky placeholder), real model as soon as ready. */
+/** Meta Quest 2 — procedural stand-in paints instantly; real FBX swaps in when ready. */
 export default function QuestScene({ scrollLinked = true }) {
   const [failed, setFailed] = useState(false);
   const { gl } = useThree();
@@ -153,7 +153,7 @@ export default function QuestScene({ scrollLinked = true }) {
       <directionalLight position={[4, 6, 5]} intensity={1.35} color="#ffffff" />
       {!lite && <directionalLight position={[-5, 3, 2]} intensity={0.7} color="#ffffff" />}
       <hemisphereLight args={["#ffffff", "#f4f4f2", 0.95]} />
-      <Suspense fallback={null}>
+      <Suspense fallback={<ProceduralHeadset solid={0.9} />}>
         {failed ? (
           <ProceduralHeadset solid={1} />
         ) : (

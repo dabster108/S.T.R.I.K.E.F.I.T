@@ -12,17 +12,11 @@ function loadImage(src) {
 }
 
 /**
- * Warm tiny arena portraits (awaited) and kick the Quest FBX download in parallel
- * without blocking the preloader — so the real headset is ready sooner.
+ * Warm tiny arena portraits only (~30KB each).
+ * Never touch the Quest FBX here — that ~10MB download was saturating Vercel
+ * first paint and made production feel like a ~1 minute stall.
  */
 export async function preloadLandingAssets() {
-  // Fire-and-forget: start the ~10MB Quest fetch immediately, don't await it.
-  try {
-    preloadQuestModel();
-  } catch {
-    /* best-effort */
-  }
-
   const urls = ["Easy", "Medium", "Hard"].flatMap((level) => {
     const m = MONSTER_IMAGES[level];
     return [m?.webp?.[480]].filter(Boolean);
@@ -30,7 +24,7 @@ export async function preloadLandingAssets() {
   await Promise.all(urls.map(loadImage));
 }
 
-/** Idempotent warm — safe if preloadLandingAssets already started the fetch. */
+/** Idempotent warm — call only after the hero has painted. */
 let questWarmStarted = false;
 export function warmQuestModelLater() {
   if (questWarmStarted || typeof window === "undefined") return;

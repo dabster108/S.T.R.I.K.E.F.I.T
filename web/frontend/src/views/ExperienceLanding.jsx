@@ -116,34 +116,36 @@ function ExpertPortrait() {
 }
 
 /**
- * Portrait while waiting. Once the 3D mesh is ready, portrait is removed so
- * we never stack silhouette + WebGL (the Harbor Tyrant double-ghost glitch).
- * Lean path: DPR 1, demand frameloop, unlit silhouette, delayed FBX.
+ * Same black Harbor Tyrant mesh as before — but the ~250KB Draco GLB, not the 51MB FBX.
+ * Portrait paints instantly; GLB swaps in as soon as the section is near.
  */
 function ExpertStage({ lightMonsters }) {
   const wrap = useRef(null);
-  const near = useNearViewport(wrap, { rootMargin: "80px 0px" });
-  const [allowFbx, setAllowFbx] = useState(false);
+  const near = useNearViewport(wrap, { rootMargin: "120px 0px" });
+  const [allowMesh, setAllowMesh] = useState(false);
   const [meshReady, setMeshReady] = useState(false);
   const onMeshReady = useCallback(() => setMeshReady(true), []);
 
   useEffect(() => {
     if (lightMonsters || !near) return undefined;
-    // Defer the ~51MB mesh until the section is on screen and the main thread is idle.
-    return whenIdle(() => setAllowFbx(true), 1400);
+    return whenIdle(() => setAllowMesh(true), 200);
   }, [lightMonsters, near]);
 
-  // Unmount WebGL when scrolled away — frees the ~51MB GPU footprint.
   useEffect(() => {
     if (near) return;
-    setAllowFbx(false);
+    setAllowMesh(false);
     setMeshReady(false);
   }, [near]);
 
   return (
-    <div ref={wrap} className={`sf-expert-stage-wrap${meshReady ? " is-mesh-ready" : ""}${lightMonsters ? " is-light" : ""}`}>
+    <div
+      ref={wrap}
+      className={`sf-expert-stage-wrap${meshReady ? " is-mesh-ready" : ""}${lightMonsters ? " is-light" : ""}`}
+      role="img"
+      aria-label="Harbor Tyrant — drag to orbit"
+    >
       {!meshReady ? <ExpertPortrait /> : null}
-      {allowFbx ? (
+      {allowMesh ? (
         <ClearStage
           className="sf-monster-stage sf-expert-canvas"
           dpr={expertStageDpr()}
@@ -272,10 +274,11 @@ export default function ExperienceLanding() {
 
   useEffect(() => {
     if (!preloaderDone) return undefined;
-    // Mount WebGL one tick after the preloader so the hero copy paints first.
-    // Mount ASAP after preloader; Quest FBX was already kicked off during preload.
-    warmQuestModelLater();
-    return whenIdle(() => setMountQuest(true), 120);
+    // Paint hero copy first. Procedural Quest shows instantly; FBX warms after idle.
+    return whenIdle(() => {
+      setMountQuest(true);
+      warmQuestModelLater();
+    }, 500);
   }, [preloaderDone]);
 
   useEffect(() => {

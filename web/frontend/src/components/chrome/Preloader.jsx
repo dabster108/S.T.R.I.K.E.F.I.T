@@ -30,8 +30,8 @@ export default function Preloader() {
       assetsReady.current = true;
     });
 
-    // Escape hatch — never leave the page stuck.
-    const failsafe = window.setTimeout(finish, 6500);
+    // Escape hatch — never leave the page stuck (portraits are tiny; keep this short).
+    const failsafe = window.setTimeout(finish, 3200);
 
     if (prefersReducedMotion()) {
       setPct(100);
@@ -48,17 +48,17 @@ export default function Preloader() {
       },
     });
 
-    // Portraits-only warm-up — Quest FBX loads after first paint, so keep this snappy.
+    // Portraits-only — no FBX during preloader.
     tl.to(obj, {
       v: 92,
-      duration: 1.7,
+      duration: 0.85,
       ease: "power2.inOut",
       onUpdate: () => setPct(Math.round(obj.v)),
     });
 
     tl.to(obj, {
       v: 100,
-      duration: 0.4,
+      duration: 0.25,
       ease: "power1.out",
       onUpdate: () => setPct(Math.round(obj.v)),
       onStart: () => {
@@ -66,7 +66,7 @@ export default function Preloader() {
       },
     });
 
-    tl.add(() => setPhase("heart"), "+=0.08");
+    tl.add(() => setPhase("heart"), "+=0.04");
 
     tl.add(() => {
       const path = pathRef.current;
@@ -74,17 +74,17 @@ export default function Preloader() {
       gsap.fromTo(
         path,
         { strokeDashoffset: 1 },
-        { strokeDashoffset: 0, duration: 1.05, ease: "power2.inOut" }
+        { strokeDashoffset: 0, duration: 0.55, ease: "power2.inOut" }
       );
-    }, "+=0.05");
+    }, "+=0.02");
 
-    tl.add(() => setPhase("brand"), "+=1.15");
+    tl.add(() => setPhase("brand"), "+=0.6");
     tl.add(() => {
       if (!brandRef.current) return;
       gsap.fromTo(
         brandRef.current,
-        { y: 40, opacity: 0, scale: 0.96 },
-        { y: 0, opacity: 1, scale: 1, duration: 0.7, ease: "power3.out" }
+        { y: 28, opacity: 0, scale: 0.97 },
+        { y: 0, opacity: 1, scale: 1, duration: 0.45, ease: "power3.out" }
       );
     }, "-=0.05");
 
@@ -92,10 +92,10 @@ export default function Preloader() {
       root.current,
       {
         clipPath: "inset(0% 0% 100% 0%)",
-        duration: 0.9,
+        duration: 0.55,
         ease: "power4.inOut",
       },
-      "+=0.5"
+      "+=0.28"
     );
 
     return () => {

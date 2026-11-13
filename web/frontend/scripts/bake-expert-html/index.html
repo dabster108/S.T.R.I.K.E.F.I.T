@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Bake expert silhouette GLB</title>
+  </head>
+  <body>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "/node_modules/three/build/three.module.js",
+          "three/addons/": "/node_modules/three/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="module">
+      import * as THREE from "three";
+      import { FBXLoader } from "three/addons/loaders/FBXLoader.js";
+      import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
+      import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
+      import { clone as skeletonClone } from "three/addons/utils/SkeletonUtils.js";
+
+      function boneKey(name = "") {
+        return name
+          .toLowerCase()
+          .replace(/mixamorig[:_]?/g, "")
+          .replace(/[^a-z0-9]/g, "");
+      }
+
+      function applyFightStance(root) {
+        root.traverse((obj) => {
+          const n = boneKey(obj.name || "");
+          if (!n) return;
+          if (n === "leftarm" || n === "leftshoulder" || n === "leftuparm") {
+            obj.rotation.z = THREE.MathUtils.degToRad(70);
+            obj.rotation.x = THREE.MathUtils.degToRad(18);
+          }
+          if (n === "rightarm" || n === "rightshoulder" || n === "rightuparm") {
+            obj.rotation.z = THREE.MathUtils.degToRad(-70);
+            obj.rotation.x = THREE.MathUtils.degToRad(18);
+          }
+          if (n === "leftforearm" || n === "leftlowerarm") obj.rotation.y = THREE.MathUtils.degToRad(-28);
+          if (n === "rightforearm" || n === "rightlowerarm") obj.rotation.y = THREE.MathUtils.degToRad(28);
+          if (n === "spine" || n === "spine1" || n === "spine2") obj.rotation.x = THREE.MathUtils.degToRad(6);
+        });
+        root.updateMatrixWorld(true);
+        root.traverse((obj) => {
+          if (obj.isSkinnedMesh && obj.skeleton) obj.skeleton.update();
+        });
+      }
+
+      function pruneGhostMeshes(root) {
+        const skinned = [];
+        const loose = [];
+        root.traverse((obj) => {
+          if (obj.isSkinnedMesh) skinned.push(obj);
+          else if (obj.isMesh) loose.push(obj);
+        });
+        if (skinned.length) loose.forEach((m) => m.removeFromParent());
+        if (skinned.length > 1) {
+          const ranked = [...skinned].sort(
+            (a, b) => (b.geometry?.attributes?.position?.count || 0) - (a.geometry?.attributes?.position?.count || 0)
+          );
+          ranked.slice(3).forEach((m) => m.removeFromParent());
+        }
+      }
+
+      /** Bake skinned meshes to static Mesh — silhouette never animates, kills skinning payload. */
+      function bakeStatic(root) {
+        root.updateMatrixWorld(true);
+        const group = new THREE.Group();
+        group.name = "expert-silhouette";
+        const mat = new THREE.MeshBasicMaterial({ color: 0x0a0a0a, side: THREE.FrontSide });
+        const meshes = [];
+        root.traverse((obj) => {
+          if (obj.isSkinnedMesh || obj.isMesh) meshes.push(obj);
+        });
+        for (const src of meshes) {
+          if (!src.visible) continue;
+          src.updateMatrixWorld(true);
+          let geo = src.geometry.clone();
+          if (src.isSkinnedMesh) {
+            const pos = geo.attributes.position;
+            const skinIndex = geo.attributes.skinIndex;
+            const skinWeight = geo.attributes.skinWeight;
+            const skeleton = src.skeleton;
+            skeleton.update();
+            const vertex = new THREE.Vector3();
+            const skinned = new THREE.Vector3();
+            const temp = new THREE.Vector3();
+            const boneMat = new THREE.Matrix4();
+            const getI = (attr, i, j) => attr.array[i * attr.itemSize + j];
+            for (let i = 0; i < pos.count; i++) {
+              vertex.fromBufferAttribute(pos, i);
+              vertex.applyMatrix4(src.bindMatrix);
+              skinned.set(0, 0, 0);
+              for (let j = 0; j < 4; j++) {
+                const weight = getI(skinWeight, i, j);
+                if (!weight) continue;
+                const bi = getI(skinIndex, i, j);
+                const bone = skeleton.bones[bi];
+                if (!bone) continue;
+                boneMat.multiplyMatrices(bone.matrixWorld, skeleton.boneInverses[bi]);
+                temp.copy(vertex).applyMatrix4(boneMat).multiplyScalar(weight);
+                skinned.add(temp);
+              }
+              // bindMatrix already applied; result is in world-ish space matching skinned output.
+              pos.setXYZ(i, skinned.x, skinned.y, skinned.z);
+            }
+            geo.deleteAttribute("skinIndex");
+            geo.deleteAttribute("skinWeight");
+            try {
+              geo = mergeVertices(geo);
+            } catch {
+              /* keep unmerged */
+            }
+            geo.computeVertexNormals();
+          }
+          // Drop UVs / colors — silhouette only.
+          geo.deleteAttribute("uv");
+          geo.deleteAttribute("uv2");
+          geo.deleteAttribute("color");
+          const mesh = new THREE.Mesh(geo, mat);
+          mesh.name = src.name || "part";
+          // Skinned bake already lands in world space via bone.matrixWorld.
+          if (!src.isSkinnedMesh) mesh.applyMatrix4(src.matrixWorld);
+          group.add(mesh);
+        }
+        // Normalize height ~1.85 like runtime.
+        const box = new THREE.Box3().setFromObject(group);
+        const size = new THREE.Vector3();
+        box.getSize(size);
+        const h = Math.max(size.y, 0.01);
+        group.scale.multiplyScalar(1.85 / h);
+        group.updateMatrixWorld(true);
+        const box2 = new THREE.Box3().setFromObject(group);
+        const c = new THREE.Vector3();
+        box2.getCenter(c);
+        group.position.sub(c);
+        group.position.y += (box2.max.y - box2.min.y) * 0.5;
+        group.updateMatrixWorld(true);
+        return group;
+      }
+
+      window.__BAKE__ = async function bake(url) {
+        const fbx = await new FBXLoader().loadAsync(url);
+        const clone = skeletonClone(fbx);
+        pruneGhostMeshes(clone);
+        clone.traverse((obj) => {
+          if (obj.isSkinnedMesh && obj.skeleton) {
+            obj.skeleton.pose();
+            obj.skeleton.update();
+          }
+        });
+        applyFightStance(clone);
+        const baked = bakeStatic(clone);
+        const exporter = new GLTFExporter();
+        const ab = await new Promise((resolve, reject) => {
+          exporter.parse(
+            baked,
+            (result) => resolve(result),
+            (err) => reject(err),
+            { binary: true, onlyVisible: true, truncateDrawRange: true }
+          );
+        });
+        const res = await fetch("/__save__", {
+          method: "POST",
+          headers: { "Content-Type": "application/octet-stream" },
+          body: ab,
+        });
+        if (!res.ok) throw new Error("save failed " + res.status);
+        const info = await res.json();
+        return info;
+      };
+
+      window.__BAKE_READY__ = true;
+      console.log("[bake] ready");
+    </script>
+  </body>
+</html>

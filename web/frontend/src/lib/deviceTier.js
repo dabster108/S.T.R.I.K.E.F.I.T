@@ -28,9 +28,12 @@ export function getDeviceTier() {
   return cached;
 }
 
-/** Skip Harbor Tyrant FBX (~51MB) — use a portrait stand-in instead. */
+/**
+ * Skip Harbor Tyrant FBX (~53MB) entirely on constrained devices.
+ * High-tier still only loads it after a click (see ExpertStage) — never auto.
+ */
 export function preferLightMonsters() {
-  return getDeviceTier() !== "high";
+  return getDeviceTier() === "low";
 }
 
 /** Cap WebGL DPR for hero / monster stages. */
