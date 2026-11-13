@@ -361,6 +361,23 @@ export default function ExperienceLanding() {
         ease: "power3.out",
         scrollTrigger: { trigger: ".sf-arena-grid", start: "top 85%", toggleActions: "play none none none" },
       });
+
+      // Hero copy: black → full ink as you scroll through the first section.
+      if (!reduced) {
+        root.current?.querySelectorAll(".sf-ink-fill").forEach((el) => {
+          gsap.fromTo(
+            el,
+            { backgroundPosition: "100% 0" },
+            {
+              backgroundPosition: "0% 0",
+              ease: "none",
+              scrollTrigger: {
+                trigger: ".sf-hero",
+                start: "top top",
+                end: "bottom top",
+                scrub: 0.55,
+              },
+            }
           );
         });
       }
