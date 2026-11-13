@@ -101,30 +101,27 @@ function disposeMaps(material) {
   });
 }
 
-/** Shared unlit black — Harbor Tyrant expert silhouette (no PBR, no maps). */
-function makeSilhouetteMaterial() {
-  return new THREE.MeshBasicMaterial({
-    color: "#0a0a0a",
-    side: THREE.FrontSide,
-    toneMapped: false,
-  });
-}
-
 export function liftMaterials(root, { black = false } = {}) {
-  const silhouette = black ? makeSilhouetteMaterial() : null;
   root.traverse((obj) => {
     if (!obj.isMesh && !obj.isSkinnedMesh) return;
     obj.visible = obj.visible !== false;
-    // Skinned hero: keep culled off so limbs never pop; static meshes can cull.
-    obj.frustumCulled = !obj.isSkinnedMesh;
+    obj.frustumCulled = false;
     obj.castShadow = false;
     obj.receiveShadow = false;
     if (black) {
       const prev = obj.material;
       if (Array.isArray(prev)) prev.forEach(disposeMaps);
       else disposeMaps(prev);
-      // One shared unlit material for the whole guardian — cheapest draw.
-      obj.material = silhouette;
+      // Lit black — same look as the original expert silhouette.
+      const mat = new THREE.MeshStandardMaterial({
+        color: "#0b0b0b",
+        metalness: 0.2,
+        roughness: 0.62,
+        emissive: new THREE.Color("#121210"),
+        emissiveIntensity: 0.06,
+        side: THREE.FrontSide,
+      });
+      obj.material = Array.isArray(prev) ? prev.map(() => mat.clone()) : mat;
       return;
     }
     const mats = Array.isArray(obj.material) ? obj.material : [obj.material];

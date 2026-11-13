@@ -116,36 +116,31 @@ function ExpertPortrait() {
 }
 
 /**
- * Same black Harbor Tyrant mesh as before — but the ~250KB Draco GLB, not the 51MB FBX.
- * Portrait paints instantly; GLB swaps in as soon as the section is near.
+ * Portrait while waiting. Once the 3D FBX is ready, portrait is removed so
+ * we never stack silhouette + WebGL. Same high-detail black executioner as before.
  */
 function ExpertStage({ lightMonsters }) {
   const wrap = useRef(null);
-  const near = useNearViewport(wrap, { rootMargin: "120px 0px" });
-  const [allowMesh, setAllowMesh] = useState(false);
+  const near = useNearViewport(wrap, { rootMargin: "80px 0px" });
+  const [allowFbx, setAllowFbx] = useState(false);
   const [meshReady, setMeshReady] = useState(false);
   const onMeshReady = useCallback(() => setMeshReady(true), []);
 
   useEffect(() => {
     if (lightMonsters || !near) return undefined;
-    return whenIdle(() => setAllowMesh(true), 200);
+    return whenIdle(() => setAllowFbx(true), 1400);
   }, [lightMonsters, near]);
 
   useEffect(() => {
     if (near) return;
-    setAllowMesh(false);
+    setAllowFbx(false);
     setMeshReady(false);
   }, [near]);
 
   return (
-    <div
-      ref={wrap}
-      className={`sf-expert-stage-wrap${meshReady ? " is-mesh-ready" : ""}${lightMonsters ? " is-light" : ""}`}
-      role="img"
-      aria-label="Harbor Tyrant — drag to orbit"
-    >
+    <div ref={wrap} className={`sf-expert-stage-wrap${meshReady ? " is-mesh-ready" : ""}${lightMonsters ? " is-light" : ""}`}>
       {!meshReady ? <ExpertPortrait /> : null}
-      {allowMesh ? (
+      {allowFbx ? (
         <ClearStage
           className="sf-monster-stage sf-expert-canvas"
           dpr={expertStageDpr()}

@@ -1125,6 +1125,18 @@ html.has-cursor summary {
 .sf-hero-stage {
   height: min(72vh, 640px);
   min-height: 420px;
+  /* Let the Quest canvas take mouse/touch drag (OrbitControls). */
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+}
+.sf-hero-stage:active {
+  cursor: grabbing;
+}
+.sf-hero-stage canvas {
+  pointer-events: auto !important;
+  touch-action: none;
+  cursor: grab;
 }
 .sf-monster-stage {
   height: min(70vh, 620px);

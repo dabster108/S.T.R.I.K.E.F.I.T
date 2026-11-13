@@ -35,7 +35,6 @@ function applyLocalMaps(root, lite) {
     const mat = new THREE.MeshStandardMaterial({
       color: "#ffffff",
       map: tex(`${p}BaseColor.png`, true),
-      // Mid/low: skip extra maps — biggest GPU upload win after the FBX itself.
       roughnessMap: lite ? null : tex(`${p}Roughness.png`, false),
       metalnessMap: lite ? null : tex(`${p}Metallic.png`, false),
       metalness: isLens ? 0.05 : 0.2,
@@ -77,15 +76,18 @@ function BlueLensGlow({ lite }) {
   );
 }
 
-function QuestModel({ scrollLinked = true, lite = false }) {
+/**
+ * Real Quest FBX. Mouse/touch drag orbits the camera.
+ * Scroll only nudges position gently when the user is not dragging.
+ */
+function QuestModel({ scrollLinked = true, draggingRef, lite = false }) {
   const fbx = useLoader(FBXLoader, HMD_FBX, (loader) => {
     loader.setResourcePath(TEX_BASE);
   });
   const slide = useRef();
-  const spin = useRef();
   const progress = useUiStore((s) => s.scrollProgress);
   const velocity = useUiStore((s) => s.scrollVelocity);
-  const smooth = useRef({ p: 0, x: 0, y: 0, ry: -0.55, rx: 0.18, rz: 0 });
+  const smooth = useRef({ p: 0, x: 0, y: 0 });
 
   const root = useMemo(() => {
     const clone = fbx.clone(true);
@@ -96,55 +98,59 @@ function QuestModel({ scrollLinked = true, lite = false }) {
   }, [fbx, lite]);
 
   useFrame((state, dt) => {
-    if (!slide.current || !spin.current) return;
+    if (!slide.current) return;
     const k = Math.min(1, dt * 3.2);
+    const dragging = Boolean(draggingRef?.current);
 
-    if (scrollLinked) {
+    if (scrollLinked && !dragging) {
       const kick = THREE.MathUtils.clamp(velocity * 0.0009, -0.12, 0.12);
       smooth.current.p += (progress - smooth.current.p) * Math.min(1, dt * 2.4);
-
       const p = smooth.current.p;
-      const targetX = Math.sin((p + kick) * Math.PI * 1.15) * -1.55;
-      const targetY = Math.sin(p * Math.PI) * 0.18 + Math.sin(state.clock.elapsedTime * 0.7) * 0.025;
-      const targetRy = -0.55 + p * Math.PI * 1.15 + kick * 0.8;
-      const targetRx = 0.12 + Math.sin(p * Math.PI) * 0.22;
-      const targetRz = Math.sin(p * Math.PI * 2) * 0.08;
-
+      const targetX = Math.sin((p + kick) * Math.PI * 1.15) * -0.55;
+      const targetY = Math.sin(p * Math.PI) * 0.1 + Math.sin(state.clock.elapsedTime * 0.7) * 0.025;
       smooth.current.x += (targetX - smooth.current.x) * k;
       smooth.current.y += (targetY - smooth.current.y) * k;
-      smooth.current.ry += (targetRy - smooth.current.ry) * k;
-      smooth.current.rx += (targetRx - smooth.current.rx) * k;
-      smooth.current.rz += (targetRz - smooth.current.rz) * k;
-
-      slide.current.position.set(smooth.current.x, smooth.current.y, Math.sin(p * Math.PI) * -0.35);
-      spin.current.rotation.set(smooth.current.rx, smooth.current.ry, smooth.current.rz);
-    } else {
-      spin.current.rotation.y += dt * 0.22;
+      slide.current.position.set(smooth.current.x, smooth.current.y, Math.sin(p * Math.PI) * -0.12);
+    } else if (!dragging) {
       slide.current.position.y = Math.sin(state.clock.elapsedTime * 0.65) * 0.03;
     }
   });
 
   return (
     <group ref={slide}>
-      <group ref={spin}>
-        <Center>
-          <primitive object={root} />
-          <BlueLensGlow lite={lite} />
-        </Center>
-      </group>
+      <Center>
+        <primitive object={root} />
+        <BlueLensGlow lite={lite} />
+      </Center>
     </group>
   );
 }
 
-/** Meta Quest 2 — procedural stand-in paints instantly; real FBX swaps in when ready. */
+/** Meta Quest 2 — same real headset; drag with mouse to swing / orbit. */
 export default function QuestScene({ scrollLinked = true }) {
   const [failed, setFailed] = useState(false);
   const { gl } = useThree();
   const tier = getDeviceTier();
   const lite = tier !== "high";
+  const draggingRef = useRef(false);
 
   useEffect(() => {
     gl.domElement.style.touchAction = "none";
+    gl.domElement.style.cursor = "grab";
+    const onDown = () => {
+      draggingRef.current = true;
+      gl.domElement.style.cursor = "grabbing";
+    };
+    const onUp = () => {
+      draggingRef.current = false;
+      gl.domElement.style.cursor = "grab";
+    };
+    gl.domElement.addEventListener("pointerdown", onDown);
+    window.addEventListener("pointerup", onUp);
+    return () => {
+      gl.domElement.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointerup", onUp);
+    };
   }, [gl]);
 
   return (
@@ -159,15 +165,22 @@ export default function QuestScene({ scrollLinked = true }) {
         ) : (
           <FbxBoundary fallback={<ProceduralHeadset solid={1} />} onError={() => setFailed(true)}>
             <Bounds fit margin={1.25}>
-              <QuestModel scrollLinked={scrollLinked} lite={lite} />
+              <QuestModel scrollLinked={scrollLinked} draggingRef={draggingRef} lite={lite} />
             </Bounds>
           </FbxBoundary>
         )}
       </Suspense>
-      {/* Orbit only when not scroll-driven — otherwise it fights Lenis and costs input work. */}
-      {!scrollLinked && (
-        <OrbitControls makeDefault enablePan={false} enableZoom={false} maxPolarAngle={Math.PI * 0.65} minPolarAngle={Math.PI * 0.25} />
-      )}
+      <OrbitControls
+        makeDefault
+        enablePan={false}
+        enableZoom={false}
+        enableDamping
+        dampingFactor={0.08}
+        rotateSpeed={0.85}
+        maxPolarAngle={Math.PI * 0.72}
+        minPolarAngle={Math.PI * 0.28}
+        target={[0, 0.05, 0]}
+      />
     </>
   );
 }
