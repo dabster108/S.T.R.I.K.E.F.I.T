@@ -1403,6 +1403,7 @@ html.has-cursor summary {
 .sf-expert-portrait {
   position: absolute;
   inset: 0;
+  z-index: 0;
   display: grid;
   place-items: center;
   background: #ffffff;
@@ -1414,11 +1415,11 @@ html.has-cursor summary {
   height: auto;
   max-height: 92%;
   object-fit: contain;
-  filter: grayscale(1) contrast(1.15) brightness(0.42);
+  filter: grayscale(1) contrast(1.2) brightness(0.38);
   user-select: none;
   pointer-events: none;
 }
-/* Portrait underlays removed — they stacked under the WebGL canvas and looked like overlapping models. */
+/* WebGL sits above the waiting portrait; once mesh-ready the portrait is unmounted. */
 .sf-expert-stage-wrap .sf-monster-stage,
 .sf-expert-stage-wrap .sf-stage-live {
   position: absolute !important;
@@ -1428,6 +1429,10 @@ html.has-cursor summary {
   min-height: 0 !important;
   max-height: none !important;
   z-index: 1;
+  background: transparent !important;
+}
+.sf-expert-stage-wrap.is-mesh-ready .sf-monster-stage,
+.sf-expert-stage-wrap.is-mesh-ready .sf-stage-live {
   background: #ffffff !important;
 }
 .sf-expert-stage-wrap canvas {
@@ -1435,7 +1440,10 @@ html.has-cursor summary {
   height: 100% !important;
   display: block;
 }
-.sf-orbit-spin {
+.sf-expert-stage-wrap.is-mesh-ready canvas {
+  background: #ffffff !important;
+}
+.sf-orbit-spin {.sf-orbit-spin {
   position: absolute;
   inset: 0;
   animation: sf-orbit-spin 7.5s linear infinite;
