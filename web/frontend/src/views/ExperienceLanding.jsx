@@ -386,10 +386,13 @@ export default function ExperienceLanding() {
           <div className="sf-hero-grid mt-6 lg:mt-8">
             <div className="flex flex-col gap-6 lg:gap-7">
               <h1 className="sf-display sf-hero-copy">
-                From a swing <span className="sf-ink-2">to a score</span>
+                <span className="sf-ink-fill">From a swing</span>{" "}
+                <span className="sf-ink-fill sf-ink-fill--soft">to a score</span>
               </h1>
               <p className="sf-lede sf-hero-copy">
-                A Softwarica research prototype: Meta Quest swings become live telemetry on this site.
+                <span className="sf-ink-fill sf-ink-fill--lede">
+                  A Softwarica research prototype: Meta Quest swings become live telemetry on this site.
+                </span>
               </p>
               {heroReady && (
                 <div className="sf-hero-copy flex flex-wrap gap-3">
