@@ -269,6 +269,26 @@ export default function ExperienceLanding() {
       { y: 36, opacity: 0 },
       { y: 0, opacity: 1, duration: 0.85, stagger: 0.08, ease: "power3.out" }
     );
+    // SWING → HIT → LIVE: each word enters L→R in black, then settles on strike red.
+    tl.fromTo(
+      ".sf-strike-mark-step .sf-strike-mark-word",
+      { x: -22, opacity: 0, color: "#121210" },
+      {
+        x: 0,
+        opacity: 1,
+        color: "#121210",
+        duration: 0.5,
+        stagger: 0.2,
+        ease: "power2.out",
+      },
+      "-=0.35"
+    );
+    tl.to(".sf-strike-mark-step .sf-strike-mark-word", {
+      color: "var(--strike)",
+      duration: 0.4,
+      stagger: 0.1,
+      ease: "power1.out",
+    });
     return () => tl.kill();
   }, [preloaderDone]);
 
