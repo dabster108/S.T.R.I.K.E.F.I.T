@@ -505,7 +505,6 @@ html.studio-site body::before {
 }
 
 /* Overview headline */
-
 .sf-overview-hero {
   display: grid;
   gap: 1.5rem;

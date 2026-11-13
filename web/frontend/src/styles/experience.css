@@ -268,6 +268,11 @@ html.has-cursor summary {
   padding: 1rem 1.25rem;
 }
 .sf-hud-brand {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.95rem;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
   color: var(--ink);
   text-decoration: none;
 }
@@ -569,7 +574,6 @@ html.has-cursor summary {
     color: var(--strike);
   }
 }
-.sf-strike-mark-ecg {
 .sf-strike-mark-ecg {
   position: absolute;
   left: -2%;
@@ -1599,7 +1603,7 @@ html.has-cursor summary {
 .sf-expert-stage-wrap.is-mesh-ready canvas {
   background: #ffffff !important;
 }
-.sf-orbit-spin {.sf-orbit-spin {
+.sf-orbit-spin {
   position: absolute;
   inset: 0;
   animation: sf-orbit-spin 7.5s linear infinite;

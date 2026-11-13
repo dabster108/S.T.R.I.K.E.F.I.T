@@ -38,7 +38,7 @@ const THESIS_PUNCH = "A fitness game that only rewards you when you actually mov
 const FLOW = ["SWING", "HIT", "TRACK", "LIVE"];
 
 const TEAM = [
-  ["Dikshanta", "Product · web · Unity telemetry bridge"],
+  ["Dikshanta Chapagain", "Product · web · Unity telemetry bridge"],
   ["Softwarica College", "Host · BSc (Hons) Computing with Artificial Intelligence"],
   ["SessionReporter", "Unity → API: hits, HP, scores, live stream"],
   ["STRIKEFIT web", "Landing, Live Arena, thesis charts, export"],
