@@ -107,6 +107,55 @@ html.sf-experience .sf-grid-guides {
 .sf-strike {
   color: var(--strike);
 }
+
+/* Scroll-scrubbed ink: starts washed, fills black → solid as you scroll the hero */
+.sf-ink-fill {
+  display: inline;
+  background-image: linear-gradient(
+    90deg,
+    var(--ink) 0%,
+    var(--ink) 42%,
+    color-mix(in srgb, var(--ink) 28%, transparent) 58%,
+    color-mix(in srgb, var(--ink) 18%, transparent) 100%
+  );
+  background-size: 220% 100%;
+  background-position: 100% 0;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+.sf-ink-fill--soft {
+  background-image: linear-gradient(
+    90deg,
+    var(--ink-2) 0%,
+    var(--ink-2) 42%,
+    color-mix(in srgb, var(--ink-2) 30%, transparent) 58%,
+    color-mix(in srgb, var(--ink-2) 16%, transparent) 100%
+  );
+}
+.sf-ink-fill--lede {
+  background-image: linear-gradient(
+    90deg,
+    var(--ink-2) 0%,
+    var(--ink-2) 40%,
+    color-mix(in srgb, var(--ink-2) 35%, transparent) 55%,
+    color-mix(in srgb, var(--ink-2) 20%, transparent) 100%
+  );
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-ink-fill,
+  .sf-ink-fill--soft,
+  .sf-ink-fill--lede {
+    background: none;
+    color: var(--ink-2);
+    -webkit-text-fill-color: currentColor;
+  }
+  .sf-ink-fill {
+    color: var(--ink);
+  }
+}
 .sf-lede,
 .sf-body {
   font-family: var(--font-ui);
