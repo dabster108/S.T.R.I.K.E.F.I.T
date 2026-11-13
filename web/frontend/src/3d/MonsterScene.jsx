@@ -64,7 +64,7 @@ function FrameMeshes({ object, padding = 1.55 }) {
   return null;
 }
 
-function OneMonster({ url, idleMotion = true, black = false, steady = true }) {
+function OneMonster({ url, idleMotion = true, black = false, steady = true, onReady }) {
   const fbx = useLoader(FBXLoader, url);
   const built = useMemo(
     () =>
@@ -77,6 +77,10 @@ function OneMonster({ url, idleMotion = true, black = false, steady = true }) {
     [fbx, black]
   );
   const g = useRef();
+
+  useLayoutEffect(() => {
+    if (built?.root) onReady?.();
+  }, [built, onReady]);
 
   useFrame((s, dt) => {
     built.mixer?.update(dt);
@@ -101,20 +105,20 @@ function OneMonster({ url, idleMotion = true, black = false, steady = true }) {
   );
 }
 
-function MonsterOrFallback({ url, idleMotion, black, steady }) {
+function MonsterOrFallback({ url, idleMotion, black, steady, onReady }) {
   const [failed, setFailed] = useState(false);
   if (failed) return <LoadFallback />;
   return (
     <Suspense fallback={<LoadFallback />}>
       <FbxBoundary fallback={<LoadFallback />} onError={() => setFailed(true)}>
-        <OneMonster url={url} idleMotion={idleMotion} black={black} steady={steady} />
+        <OneMonster url={url} idleMotion={idleMotion} black={black} steady={steady} onReady={onReady} />
       </FbxBoundary>
     </Suspense>
   );
 }
 
 /** `focus="expert"` = black Expert AI mesh; `03` = Harbor Tyrant for arenas. */
-export default function MonsterScene({ focus = "03", idleMotion = true, steady = true }) {
+export default function MonsterScene({ focus = "03", idleMotion = true, steady = true, onReady }) {
   const m = MONSTERS[focus] || MONSTERS["03"];
   const black = Boolean(m.black);
   return (
@@ -123,7 +127,7 @@ export default function MonsterScene({ focus = "03", idleMotion = true, steady =
       <directionalLight position={[3, 7, 5]} intensity={black ? 1.45 : 1.9} color="#FFFFFF" />
       <directionalLight position={[-4, 3, 3]} intensity={black ? 0.55 : 0.95} color="#FFFFFF" />
       <hemisphereLight args={black ? ["#3a3834", "#0c0c0b", 0.85] : ["#FFFFFF", "#f2f0ea", 1]} />
-      <MonsterOrFallback url={m.url} idleMotion={idleMotion} black={black} steady={steady} />
+      <MonsterOrFallback url={m.url} idleMotion={idleMotion} black={black} steady={steady} onReady={onReady} />
       <OrbitControls enablePan={false} enableZoom={false} minDistance={1.2} maxDistance={8} target={[0, 0.9, 0]} makeDefault />
     </>
   );
