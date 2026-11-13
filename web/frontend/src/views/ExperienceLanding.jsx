@@ -105,7 +105,8 @@ function ExpertPortrait() {
 
 /**
  * Portrait while waiting. Once the 3D mesh is ready, portrait is removed so
- * we never stack silhouette + WebGL (the Harbor Tyrant “double ghost” glitch).
+ * we never stack silhouette + WebGL (the Harbor Tyrant double-ghost glitch).
+ * Footer brand uses the same SWING / HIT / LIVE steps without arrow glyphs.
  */
 function ExpertStage({ lightMonsters }) {
   const wrap = useRef(null);
