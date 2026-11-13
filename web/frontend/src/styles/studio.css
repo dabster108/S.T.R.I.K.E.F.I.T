@@ -382,9 +382,15 @@ html.studio-site body::before {
   .sf-boss-row { grid-template-columns: repeat(3, 1fr); }
 }
 .sf-boss-card {
+  --boss-aura: #c9e265;
+  --boss-core: #eefab0;
+  --boss-outline: #a8d12e;
   border-bottom: var(--hairline);
   background: var(--paper);
 }
+.sf-boss-card--easy { --boss-aura: #c9e265; --boss-core: #eefab0; --boss-outline: #a8d12e; }
+.sf-boss-card--medium { --boss-aura: #9b6bf2; --boss-core: #e59bff; --boss-outline: #7c3aed; }
+.sf-boss-card--hard { --boss-aura: #ff5a36; --boss-core: #ffd166; --boss-outline: #ff2d2d; }
 @media (min-width: 900px) {
   .sf-boss-card { border-bottom: 0; border-right: var(--hairline); }
   .sf-boss-card:last-child { border-right: 0; }
