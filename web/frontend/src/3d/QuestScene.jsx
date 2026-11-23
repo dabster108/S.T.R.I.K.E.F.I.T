@@ -2,11 +2,12 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useLoader, useThree } from "@react-three/fiber";
 import { Bounds, Center, OrbitControls } from "@react-three/drei";
 import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import * as THREE from "three";
 import { normalizeModel, hardenMaterials } from "./normalizeModel.js";
 import ProceduralHeadset from "./ProceduralHeadset.jsx";
 import FbxBoundary from "./FbxBoundary.jsx";
-import { HMD_FBX, HMD_TEX_BASE } from "./questAssets.js";
+import { HMD_FBX, HMD_GLB, HMD_TEX_BASE, withQuestDraco } from "./questAssets.js";
 import { useUiStore } from "../store/ui.js";
 import { getDeviceTier } from "../lib/deviceTier.js";
 
@@ -77,23 +78,33 @@ function BlueLensGlow({ lite }) {
 }
 
 /**
- * Real Quest FBX. Mouse/touch drag orbits the camera.
+ * Real Quest 2 (headset + controllers). Mouse/touch drag orbits the camera.
  * Scroll only nudges position gently when the user is not dragging.
+ * Loads the ~0.8MB Draco GLB; the original FBX is kept as a fallback.
  */
-function QuestModel({ scrollLinked = true, draggingRef, lite = false }) {
+function QuestModelGlb(props) {
+  const gltf = useLoader(GLTFLoader, HMD_GLB, withQuestDraco);
+  return <QuestModelCore model={gltf.scene} {...props} />;
+}
+
+function QuestModelFbx(props) {
   const fbx = useLoader(FBXLoader, HMD_FBX, (loader) => {
     loader.setResourcePath(TEX_BASE);
   });
+  return <QuestModelCore model={fbx} {...props} />;
+}
+
+function QuestModelCore({ model, scrollLinked = true, draggingRef, lite = false }) {
   const slide = useRef();
   const smooth = useRef({ p: 0, x: 0, y: 0 });
 
   const root = useMemo(() => {
-    const clone = fbx.clone(true);
+    const clone = model.clone(true);
     normalizeModel(clone);
     hardenMaterials(clone);
     applyLocalMaps(clone, lite);
     return clone;
-  }, [fbx, lite]);
+  }, [model, lite]);
 
   useFrame((state, dt) => {
     if (!slide.current) return;
@@ -127,7 +138,8 @@ function QuestModel({ scrollLinked = true, draggingRef, lite = false }) {
 
 /** Meta Quest 2 — same real headset; drag with mouse to swing / orbit. */
 export default function QuestScene({ scrollLinked = true }) {
-  const [failed, setFailed] = useState(false);
+  // glb (fast) -> fbx (original) -> procedural, so the stage is never empty.
+  const [mode, setMode] = useState("glb");
   const { gl } = useThree();
   const tier = getDeviceTier();
   const lite = tier !== "high";
@@ -159,12 +171,20 @@ export default function QuestScene({ scrollLinked = true }) {
       {!lite && <directionalLight position={[-5, 3, 2]} intensity={0.7} color="#ffffff" />}
       <hemisphereLight args={["#ffffff", "#f4f4f2", 0.95]} />
       <Suspense fallback={<ProceduralHeadset solid={0.9} />}>
-        {failed ? (
+        {mode === "proc" ? (
           <ProceduralHeadset solid={1} />
         ) : (
-          <FbxBoundary fallback={<ProceduralHeadset solid={1} />} onError={() => setFailed(true)}>
+          <FbxBoundary
+            key={mode}
+            fallback={<ProceduralHeadset solid={1} />}
+            onError={() => setMode((m) => (m === "glb" ? "fbx" : "proc"))}
+          >
             <Bounds fit margin={1.25}>
-              <QuestModel scrollLinked={scrollLinked} draggingRef={draggingRef} lite={lite} />
+              {mode === "glb" ? (
+                <QuestModelGlb scrollLinked={scrollLinked} draggingRef={draggingRef} lite={lite} />
+              ) : (
+                <QuestModelFbx scrollLinked={scrollLinked} draggingRef={draggingRef} lite={lite} />
+              )}
             </Bounds>
           </FbxBoundary>
         )}
