@@ -1,6 +1,7 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import GlobalCanvas from "../../three/GlobalCanvas.jsx";
+// Dashboard-only WebGL layer: its own chunk, so the public landing never downloads it.
+const GlobalCanvas = lazy(() => import("../../three/GlobalCanvas.jsx"));
 import { unlockAudio } from "../../audio/engine.js";
 import { useUiStore } from "../../store/ui.js";
 import { audio } from "../../audio/engine.js";
@@ -46,7 +47,11 @@ export default function PageChrome({ children }) {
   return (
     <>
       {/* Native cursor — custom orange ring removed */}
-      {!publicSurface && <GlobalCanvas />}
+      {!publicSurface && (
+        <Suspense fallback={null}>
+          <GlobalCanvas />
+        </Suspense>
+      )}
       {children}
     </>
   );
