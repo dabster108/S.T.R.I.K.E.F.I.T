@@ -46,6 +46,8 @@ export default defineConfig(({ mode }) => {
         output: {
           // Stable vendor chunks: downloaded in parallel and cached across deploys, so only app code re-downloads on release.
           manualChunks(id) {
+            // Keep Vite's tiny dynamic-import helper out of the three chunk, or the entry would statically depend on it.
+            if (id.includes("vite/preload-helper")) return "vendor-react";
             if (!id.includes("node_modules")) return undefined;
             if (/node_modules\/(three|@react-three|three-stdlib|postprocessing|meshline|maath|troika|@monogrid|camera-controls|detect-gpu|suspend-react|its-fine)\//.test(id)) return "vendor-three";
             if (/node_modules\/(gsap|lenis|@studio-freight)\//.test(id)) return "vendor-motion";
