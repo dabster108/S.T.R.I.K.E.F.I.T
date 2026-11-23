@@ -41,6 +41,20 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react(), tailwindcss(), serveModelsSrc()],
     assetsInclude: ["**/*.fbx", "**/*.FBX"],
+    build: {
+      rollupOptions: {
+        output: {
+          // Stable vendor chunks: downloaded in parallel and cached across deploys, so only app code re-downloads on release.
+          manualChunks(id) {
+            if (!id.includes("node_modules")) return undefined;
+            if (/node_modules\/(three|@react-three|three-stdlib|postprocessing|meshline|maath|troika|@monogrid|camera-controls|detect-gpu|suspend-react|its-fine)\//.test(id)) return "vendor-three";
+            if (/node_modules\/(gsap|lenis|@studio-freight)\//.test(id)) return "vendor-motion";
+            if (/node_modules\/(react|react-dom|react-router|react-router-dom|scheduler|@remix-run|zustand)\//.test(id)) return "vendor-react";
+            return undefined;
+          },
+        },
+      },
+    },
     server: {
       port: 5173,
       host: true,
