@@ -258,6 +258,10 @@ export default function ExperienceLanding() {
     preloadLandingAssets();
     warmQuestModelLater();
     warmExpertModelLater();
+    // Download the 3D chunks now, in parallel with the model files (the stages mount them when scrolled near).
+    import("../3d/LazyCanvas.jsx");
+    import("../3d/QuestScene.jsx");
+    import("../3d/MonsterScene.jsx");
     // Bridge for web/tools/readme-media/hero-frames.mjs (GIF capture).
     if (typeof window !== "undefined" && new URLSearchParams(window.location.search).has("readmeCapture")) {
       window.__SF_CAPTURE__ = { scrollTo: captureScrollTo };
