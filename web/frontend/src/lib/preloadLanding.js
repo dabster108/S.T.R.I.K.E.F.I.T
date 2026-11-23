@@ -1,5 +1,19 @@
 import { MONSTER_IMAGES } from "./monsters.js";
-import { preloadQuestModel } from "../3d/questAssets.js";
+import { HMD_FBX, preloadQuestModel } from "../3d/questAssets.js";
+import { MONSTER_EXPERT_GLB, preloadMonsterExpertModel } from "../3d/monsterAssets.js";
+
+function ensurePreloadLink(href, as = "fetch", type = "") {
+  if (typeof document === "undefined") return;
+  if (document.head.querySelector(`link[data-sf-preload="${href}"]`)) return;
+  const link = document.createElement("link");
+  link.rel = "preload";
+  link.as = as;
+  link.href = href;
+  if (type) link.type = type;
+  link.crossOrigin = "anonymous";
+  link.dataset.sfPreload = href;
+  document.head.appendChild(link);
+}
 
 function loadImage(src) {
   return new Promise((resolve) => {
@@ -30,7 +44,21 @@ export function warmQuestModelLater() {
   if (questWarmStarted || typeof window === "undefined") return;
   questWarmStarted = true;
   try {
+    ensurePreloadLink(HMD_FBX, "fetch");
     preloadQuestModel();
+  } catch {
+    /* best-effort */
+  }
+}
+
+/** Idempotent warm for the optimized Harbor Tyrant expert GLB. */
+let expertWarmStarted = false;
+export function warmExpertModelLater() {
+  if (expertWarmStarted || typeof window === "undefined") return;
+  expertWarmStarted = true;
+  try {
+    ensurePreloadLink(MONSTER_EXPERT_GLB, "fetch", "model/gltf-binary");
+    preloadMonsterExpertModel();
   } catch {
     /* best-effort */
   }

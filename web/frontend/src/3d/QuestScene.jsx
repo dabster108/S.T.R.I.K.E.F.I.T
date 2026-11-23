@@ -85,8 +85,6 @@ function QuestModel({ scrollLinked = true, draggingRef, lite = false }) {
     loader.setResourcePath(TEX_BASE);
   });
   const slide = useRef();
-  const progress = useUiStore((s) => s.scrollProgress);
-  const velocity = useUiStore((s) => s.scrollVelocity);
   const smooth = useRef({ p: 0, x: 0, y: 0 });
 
   const root = useMemo(() => {
@@ -103,8 +101,9 @@ function QuestModel({ scrollLinked = true, draggingRef, lite = false }) {
     const dragging = Boolean(draggingRef?.current);
 
     if (scrollLinked && !dragging) {
-      const kick = THREE.MathUtils.clamp(velocity * 0.0009, -0.12, 0.12);
-      smooth.current.p += (progress - smooth.current.p) * Math.min(1, dt * 2.4);
+      const { scrollProgress, scrollVelocity } = useUiStore.getState();
+      const kick = THREE.MathUtils.clamp(scrollVelocity * 0.0009, -0.12, 0.12);
+      smooth.current.p += (scrollProgress - smooth.current.p) * Math.min(1, dt * 2.4);
       const p = smooth.current.p;
       const targetX = Math.sin((p + kick) * Math.PI * 1.15) * -0.55;
       const targetY = Math.sin(p * Math.PI) * 0.1 + Math.sin(state.clock.elapsedTime * 0.7) * 0.025;

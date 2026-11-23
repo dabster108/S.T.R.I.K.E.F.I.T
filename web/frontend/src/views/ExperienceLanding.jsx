@@ -21,8 +21,8 @@ import QuestScene from "../3d/QuestScene.jsx";
 import MonsterScene from "../3d/MonsterScene.jsx";
 import ArenaCircle from "../3d/ArenaCircle.jsx";
 import LazyCanvas from "../3d/LazyCanvas.jsx";
-import { preloadLandingAssets, warmQuestModelLater } from "../lib/preloadLanding.js";
-import { preferLightMonsters, stageDpr, expertStageDpr, whenIdle } from "../lib/deviceTier.js";
+import { preloadLandingAssets, warmExpertModelLater, warmQuestModelLater } from "../lib/preloadLanding.js";
+import { preferLightMonsters, stageDpr, expertStageDpr } from "../lib/deviceTier.js";
 import { MONSTER_IMAGES } from "../lib/monsters.js";
 import { HEART_PATH, HEART_VIEWBOX } from "../motion/heartPath.js";
 import { DEMO_CLIP } from "../content/showcaseShots.js";
@@ -122,25 +122,20 @@ function ExpertPortrait() {
 function ExpertStage({ lightMonsters }) {
   const wrap = useRef(null);
   const near = useNearViewport(wrap, { rootMargin: "80px 0px" });
-  const [allowFbx, setAllowFbx] = useState(false);
   const [meshReady, setMeshReady] = useState(false);
   const onMeshReady = useCallback(() => setMeshReady(true), []);
 
-  useEffect(() => {
-    if (lightMonsters || !near) return undefined;
-    return whenIdle(() => setAllowFbx(true), 1400);
-  }, [lightMonsters, near]);
+  const allowModel = near && !lightMonsters;
 
   useEffect(() => {
     if (near) return;
-    setAllowFbx(false);
     setMeshReady(false);
   }, [near]);
 
   return (
     <div ref={wrap} className={`sf-expert-stage-wrap${meshReady ? " is-mesh-ready" : ""}${lightMonsters ? " is-light" : ""}`}>
       {!meshReady ? <ExpertPortrait /> : null}
-      {allowFbx ? (
+      {allowModel ? (
         <ClearStage
           className="sf-monster-stage sf-expert-canvas"
           dpr={expertStageDpr()}
@@ -245,7 +240,6 @@ function MilestoneRail() {
 export default function ExperienceLanding() {
   const root = useRef(null);
   const [heroReady, setHeroReady] = useState(false);
-  const [mountQuest, setMountQuest] = useState(false);
   const lightMonsters = preferLightMonsters();
   const setChapter = useUiStore((s) => s.setChapter);
   const setScroll = useUiStore((s) => s.setScroll);
@@ -255,8 +249,10 @@ export default function ExperienceLanding() {
   useEffect(() => {
     document.title = "STRIKEFIT · Softwarica research prototype";
     document.documentElement.classList.add("sf-experience");
-    // Portraits only — Quest FBX waits until after first paint.
+    // Start tiny image warm-up and critical 3D warm-up immediately.
     preloadLandingAssets();
+    warmQuestModelLater();
+    warmExpertModelLater();
     // Bridge for web/tools/readme-media/hero-frames.mjs (GIF capture).
     if (typeof window !== "undefined" && new URLSearchParams(window.location.search).has("readmeCapture")) {
       window.__SF_CAPTURE__ = { scrollTo: captureScrollTo };
@@ -266,15 +262,6 @@ export default function ExperienceLanding() {
       if (typeof window !== "undefined") delete window.__SF_CAPTURE__;
     };
   }, []);
-
-  useEffect(() => {
-    if (!preloaderDone) return undefined;
-    // Paint hero copy first. Procedural Quest shows instantly; FBX warms after idle.
-    return whenIdle(() => {
-      setMountQuest(true);
-      warmQuestModelLater();
-    }, 500);
-  }, [preloaderDone]);
 
   useEffect(() => {
     if (!preloaderDone) return undefined;
@@ -400,18 +387,14 @@ export default function ExperienceLanding() {
                 </div>
               )}
             </div>
-            {mountQuest ? (
-              <ClearStage
-                className="sf-hero-stage"
-                dpr={[1, 1.2]}
-                rootMargin="80px 0px"
-                camera={{ position: [2.2, 1.05, 5.4], fov: 30 }}
-              >
-                <QuestScene scrollLinked />
-              </ClearStage>
-            ) : (
-              <div className="sf-hero-stage sf-3d-placeholder" aria-hidden />
-            )}
+            <ClearStage
+              className="sf-hero-stage"
+              dpr={[1, 1.2]}
+              rootMargin="80px 0px"
+              camera={{ position: [2.2, 1.05, 5.4], fov: 30 }}
+            >
+              <QuestScene scrollLinked />
+            </ClearStage>
           </div>
         </section>
 

@@ -2,9 +2,11 @@ import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 
 import { useFrame, useLoader, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import * as THREE from "three";
 import { buildGuardian } from "./monsterRig.js";
 import FbxBoundary from "./FbxBoundary.jsx";
+import { MONSTER_EXPERT_GLB, withMonsterDraco } from "./monsterAssets.js";
 
 /**
  * Hero chapter (`expert`) = Harbor Tyrant executioner in black.
@@ -30,9 +32,10 @@ const MONSTERS = {
   },
   expert: {
     id: "expert",
-    url: `${EXECUTIONER}?role=expert`,
+    url: MONSTER_EXPERT_GLB,
     levelKey: "Hard",
     black: true,
+    format: "glb",
   },
 };
 
@@ -126,6 +129,47 @@ function OneMonster({ url, idleMotion = true, black = false, steady = true, lean
   );
 }
 
+function OneExpertMonster({ url, idleMotion = true, steady = false, lean = true, onReady }) {
+  const gltf = useLoader(GLTFLoader, url, withMonsterDraco);
+  const root = useMemo(() => {
+    const scene = gltf.scene.clone(true);
+    scene.traverse((obj) => {
+      if (!obj.isMesh) return;
+      obj.castShadow = false;
+      obj.receiveShadow = false;
+      obj.frustumCulled = true;
+    });
+    return scene;
+  }, [gltf]);
+  const g = useRef();
+  const spin = lean ? 0.22 : 0.3;
+  const swayPeriod = lean ? 9 : 7;
+
+  useLayoutEffect(() => {
+    onReady?.();
+  }, [onReady]);
+
+  useFrame((s, dt) => {
+    if (!g.current || !idleMotion) return;
+    if (steady) {
+      g.current.position.y = Math.sin(s.clock.elapsedTime * 0.9) * 0.02;
+      g.current.rotation.y = -0.35;
+      return;
+    }
+    g.current.rotation.y += dt * spin;
+    const sway = Math.sin((s.clock.elapsedTime * Math.PI * 2) / swayPeriod) * 0.14;
+    g.current.position.x += (sway - g.current.position.x) * Math.min(1, dt * 2);
+    g.current.position.y = Math.sin(s.clock.elapsedTime * 0.55) * 0.025;
+  });
+
+  return (
+    <group ref={g}>
+      <primitive object={root} />
+      <FrameMeshes object={root} padding={1.18} />
+    </group>
+  );
+}
+
 function MonsterOrFallback({ url, idleMotion, black, steady, lean, onReady }) {
   const [failed, setFailed] = useState(false);
   if (failed) return <LoadFallback />;
@@ -138,11 +182,24 @@ function MonsterOrFallback({ url, idleMotion, black, steady, lean, onReady }) {
   );
 }
 
+function ExpertOrFallback({ url, idleMotion, steady, lean, onReady }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return <LoadFallback />;
+  return (
+    <Suspense fallback={<LoadFallback />}>
+      <FbxBoundary fallback={<LoadFallback />} onError={() => setFailed(true)}>
+        <OneExpertMonster url={url} idleMotion={idleMotion} steady={steady} lean={lean} onReady={onReady} />
+      </FbxBoundary>
+    </Suspense>
+  );
+}
+
 /** `focus="expert"` = black Expert AI mesh; `03` = Harbor Tyrant for arenas. */
 export default function MonsterScene({ focus = "03", idleMotion = true, steady = true, lean = false, onReady }) {
   const m = MONSTERS[focus] || MONSTERS["03"];
   const black = Boolean(m.black);
   const isLean = lean || black;
+  const isExpertGlb = m.format === "glb";
 
   return (
     <>
@@ -150,7 +207,18 @@ export default function MonsterScene({ focus = "03", idleMotion = true, steady =
       <directionalLight position={[3, 7, 5]} intensity={black ? 1.45 : 1.9} color="#FFFFFF" />
       <directionalLight position={[-4, 3, 3]} intensity={black ? 0.55 : 0.95} color="#FFFFFF" />
       <hemisphereLight args={black ? ["#3a3834", "#0c0c0b", 0.85] : ["#FFFFFF", "#f2f0ea", 1]} />
-      <MonsterOrFallback url={m.url} idleMotion={idleMotion} black={black} steady={steady} lean={isLean} onReady={onReady} />
+      {isExpertGlb ? (
+        <ExpertOrFallback url={m.url} idleMotion={idleMotion} steady={steady} lean={isLean} onReady={onReady} />
+      ) : (
+        <MonsterOrFallback
+          url={m.url}
+          idleMotion={idleMotion}
+          black={black}
+          steady={steady}
+          lean={isLean}
+          onReady={onReady}
+        />
+      )}
       {isLean ? <LeanTicker active={idleMotion && !steady} /> : null}
       <OrbitControls
         enablePan={false}
