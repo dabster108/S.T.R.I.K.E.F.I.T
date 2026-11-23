@@ -231,7 +231,7 @@ public static class MenuSceneBuilder
     static System.Collections.Generic.Dictionary<string, Button> BuildHome(RectTransform content, MainMenuController mc, System.Collections.Generic.List<HomeButton> buttons)
     {
         const float width = 1000f, btnW = 450f, btnH = 92f, gap = 14f, colGap = 30f, titleH = 112f, nameH = 46f, hintH = 34f, disclaimerH = 104f, pad = 26f;
-an        int rows = (buttons.Count + 1) / 2;
+        int rows = (buttons.Count + 1) / 2;
         float h = pad + titleH + 6f + nameH + 22f + rows * btnH + (rows - 1) * gap + 16f + hintH + 12f + disclaimerH + pad;
         var page = PageRoot(content, "HomePage");
         var panel = MenuUi.Panel(page, "Panel", Vector2.zero, new Vector2(width, h), PagePanel);
