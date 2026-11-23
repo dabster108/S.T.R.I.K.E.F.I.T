@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Bake quest GLB</title>
+  </head>
+  <body>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "/node_modules/three/build/three.module.js",
+          "three/addons/": "/node_modules/three/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="module">
+      import * as THREE from "three";
+      import { FBXLoader } from "three/addons/loaders/FBXLoader.js";
+      import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
+
+      window.__BAKE__ = async function bake(url) {
+        const fbx = await new FBXLoader().loadAsync(url);
+        const root = fbx.clone(true);
+
+        // Keep headset and controllers as separate meshes with their own UVs.
+        // The runtime applies the PNG texture sets by mesh name (see QuestScene.applyLocalMaps).
+        root.traverse((obj) => {
+          if (!obj.isMesh) return;
+          if (obj.geometry?.attributes?.color) obj.geometry.deleteAttribute("color");
+          const isCtrl = /control/i.test(obj.name || "") || /control/i.test(obj.parent?.name || "");
+          obj.name = isCtrl ? `Controllers_${obj.name || obj.id}` : `Headset_${obj.name || obj.id}`;
+          obj.material = new THREE.MeshStandardMaterial({
+            name: isCtrl ? "controllers" : "headset",
+            color: 0xffffff,
+            metalness: 0.2,
+            roughness: 0.5,
+            side: THREE.FrontSide,
+          });
+        });
+
+        const exporter = new GLTFExporter();
+        const ab = await new Promise((resolve, reject) => {
+          exporter.parse(root, (result) => resolve(result), (err) => reject(err), {
+            binary: true,
+            onlyVisible: true,
+            truncateDrawRange: true,
+          });
+        });
+
+        const res = await fetch("/__save__", {
+          method: "POST",
+          headers: { "Content-Type": "application/octet-stream" },
+          body: ab,
+        });
+        if (!res.ok) throw new Error("save failed " + res.status);
+        return await res.json();
+      };
+
+      window.__BAKE_READY__ = true;
+      console.log("[bake-quest] ready");
+    </script>
+  </body>
+</html>
