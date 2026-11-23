@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useNearViewport } from "../hooks/useNearViewport.js";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
@@ -17,16 +17,19 @@ import StrikeMark from "../components/chrome/StrikeMark.jsx";
 import TechMarquee from "../components/landing/TechMarquee.jsx";
 import DemoVideo from "../components/ui/DemoVideo.jsx";
 import ArenaOrbit from "../components/landing/ArenaOrbit.jsx";
-import QuestScene from "../3d/QuestScene.jsx";
-import MonsterScene from "../3d/MonsterScene.jsx";
-import ArenaCircle from "../3d/ArenaCircle.jsx";
-import LazyCanvas from "../3d/LazyCanvas.jsx";
+import ArenaCircle from "../3d/ArenaCircle.jsx"; // portrait only, no three.js
 import { preloadLandingAssets, warmExpertModelLater, warmQuestModelLater } from "../lib/preloadLanding.js";
 import { preferLightMonsters, stageDpr, expertStageDpr } from "../lib/deviceTier.js";
 import { MONSTER_IMAGES } from "../lib/monsters.js";
 import { HEART_PATH, HEART_VIEWBOX } from "../motion/heartPath.js";
 import { DEMO_CLIP } from "../content/showcaseShots.js";
 import { THESIS } from "../components/landing/shared.jsx";
+
+// three.js + react-three-fiber live in their own chunks: text, hero copy and portraits paint first,
+// and the 3D code downloads in parallel with the model files (see warmQuestModelLater / warmExpertModelLater).
+const QuestScene = lazy(() => import("../3d/QuestScene.jsx"));
+const MonsterScene = lazy(() => import("../3d/MonsterScene.jsx"));
+const LazyCanvas = lazy(() => import("../3d/LazyCanvas.jsx"));
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -78,18 +81,20 @@ function ClearStage({
   flat = false,
 }) {
   return (
-    <LazyCanvas
-      className={`sf-stage-live ${className}`}
-      camera={camera}
-      dpr={flat ? expertStageDpr() : stageDpr(dpr)}
-      rootMargin={rootMargin}
-      placeholder={placeholder}
-      transparent={transparent}
-      frameloop={frameloop}
-      flat={flat}
-    >
-      {children}
-    </LazyCanvas>
+    <Suspense fallback={placeholder ?? null}>
+      <LazyCanvas
+        className={`sf-stage-live ${className}`}
+        camera={camera}
+        dpr={flat ? expertStageDpr() : stageDpr(dpr)}
+        rootMargin={rootMargin}
+        placeholder={placeholder}
+        transparent={transparent}
+        frameloop={frameloop}
+        flat={flat}
+      >
+        <Suspense fallback={null}>{children}</Suspense>
+      </LazyCanvas>
+    </Suspense>
   );
 }
 
