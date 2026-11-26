@@ -6,6 +6,8 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import * as THREE from "three";
 import { buildGuardian } from "./monsterRig.js";
 import FbxBoundary from "./FbxBoundary.jsx";
+import { damp, viewportOffset } from "./sceneScroll.js";
+import { prefersReducedMotion } from "../hooks/motion.js";
 import { MONSTER_EXPERT_GLB, withMonsterDraco } from "./monsterAssets.js";
 
 /**
@@ -81,7 +83,12 @@ function LeanTicker({ active }) {
       id = window.setTimeout(tick, 55);
     };
     id = window.setTimeout(tick, 55);
-    return () => window.clearTimeout(id);
+    // Scrolling redraws at once, so the scroll-linked turn follows the page instead of stepping at ~18fps.
+    window.addEventListener("scroll", invalidate, { passive: true });
+    return () => {
+      window.clearTimeout(id);
+      window.removeEventListener("scroll", invalidate);
+    };
   }, [active, invalidate]);
   return null;
 }
@@ -142,14 +149,27 @@ function OneExpertMonster({ url, idleMotion = true, steady = false, lean = true,
     return scene;
   }, [gltf]);
   const g = useRef();
+  const scrollG = useRef();
+  const off = useRef(0);
   const spin = lean ? 0.22 : 0.3;
   const swayPeriod = lean ? 9 : 7;
+  const scrollMotion = useMemo(() => !prefersReducedMotion(), []);
 
   useLayoutEffect(() => {
     onReady?.();
   }, [onReady]);
 
   useFrame((s, dt) => {
+    // The guardian turns toward you and rises as the section scrolls into the middle of the screen, then away again.
+    if (scrollG.current && scrollMotion) {
+      off.current = damp(off.current, viewportOffset(s.gl.domElement), 6, dt);
+      const o = off.current;
+      const near = 1 - Math.min(1, Math.abs(o));
+      scrollG.current.rotation.y = -o * 0.9;
+      scrollG.current.rotation.x = o * 0.08;
+      scrollG.current.position.y = -o * 0.12;
+      scrollG.current.scale.setScalar(0.9 + near * 0.1);
+    }
     if (!g.current || !idleMotion) return;
     if (steady) {
       g.current.position.y = Math.sin(s.clock.elapsedTime * 0.9) * 0.02;
@@ -163,9 +183,11 @@ function OneExpertMonster({ url, idleMotion = true, steady = false, lean = true,
   });
 
   return (
-    <group ref={g}>
-      <primitive object={root} />
-      <FrameMeshes object={root} padding={1.18} />
+    <group ref={scrollG}>
+      <group ref={g}>
+        <primitive object={root} />
+        <FrameMeshes object={root} padding={1.18} />
+      </group>
     </group>
   );
 }
