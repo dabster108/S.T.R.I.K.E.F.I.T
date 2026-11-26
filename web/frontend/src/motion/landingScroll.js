@@ -1,0 +1,97 @@
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
+
+// Scroll-linked motion for the landing page. Everything here animates transform / opacity / clip-path only, and every tween
+// targets an element the page's other animations leave alone (those own the hero copy, the word splits, the arena cards and the
+// ".sf-reveal" blocks), so nothing fights. Call inside gsap.context(...) so the whole set reverts on unmount.
+
+const scrub = (trigger, start = "top bottom", end = "bottom top", amount = 0.7) => ({ trigger, start, end, scrub: amount });
+
+export function setupLandingScroll(root, { reduced = false } = {}) {
+  if (!root || reduced) return;
+  const $ = (sel) => root.querySelectorAll(sel);
+  const one = (sel) => root.querySelector(sel);
+
+  // --- Hero: the copy column drifts up slower than the page, the Quest stage floats and settles back as you leave.
+  const hero = one(".sf-hero");
+  if (hero) {
+    const copy = one(".sf-hero-grid > div:first-child");
+    if (copy) gsap.to(copy, { yPercent: -14, opacity: 0.15, ease: "none", scrollTrigger: scrub(hero, "top top", "bottom top") });
+    const stage = one(".sf-hero-stage");
+    if (stage) gsap.to(stage, { yPercent: -8, scale: 0.94, ease: "none", scrollTrigger: scrub(hero, "top top", "bottom top") });
+  }
+
+  // --- Flow strip: leans into the scroll direction (velocity), settles when you stop.
+  const flow = one(".sf-flow");
+  if (flow) {
+    const skewTo = gsap.quickTo(flow, "skewX", { duration: 0.5, ease: "power3.out" });
+    ScrollTrigger.create({
+      trigger: flow,
+      start: "top bottom",
+      end: "bottom top",
+      onUpdate: (self) => skewTo(gsap.utils.clamp(-7, 7, self.getVelocity() / -260)),
+      onLeave: () => skewTo(0),
+      onLeaveBack: () => skewTo(0),
+    });
+  }
+
+  // --- Harbor Tyrant chapter: the stage opens up from the middle, the copy slides in from the side, the stats arrive one by one.
+  const chapter = one("#ch-monsters");
+  if (chapter) {
+    const stageWrap = chapter.querySelector(".sf-expert-stage-wrap");
+    if (stageWrap) {
+      gsap.fromTo(
+        stageWrap,
+        { clipPath: "inset(14% 10% 14% 10%)", scale: 0.94 },
+        // Open state reaches past the box: the portrait and canvas are allowed to overflow it, and inset(0) would cut them.
+        { clipPath: "inset(-40% -40% -40% -40%)", scale: 1, ease: "power2.out", scrollTrigger: scrub(chapter, "top 92%", "top 38%", 0.6) }
+      );
+    }
+    const copy = chapter.querySelector(".sf-monster-copy");
+    if (copy) {
+      gsap.fromTo(copy, { x: 56 }, { x: 0, ease: "power2.out", scrollTrigger: scrub(chapter, "top 85%", "top 40%", 0.6) });
+    }
+    const stats = chapter.querySelectorAll(".sf-monster-statgrid > div");
+    if (stats.length) {
+      gsap.from(stats, {
+        y: 24,
+        opacity: 0,
+        stagger: 0.1,
+        duration: 0.7,
+        ease: "power3.out",
+        scrollTrigger: { trigger: ".sf-monster-statgrid", start: "top 88%", toggleActions: "play none none none" },
+      });
+    }
+  }
+
+  // --- Arenas: each portrait drifts at its own speed (the card itself is animated elsewhere).
+  $(".sf-arena-card .sf-arena-circle").forEach((el, i) => {
+    gsap.fromTo(
+      el,
+      { yPercent: i % 2 ? 7 : -7 },
+      { yPercent: i % 2 ? -7 : 7, ease: "none", scrollTrigger: scrub(el.closest(".sf-arena-card") || el) }
+    );
+  });
+
+  // --- Milestones title and CTA headline: rise into place and sharpen as they cross the middle of the screen.
+  for (const sel of [".sf-milestones-title", ".sf-your-turn-title"]) {
+    const el = one(sel);
+    if (el) {
+      gsap.fromTo(el, { yPercent: 18, opacity: 0.25 }, { yPercent: 0, opacity: 1, ease: "none", scrollTrigger: scrub(el, "top 96%", "top 62%", 0.5) });
+    }
+  }
+
+  // --- Research: the big numbers on the pillar cards scale up as their card arrives (the card itself is a ".sf-reveal").
+  $(".sf-research-card .sf-strike").forEach((el) => {
+    gsap.fromTo(
+      el,
+      { scale: 0.4, display: "inline-block", transformOrigin: "left center" },
+      { scale: 1, ease: "back.out(2)", scrollTrigger: { trigger: el, start: "top 92%", toggleActions: "play none none none" } }
+    );
+  });
+
+  // The page grew or shrank once images and fonts settled: re-measure every trigger above.
+  ScrollTrigger.refresh();
+}
