@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { startSmoothScroll, stopSmoothScroll, captureScrollTo } from "../motion/smoothScroll.js";
 import { splitWords } from "../motion/splitText.js";
+import { setupLandingScroll } from "../motion/landingScroll.js";
 import { useUiStore } from "../store/ui.js";
 import { audio } from "../audio/engine.js";
 import { prefersReducedMotion } from "../hooks/motion.js";
@@ -358,6 +359,8 @@ export default function ExperienceLanding() {
         scrollTrigger: { trigger: ".sf-arena-grid", start: "top 85%", toggleActions: "play none none none" },
       });
 
+      // Scroll-linked parallax, stage reveals and velocity lean (see motion/landingScroll.js).
+      setupLandingScroll(root.current, { reduced });
     }, root);
 
     return () => {
