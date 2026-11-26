@@ -10,6 +10,8 @@ import FbxBoundary from "./FbxBoundary.jsx";
 import { HMD_FBX, HMD_GLB, HMD_TEX_BASE, withQuestDraco } from "./questAssets.js";
 import { useUiStore } from "../store/ui.js";
 import { getDeviceTier } from "../lib/deviceTier.js";
+import { prefersReducedMotion } from "../hooks/motion.js";
+import { damp, heroScroll } from "./sceneScroll.js";
 
 const TEX_BASE = HMD_TEX_BASE;
 const TEX_CACHE = new Map();
@@ -94,9 +96,30 @@ function QuestModelFbx(props) {
   return <QuestModelCore model={fbx} {...props} />;
 }
 
+/** The two controllers, with the direction each one drifts when the model "comes apart" on scroll. */
+function findControllers(root) {
+  root.updateMatrixWorld(true);
+  const parts = [];
+  const headset = new THREE.Box3();
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    // Only meshes that sit directly under the root (the baked GLB): their local axes are the world axes, so the drift is exact.
+    if ((o.name || "").toLowerCase().includes("control") && o.parent === root) parts.push(o);
+    else headset.expandByObject(o);
+  });
+  if (parts.length === 0 || headset.isEmpty()) return [];
+  const hc = headset.getCenter(new THREE.Vector3());
+  return parts.map((mesh, i) => {
+    const c = new THREE.Box3().setFromObject(mesh).getCenter(new THREE.Vector3());
+    const side = Math.sign(c.x - hc.x) || (i % 2 ? 1 : -1);
+    return { mesh, base: mesh.position.clone(), side };
+  });
+}
+
 function QuestModelCore({ model, scrollLinked = true, draggingRef, lite = false }) {
   const slide = useRef();
-  const smooth = useRef({ p: 0, x: 0, y: 0 });
+  const turn = useRef();
+  const smooth = useRef({ p: 0, x: 0, y: 0, hero: 0 });
 
   const root = useMemo(() => {
     const clone = model.clone(true);
@@ -105,6 +128,8 @@ function QuestModelCore({ model, scrollLinked = true, draggingRef, lite = false 
     applyLocalMaps(clone, lite);
     return clone;
   }, [model, lite]);
+  const controllers = useMemo(() => findControllers(root), [root]);
+  const motion = useMemo(() => scrollLinked && !prefersReducedMotion(), [scrollLinked]);
 
   useFrame((state, dt) => {
     if (!slide.current) return;
@@ -124,14 +149,29 @@ function QuestModelCore({ model, scrollLinked = true, draggingRef, lite = false 
     } else if (!dragging) {
       slide.current.position.y = Math.sin(state.clock.elapsedTime * 0.65) * 0.03;
     }
+
+    // Scrolling away from the hero: the headset turns and pulls back while the two controllers drift apart.
+    if (motion && turn.current) {
+      const hero = (smooth.current.hero = damp(smooth.current.hero, heroScroll(), 5, dt));
+      const e = hero * hero * (3 - 2 * hero); // smoothstep
+      turn.current.rotation.y = e * Math.PI * 0.85;
+      turn.current.rotation.x = e * 0.22;
+      turn.current.scale.setScalar(1 - e * 0.1);
+      const out = (e * 0.42) / (root.scale.x || 1);
+      for (const c of controllers) {
+        c.mesh.position.set(c.base.x + c.side * out, c.base.y + out * 0.35, c.base.z + out * 0.5);
+      }
+    }
   });
 
   return (
     <group ref={slide}>
-      <Center>
-        <primitive object={root} />
-        <BlueLensGlow lite={lite} />
-      </Center>
+      <group ref={turn}>
+        <Center>
+          <primitive object={root} />
+          <BlueLensGlow lite={lite} />
+        </Center>
+      </group>
     </group>
   );
 }
