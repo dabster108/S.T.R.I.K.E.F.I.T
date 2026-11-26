@@ -1,11 +1,17 @@
-/* Self-hosted via @fontsource. Preload; font-display: swap. Previous default stack. */
+/* Self-hosted via @fontsource, font-display: swap. Every weight the UI asks for is loaded (800 headlines, 600/700 UI, 700 mono),
+   so the browser never fakes a bold. Browsers only download the weights a page actually uses. The two used above the fold are
+   preloaded from main.jsx. */
 
 @import "@fontsource/inter-tight/600.css";
 @import "@fontsource/inter-tight/700.css";
+@import "@fontsource/inter-tight/800.css";
 @import "@fontsource/space-grotesk/400.css";
 @import "@fontsource/space-grotesk/500.css";
+@import "@fontsource/space-grotesk/600.css";
+@import "@fontsource/space-grotesk/700.css";
 @import "@fontsource/jetbrains-mono/400.css";
 @import "@fontsource/jetbrains-mono/500.css";
+@import "@fontsource/jetbrains-mono/700.css";
 
 @font-face {
   font-family: "Inter Tight Fallback";
