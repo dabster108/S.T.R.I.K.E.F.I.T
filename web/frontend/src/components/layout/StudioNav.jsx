@@ -1,42 +1,44 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { memo, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useConnection } from "../../live/LiveProvider.jsx";
+import { prefetchSection, sectionOf } from "../../views/routeLoaders.js";
+import Icon from "../ui/Icon.jsx";
 
 export const NAV_GROUPS = [
   {
     id: "live",
     label: "LIVE",
     items: [
-      { n: "01", to: "/dashboard", label: "OVERVIEW", end: true },
-      { n: "02", to: "/dashboard/live", label: "LIVE ARENA" },
-      { n: "03", to: "/dashboard/broadcast", label: "BROADCAST" },
+      { n: "01", icon: "dashboard", to: "/dashboard", label: "OVERVIEW", end: true },
+      { n: "02", icon: "live", to: "/dashboard/live", label: "LIVE ARENA" },
+      { n: "03", icon: "signal", to: "/dashboard/broadcast", label: "BROADCAST" },
     ],
   },
   {
     id: "people",
     label: "PEOPLE",
     items: [
-      { n: "04", to: "/dashboard/players", label: "PLAYERS" },
-      { n: "05", to: "/dashboard/sessions", label: "SESSIONS" },
-      { n: "06", to: "/dashboard/leaderboard", label: "LEADERBOARD" },
+      { n: "04", icon: "players", to: "/dashboard/players", label: "PLAYERS" },
+      { n: "05", icon: "sessions", to: "/dashboard/sessions", label: "SESSIONS" },
+      { n: "06", icon: "trophy", to: "/dashboard/leaderboard", label: "LEADERBOARD" },
     ],
   },
   {
     id: "analysis",
     label: "ANALYSIS",
     items: [
-      { n: "07", to: "/dashboard/compare", label: "COMPARE" },
-      { n: "08", to: "/dashboard/analytics", label: "ANALYTICS" },
-      { n: "09", to: "/dashboard/lab", label: "THESIS LAB" },
+      { n: "07", icon: "compare", to: "/dashboard/compare", label: "COMPARE" },
+      { n: "08", icon: "analytics", to: "/dashboard/analytics", label: "ANALYTICS" },
+      { n: "09", icon: "lab", to: "/dashboard/lab", label: "THESIS LAB" },
     ],
   },
   {
     id: "tools",
     label: "TOOLS",
     items: [
-      { n: "10", to: "/dashboard/engagement", label: "ENGAGEMENT" },
-      { n: "11", to: "/dashboard/export", label: "EXPORT" },
-      { n: "12", to: "/dashboard/story", label: "STORY" },
+      { n: "10", icon: "heart", to: "/dashboard/engagement", label: "ENGAGEMENT" },
+      { n: "11", icon: "download", to: "/dashboard/export", label: "EXPORT" },
+      { n: "12", icon: "book", to: "/dashboard/story", label: "STORY" },
     ],
   },
 ];
@@ -61,7 +63,7 @@ export const NAV = NAV_GROUPS.flatMap((g) =>
   g.items.map((item) => ({
     to: item.to,
     label: NAV_LABELS[item.to] || item.label,
-    icon: "dashboard",
+    icon: item.icon,
     end: item.end,
     n: item.n,
   }))
@@ -69,31 +71,80 @@ export const NAV = NAV_GROUPS.flatMap((g) =>
 
 const isActive = (item, pathname) => (item.end ? pathname === item.to || pathname === `${item.to}/` : pathname.startsWith(item.to));
 
-function NavGroups({ onNavigate, collapsed = false }) {
+/** Page chunk starts downloading as soon as the pointer, a finger or the keyboard reaches a link. */
+const warm = (to) => prefetchSection(sectionOf(to));
+
+/** The one accent bar that slides between the pages, instead of each link drawing its own. */
+function useSlidingIndicator(ref, deps) {
+  useLayoutEffect(() => {
+    const box = ref.current;
+    if (!box) return undefined;
+    const place = () => {
+      const on = box.querySelector('[aria-current="page"]');
+      const bar = box.querySelector(".sf-rail-indicator");
+      if (!bar) return;
+      if (!on) {
+        bar.style.opacity = "0";
+        return;
+      }
+      bar.style.opacity = "1";
+      bar.style.height = `${on.offsetHeight}px`;
+      bar.style.transform = `translateY(${on.offsetTop}px)`;
+    };
+    place();
+    // First placement must not animate from the top; switch the transition on after it has painted.
+    const raf = requestAnimationFrame(() => box.classList.add("is-ready"));
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(place) : null;
+    ro?.observe(box);
+    return () => {
+      cancelAnimationFrame(raf);
+      ro?.disconnect();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
+}
+
+const NavGroups = memo(function NavGroups({ onNavigate, collapsed = false, liveCount = 0 }) {
   const { pathname } = useLocation();
+  const box = useRef(null);
+  useSlidingIndicator(box, [pathname, collapsed]);
+  let i = 0;
   return (
-    <div className="sf-rail-groups">
+    <div className="sf-rail-groups" ref={box}>
+      <span className="sf-rail-indicator" aria-hidden />
       {NAV_GROUPS.map((group) => (
         <div key={group.id} className="sf-rail-group">
           {!collapsed && <p className="sf-rail-group-label">{group.label}</p>}
           <nav aria-label={group.label}>
             {group.items.map((item) => {
               const on = isActive(item, pathname);
+              const live = item.to === "/dashboard/live" && liveCount > 0;
               return (
                 <NavLink
                   key={item.to}
                   to={item.to}
                   end={item.end}
                   onClick={() => onNavigate?.()}
+                  onPointerEnter={() => warm(item.to)}
+                  onFocus={() => warm(item.to)}
+                  onTouchStart={() => warm(item.to)}
                   aria-current={on ? "page" : undefined}
                   className={`sf-rail-link ${on ? "is-active" : ""}`}
-                  title={item.label}
+                  style={{ "--i": i++ }}
+                  title={collapsed ? item.label : undefined}
                 >
                   <span className="sf-rail-slash" aria-hidden>
                     /
                   </span>
-                  <span className="sf-rail-num">{item.n}</span>
+                  <Icon name={item.icon} className="sf-rail-icon" strokeWidth={1.9} />
                   <span className="sf-rail-label">{item.label}</span>
+                  {live && (
+                    <span className="sf-rail-badge" aria-label={`${liveCount} live`}>
+                      <span className="sf-live-dot status-live" aria-hidden />
+                      {!collapsed && liveCount}
+                    </span>
+                  )}
+                  <span className="sf-rail-num">{item.n}</span>
                 </NavLink>
               );
             })}
@@ -102,7 +153,7 @@ function NavGroups({ onNavigate, collapsed = false }) {
       ))}
     </div>
   );
-}
+});
 
 function FootLinks({ collapsed, onNavigate }) {
   const { pathname } = useLocation();
@@ -111,19 +162,19 @@ function FootLinks({ collapsed, onNavigate }) {
   const link = (on) => `sf-rail-link ${on ? "is-active" : ""}`;
   return (
     <div className="sf-rail-foot">
-      <Link to="/dashboard/guide" onClick={() => onNavigate?.()} className={link(onGuide)} aria-current={onGuide ? "page" : undefined}>
+      <Link to="/dashboard/guide" title={collapsed ? "USER GUIDE" : undefined} onClick={() => onNavigate?.()} className={link(onGuide)} aria-current={onGuide ? "page" : undefined}>
         <span className="sf-rail-slash" aria-hidden>/</span>
-        <span className="sf-rail-num">··</span>
+        <Icon name="book" className="sf-rail-icon" strokeWidth={1.9} />
         <span className="sf-rail-label">USER GUIDE</span>
       </Link>
-      <Link to="/dashboard/connection" onClick={() => onNavigate?.()} className={link(onConn)} aria-current={onConn ? "page" : undefined}>
+      <Link to="/dashboard/connection" title={collapsed ? "CONNECTION" : undefined} onClick={() => onNavigate?.()} className={link(onConn)} aria-current={onConn ? "page" : undefined}>
         <span className="sf-rail-slash" aria-hidden>/</span>
-        <span className="sf-rail-num">··</span>
+        <Icon name="signal" className="sf-rail-icon" strokeWidth={1.9} />
         <span className="sf-rail-label">CONNECTION</span>
       </Link>
-      <Link to="/" onClick={() => onNavigate?.()} className="sf-rail-link">
+      <Link to="/" title={collapsed ? "BACK TO SITE" : undefined} onClick={() => onNavigate?.()} className="sf-rail-link">
         <span className="sf-rail-slash" aria-hidden>/</span>
-        <span className="sf-rail-num">←</span>
+        <Icon name="chevronLeft" className="sf-rail-icon" strokeWidth={1.9} />
         <span className="sf-rail-label">BACK TO SITE</span>
       </Link>
     </div>
@@ -148,12 +199,7 @@ export function StudioRail({ collapsed, onToggle, liveCount }) {
           {collapsed ? "→" : "←"}
         </button>
       </div>
-      {!collapsed && liveCount > 0 && (
-        <p className="sf-mono px-2 pt-3 text-[var(--strike)]">
-          <span className="sf-live-dot status-live inline-block" /> {liveCount} LIVE
-        </p>
-      )}
-      <NavGroups collapsed={collapsed} />
+      <NavGroups collapsed={collapsed} liveCount={liveCount} />
       <FootLinks collapsed={collapsed} />
     </aside>
   );
@@ -180,12 +226,7 @@ export function StudioDrawer({ open, onClose, liveCount }) {
             CLOSE
           </button>
         </div>
-        {liveCount > 0 && (
-          <p className="sf-mono px-2 pt-3 text-[var(--strike)]">
-            <span className="sf-live-dot status-live inline-block" /> {liveCount} LIVE
-          </p>
-        )}
-        <NavGroups onNavigate={onClose} />
+        <NavGroups onNavigate={onClose} liveCount={liveCount} />
         <FootLinks onNavigate={onClose} />
       </div>
     </div>

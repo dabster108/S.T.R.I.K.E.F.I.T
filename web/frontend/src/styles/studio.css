@@ -76,6 +76,7 @@ html.studio-site body::before {
 }
 
 .sf-rail-groups {
+  position: relative;
   flex: 1;
   overflow-y: auto;
   padding: 1.15rem 0.1rem;
@@ -106,13 +107,30 @@ html.studio-site body::before {
   background: var(--border);
 }
 
+/* One accent bar slides between pages (StudioNav measures the active link and moves it). */
+.sf-rail-indicator {
+  position: absolute;
+  left: 0.1rem;
+  top: 0;
+  width: 100%;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+  border-left: 2px solid var(--strike);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--strike) 9%, transparent), transparent 70%);
+  will-change: transform;
+}
+.sf-rail-groups.is-ready .sf-rail-indicator {
+  transition: transform 380ms var(--motion-ease), height 380ms var(--motion-ease), opacity 200ms linear;
+}
+
 .sf-rail-link {
   position: relative;
   display: flex;
-  align-items: baseline;
-  gap: 0.65rem;
+  align-items: center;
+  gap: 0.7rem;
   width: 100%;
-  padding: 0.55rem 0.55rem 0.55rem 0.7rem;
+  padding: 0.55rem 0.55rem 0.55rem 0.8rem;
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 700;
@@ -122,24 +140,50 @@ html.studio-site body::before {
   text-decoration: none;
   border-radius: 0;
   transition: color var(--motion-fast) var(--motion-ease), padding-left var(--motion-base) var(--motion-ease);
+  animation: sf-rail-in 420ms var(--motion-ease) both;
+  animation-delay: calc(var(--i, 0) * 28ms);
 }
 .sf-rail-link:hover {
   color: var(--ink);
-  padding-left: 0.95rem;
+  padding-left: 1rem;
 }
 .sf-rail-link[aria-current="page"],
 .sf-rail-link.is-active {
   color: var(--ink);
 }
-.sf-rail-num {
+.sf-rail-icon {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
   color: var(--ink-3);
-  min-width: 1.55rem;
+  transition: color var(--motion-fast) var(--motion-ease), transform var(--motion-base) var(--motion-ease);
+}
+.sf-rail-link:hover .sf-rail-icon {
+  color: var(--ink);
+  transform: scale(1.14) rotate(-6deg);
+}
+.sf-rail-link[aria-current="page"] .sf-rail-icon,
+.sf-rail-link.is-active .sf-rail-icon {
+  color: var(--strike);
+}
+.sf-rail-label {
+  min-width: 0;
+  white-space: nowrap;
+}
+.sf-rail-num {
+  margin-left: auto;
+  color: var(--ink-3);
+  opacity: 0.7;
   font-variant-numeric: tabular-nums;
-  transition: color var(--motion-fast) var(--motion-ease);
+  transition: color var(--motion-fast) var(--motion-ease), opacity var(--motion-fast) var(--motion-ease);
+}
+.sf-rail-link:hover .sf-rail-num {
+  opacity: 1;
 }
 .sf-rail-link[aria-current="page"] .sf-rail-num,
 .sf-rail-link.is-active .sf-rail-num {
   color: var(--strike);
+  opacity: 1;
 }
 .sf-rail-slash {
   position: absolute;
@@ -152,30 +196,46 @@ html.studio-site body::before {
   transform: translateY(-50%);
   transition: width var(--motion-base) var(--motion-ease);
 }
-.sf-rail-link:hover .sf-rail-slash,
-.sf-rail-link[aria-current="page"] .sf-rail-slash,
-.sf-rail-link.is-active .sf-rail-slash {
+.sf-rail-link:hover .sf-rail-slash {
   width: 0.65rem;
   left: 0.15rem;
 }
-.sf-rail-link[aria-current="page"] .sf-rail-label,
-.sf-rail-link.is-active .sf-rail-label {
-  box-shadow: inset 0 -1.5px 0 var(--strike);
+/* Live count next to the Live Arena link */
+.sf-rail-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-left: 0.15rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--strike) 12%, transparent);
+  color: var(--strike);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
 }
-.sf-rail-link[aria-current="page"]::before,
-.sf-rail-link.is-active::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0.45rem;
-  bottom: 0.45rem;
-  width: 2px;
+.sf-rail-badge .sf-live-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
   background: var(--strike);
+}
+
+@keyframes sf-rail-in {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .sf-rail-collapsed .sf-rail-group-label,
 .sf-rail-collapsed .sf-rail-label,
 .sf-rail-collapsed .sf-rail-slash,
+.sf-rail-collapsed .sf-rail-num,
 .sf-rail-collapsed .sf-rail-mark a {
   display: none;
 }
@@ -183,12 +243,18 @@ html.studio-site body::before {
   justify-content: center;
   padding-inline: 0;
 }
-.sf-rail-collapsed .sf-rail-num {
-  min-width: 0;
-  color: var(--ink-2);
+.sf-rail-collapsed .sf-rail-link:hover {
+  padding-left: 0;
 }
-.sf-rail-collapsed .sf-rail-link[aria-current="page"] .sf-rail-num {
-  color: var(--strike);
+.sf-rail-collapsed .sf-rail-badge {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.55rem;
+  margin: 0;
+  padding: 0.2rem;
+}
+.sf-rail-collapsed .sf-rail-indicator {
+  background: color-mix(in srgb, var(--strike) 9%, transparent);
 }
 
 .sf-rail-foot {
@@ -614,8 +680,14 @@ html.studio-site body::before {
     width: 100%;
     opacity: 0.45;
   }
-  .sf-rail-link:hover {
+  .sf-rail-link {
+    animation: none;
+  }
+  .sf-rail-link:hover .sf-rail-icon {
     transform: none;
+  }
+  .sf-rail-groups.is-ready .sf-rail-indicator {
+    transition: none;
   }
 }
 
@@ -635,4 +707,11 @@ html.studio-site body::before {
   border-right: var(--hairline);
   padding: 1rem;
   overflow-y: auto;
+}
+
+:root[data-calm] .sf-rail-link {
+  animation: none;
+}
+:root[data-calm] .sf-rail-groups.is-ready .sf-rail-indicator {
+  transition: none;
 }
