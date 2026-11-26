@@ -8,10 +8,10 @@ import { formatNumber } from "./lib/format.js";
 import { LiveProvider, useLiveIds, useLiveMessages } from "./live/LiveProvider.jsx";
 import { liveStore } from "./live/liveStore.js";
 import { StudioDrawer, StudioRail, StudioTop } from "./components/layout/StudioNav.jsx";
-import CommandPalette from "./components/layout/CommandPalette.jsx";
 import { isDemo, setDemo } from "./demo/mode.js";
 import OverviewHeader from "./views/OverviewHeader.jsx";
-import ShortcutsOverlay, { isTypingTarget } from "./components/layout/ShortcutsOverlay.jsx";
+import { isTypingTarget } from "./components/layout/typing.js";
+import { prefetchLikelyPages, ROUTE_LOADERS } from "./views/routeLoaders.js";
 import { ToastStack, useToasts } from "./components/ui/Toasts.jsx";
 import RangeFallbackBanner from "./components/ui/RangeFallbackBanner.jsx";
 import { anotherModalOpen, AUTO_START_DELAY_MS, hasSeenTour, markTourSeen, TOUR_EVENT, tourAutoStartAllowed } from "./components/onboarding/tourState.js";
@@ -31,23 +31,27 @@ import {
   SessionsSkeleton,
 } from "./components/ui/Skeletons.jsx";
 
-const DashboardView = lazy(() => import("./views/DashboardView.jsx"));
-const LiveView = lazy(() => import("./views/LiveView.jsx"));
-const DashboardBroadcastView = lazy(() => import("./views/BroadcastView.jsx").then((m) => ({ default: m.DashboardBroadcastView })));
-const SessionsView = lazy(() => import("./views/SessionsView.jsx"));
-const SessionDetailView = lazy(() => import("./views/SessionDetailView.jsx"));
-const LeaderboardView = lazy(() => import("./views/LeaderboardView.jsx"));
-const PlayersView = lazy(() => import("./views/PlayersView.jsx"));
-const PlayerView = lazy(() => import("./views/PlayerView.jsx"));
-const CompareView = lazy(() => import("./views/CompareView.jsx"));
-const AnalyticsView = lazy(() => import("./views/AnalyticsView.jsx"));
-const SettingsView = lazy(() => import("./views/SettingsView.jsx"));
+const lazyRoute = (key) => lazy(ROUTE_LOADERS[key]);
+const DashboardView = lazyRoute("");
+const LiveView = lazyRoute("live");
+const DashboardBroadcastView = lazyRoute("broadcast");
+const SessionsView = lazyRoute("sessions");
+const SessionDetailView = lazyRoute("session");
+const LeaderboardView = lazyRoute("leaderboard");
+const PlayersView = lazyRoute("players");
+const PlayerView = lazyRoute("player");
+const CompareView = lazyRoute("compare");
+const AnalyticsView = lazyRoute("analytics");
+const SettingsView = lazyRoute("connection");
 const DashboardNotFound = lazy(() => import("./views/NotFoundView.jsx").then((m) => ({ default: m.DashboardNotFound })));
-const LabView = lazy(() => import("./views/LabView.jsx"));
-const EngagementView = lazy(() => import("./views/EngagementView.jsx"));
-const ExportView = lazy(() => import("./views/ExportView.jsx"));
-const GuideView = lazy(() => import("./views/GuideView.jsx"));
-const StoryView = lazy(() => import("./views/StoryView.jsx"));
+const LabView = lazyRoute("lab");
+const EngagementView = lazyRoute("engagement");
+const ExportView = lazyRoute("export");
+const GuideView = lazyRoute("guide");
+const StoryView = lazyRoute("story");
+// Only needed once opened: kept out of the dashboard's first download.
+const CommandPalette = lazy(() => import("./components/layout/CommandPalette.jsx"));
+const ShortcutsOverlay = lazy(() => import("./components/layout/ShortcutsOverlay.jsx"));
 const Tour = lazy(() => import("./components/onboarding/Tour.jsx"));
 
 const RANGE_KEY = "vrfitness.range";
@@ -84,6 +88,13 @@ const write = (key, value) => {
 
 const RANGE_IDS = new Set(RANGES.map((r) => r.id));
 
+/** Becomes true the first time `flag` is true and stays true. */
+function useEver(flag) {
+  const [ever, setEver] = useState(flag);
+  if (flag && !ever) setEver(true);
+  return ever;
+}
+
 function Dashboard() {
   const location = useLocation();
   const { pathname } = location;
@@ -105,6 +116,8 @@ function Dashboard() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const paletteEver = useEver(paletteOpen);
+  const shortcutsEver = useEver(shortcutsOpen);
   const { toasts, push, dismiss } = useToasts();
   // Fights that are being played, not ones lingering for their result moment: the badge must agree with the Live Arena page.
   const liveIds = useLiveIds();
@@ -178,6 +191,9 @@ function Dashboard() {
       setStayEmpty(false);
     }
   }, [urlRange, range]);
+
+  // Once the dashboard is up, quietly download the pages people open next (one per idle moment).
+  useEffect(() => prefetchLikelyPages(), []);
 
   const toggleSidebar = () =>
     setCollapsed((c) => {
@@ -321,8 +337,17 @@ function Dashboard() {
         </main>
       </div>
 
-      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} onShortcuts={() => setShortcutsOpen(true)} />
-      <ShortcutsOverlay open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+      {/* Mounted on first use and kept after that, so closing still restores focus; neither is in the first download. */}
+      {paletteEver && (
+        <Suspense fallback={null}>
+          <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} onShortcuts={() => setShortcutsOpen(true)} />
+        </Suspense>
+      )}
+      {shortcutsEver && (
+        <Suspense fallback={null}>
+          <ShortcutsOverlay open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+        </Suspense>
+      )}
       {touring && !t.loading && (
         <Suspense fallback={null}>
           <Tour onClose={closeTour} onOpened={() => (tourOpened.current = true)} />

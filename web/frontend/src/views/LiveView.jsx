@@ -4,7 +4,7 @@ import { liveStore } from "../live/liveStore.js";
 import { RESULT_HOLD_MS } from "../lib/arena.js";
 import { arenaLink, effectiveChoice, pickStage, playersOnStage, readChoice, writeChoice } from "../lib/arenaView.js";
 import { copyText } from "../lib/toast.js";
-import { isTypingTarget } from "../components/layout/ShortcutsOverlay.jsx";
+import { isTypingTarget } from "../components/layout/typing.js";
 import { anotherModalOpen } from "../components/onboarding/tourState.js";
 import ArenaSwitcher from "../components/live/arena/ArenaSwitcher.jsx";
 import CommentaryControls from "../components/live/arena/CommentaryControls.jsx";

@@ -14,12 +14,6 @@ const KEYS = [
   [["Tab"], "Move to the next control; Shift + Tab goes back"],
 ];
 
-export function isTypingTarget(el) {
-  if (!el) return false;
-  const tag = el.tagName;
-  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || el.isContentEditable;
-}
-
 export default function ShortcutsOverlay({ open, onClose }) {
   const closeRef = useRef(null);
   const back = useRef(null);
