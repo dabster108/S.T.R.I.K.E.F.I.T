@@ -13,6 +13,7 @@ import OverviewHeader from "./views/OverviewHeader.jsx";
 import { isTypingTarget } from "./components/layout/typing.js";
 import { prefetchLikelyPages, ROUTE_LOADERS } from "./views/routeLoaders.js";
 import { ToastStack, useToasts } from "./components/ui/Toasts.jsx";
+import SectionIntro from "./components/ui/SectionIntro.jsx";
 import RangeFallbackBanner from "./components/ui/RangeFallbackBanner.jsx";
 import { anotherModalOpen, AUTO_START_DELAY_MS, hasSeenTour, markTourSeen, TOUR_EVENT, tourAutoStartAllowed } from "./components/onboarding/tourState.js";
 import {
@@ -266,8 +267,13 @@ function Dashboard() {
         {/* the Live Arena gets a wider column: it is meant to be read from across a room on a projector */}
         <main id="main" className={`mx-auto min-h-[calc(100svh-4.5rem)] px-4 py-6 sm:px-6 lg:px-8 lg:py-8 ${section === "live" ? "max-w-[1760px]" : "max-w-6xl"}`}>
           <div key={pageKey.current} className="page-in min-w-0">
-            {section === "" && (
-              <OverviewHeader shown={filtered.length} total={t.sessions.length} loading={t.loading} range={effectiveRange} onRange={setRange} />
+            {section === "" ? (
+              <>
+                <OverviewHeader shown={filtered.length} total={t.sessions.length} loading={t.loading} range={effectiveRange} onRange={setRange} />
+                <SectionIntro section={section} />
+              </>
+            ) : (
+              <SectionIntro section={section} />
             )}
             <RangeFallbackBanner
               requested={range}
