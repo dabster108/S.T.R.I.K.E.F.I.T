@@ -1,0 +1,318 @@
+/* Dashboard illustrations (components/ui/SectionArt) and the page intro strip (SectionIntro).
+   Transform / opacity / stroke-dashoffset only. Reduced motion and Calm mode show every drawing in its finished state. */
+
+.sf-art {
+  display: block;
+  color: var(--ink-2);
+  overflow: visible;
+}
+
+/* ---- the strip ---- */
+.sf-intro {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  margin-bottom: 1.5rem;
+  padding: 0.55rem 2.6rem 0.55rem 0.9rem;
+  border: var(--hairline);
+  background: linear-gradient(100deg, color-mix(in srgb, var(--strike) 5%, var(--paper)), var(--paper) 55%);
+  animation: sf-intro-in 480ms var(--motion-ease) both;
+}
+.sf-intro-art {
+  flex: none;
+  width: 6.25rem;
+  height: auto;
+}
+.sf-intro-copy {
+  min-width: 0;
+}
+.sf-intro-eyebrow {
+  color: var(--strike);
+  letter-spacing: 0.18em;
+}
+.sf-intro-line {
+  margin-top: 0.2rem;
+  max-width: 62ch;
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.sf-intro-close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.55rem;
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  color: var(--ink-3);
+  transition: color var(--motion-fast) var(--motion-ease), transform var(--motion-base) var(--motion-ease);
+}
+.sf-intro-close:hover {
+  color: var(--strike);
+  transform: rotate(90deg);
+}
+@media (max-width: 560px) {
+  .sf-intro-art {
+    width: 4.25rem;
+  }
+}
+@keyframes sf-intro-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---- art motion ---- */
+.sf-art [class^="art-"],
+.sf-art [class*=" art-"] {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.art-rise {
+  transform-origin: 50% 100%;
+  animation: art-rise 700ms var(--motion-ease) both;
+  animation-delay: var(--d, 0ms);
+}
+.art-slide {
+  animation: art-slide 600ms var(--motion-ease) both;
+  animation-delay: var(--d, 0ms);
+}
+.art-pop {
+  animation: art-pop 500ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: var(--d, 700ms);
+}
+.art-draw {
+  stroke-dasharray: 1;
+  animation: art-draw 6s var(--motion-ease) infinite;
+}
+.art-beat {
+  animation: art-beat 1.6s ease-in-out infinite;
+}
+.art-ripple {
+  animation: art-ripple 2.1s ease-out infinite both;
+  animation-delay: var(--d, 0ms);
+}
+.art-wave {
+  animation: art-wave 1.8s ease-in-out infinite;
+}
+.art-wave-2 {
+  animation-delay: 0.45s;
+}
+.art-bob {
+  animation: art-bob 2.6s ease-in-out infinite;
+  animation-delay: var(--d, 0ms);
+}
+.art-spin {
+  animation: art-spin 24s linear infinite;
+}
+.art-orbit {
+  transform-box: view-box;
+  transform-origin: 60px 40px;
+  animation: art-spin 5s linear infinite;
+}
+.art-tilt {
+  transform-box: view-box;
+  transform-origin: 60px 26px;
+  animation: art-tilt 3.2s ease-in-out infinite alternate;
+}
+.art-bubble {
+  animation: art-bubble 2.2s ease-in infinite;
+  animation-delay: var(--d, 0ms);
+}
+.art-twinkle {
+  animation: art-twinkle 2.4s ease-in-out infinite;
+}
+.art-drop {
+  animation: art-drop 1.6s ease-in-out infinite;
+}
+.art-needle {
+  transform-box: view-box;
+  transform-origin: 60px 40px;
+  animation: art-needle 5s ease-in-out infinite;
+}
+.art-arc {
+  animation: art-arc 1.8s ease-in-out infinite;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes art-rise {
+  from {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes art-slide {
+  from {
+    transform: translateX(-14px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes art-pop {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes art-draw {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  30%,
+  92% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -1;
+  }
+}
+@keyframes art-beat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.16);
+  }
+}
+@keyframes art-ripple {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(3.4);
+    opacity: 0;
+  }
+}
+@keyframes art-wave {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+@keyframes art-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes art-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes art-tilt {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+@keyframes art-bubble {
+  0% {
+    transform: translateY(0) scale(0.7);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-30px) scale(1.2);
+    opacity: 0;
+  }
+}
+@keyframes art-twinkle {
+  0%,
+  100% {
+    transform: scale(0.7);
+    opacity: 0.3;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+}
+@keyframes art-drop {
+  0%,
+  100% {
+    transform: translateY(-5px);
+  }
+  50% {
+    transform: translateY(5px);
+  }
+}
+@keyframes art-needle {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(48deg);
+  }
+  55% {
+    transform: rotate(-22deg);
+  }
+  75% {
+    transform: rotate(12deg);
+  }
+}
+@keyframes art-arc {
+  0%,
+  100% {
+    opacity: 0.18;
+  }
+  35% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-intro,
+  .sf-art [class^="art-"],
+  .sf-art [class*=" art-"] {
+    animation: none !important;
+  }
+  .art-draw {
+    stroke-dasharray: none;
+  }
+  .sf-intro-close:hover {
+    transform: none;
+  }
+}
+:root[data-calm] .sf-intro,
+:root[data-calm] .sf-art [class^="art-"],
+:root[data-calm] .sf-art [class*=" art-"] {
+  animation: none !important;
+}
+:root[data-calm] .art-draw {
+  stroke-dasharray: none;
+}

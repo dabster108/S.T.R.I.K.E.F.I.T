@@ -3,6 +3,7 @@
 @import "./styles/fonts.css";
 @import "./styles/experience.css";
 @import "./styles/studio.css";
+@import "./styles/studio-art.css";
 
 @layer base {
   html,

@@ -38,7 +38,7 @@ test("revealStyle sets --m-delay only when there is a delay", () => {
 });
 
 test("every animation name used in the stylesheets has @keyframes (a missing one leaves its element stuck at its first frame)", () => {
-  const css = ["../styles.css", "../styles/tokens.css", "../styles/fonts.css"].map((f) => fs.readFileSync(new URL(f, import.meta.url), "utf8")).join("\n");
+  const css = ["../styles.css", "../styles/tokens.css", "../styles/fonts.css", "../styles/studio.css", "../styles/studio-art.css"].map((f) => fs.readFileSync(new URL(f, import.meta.url), "utf8")).join("\n");
   const defined = new Set([...css.matchAll(/@keyframes\s+([\w-]+)/g)].map((m) => m[1]));
   const IGNORE = new Set(["var", "linear", "ease", "infinite", "both", "forwards", "backwards", "none", "normal", "alternate", "paused", "running", "ease-in-out", "ease-out", "ease-in", "reverse", "initial", "inherit", "important"]);
   const used = new Set();
