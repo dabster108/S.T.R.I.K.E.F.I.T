@@ -251,35 +251,41 @@ public static class Level3SceneBuilder
         var font = AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
         var pickupClip = AssetDatabase.LoadAssetAtPath<AudioClip>(Level3Builder.SfxDir + "/L3_Weapon_Pickup.wav");
 
-        // Mace: two maces dropped head-down against a cargo crate, left of the player.
-        var crateL = Place("crate_2", new Vector3(-1.95f, 0f, 0.05f), 95f, root);
-        Place("crate_1", new Vector3(-1.55f, 0f, 0.95f), 25f, root);
-        StagePair(root, WeaponType.Mace, "MACE", "Heaviest hits\nslow, needs a big swing", new Vector3(-1.35f, 0f, 0.35f), font, pickupClip,
-            new[] { (new Vector3(-1.38f, 0.72f, 0.18f), new Vector3(-1.05f, 0.12f, 0.30f)), (new Vector3(-1.40f, 0.70f, 0.52f), new Vector3(-1.05f, 0.12f, 0.68f)) });
+        // The three pairs stand in a small arc in front of the player (about 0.9 - 1 m away), so a weapon is one arm's reach
+        // away from where the player spawns. The crates and the barrel sit under a Decor_* group that WeaponPickup hides
+        // together with the unchosen pairs when the battle starts, leaving the whole deck free to move in.
 
-        // War Flail: draped over a barrel and a broken crate on the right, balls in the planks.
-        Place("barrel", new Vector3(1.85f, 0f, 0.35f), 0f, root);
-        Place("crate_1", new Vector3(1.75f, 0f, -0.55f), -20f, root);
-        StagePair(root, WeaponType.Flail, "WAR FLAIL", "Momentum swings\nwide, wild arc", new Vector3(1.35f, 0f, 0.15f), font, pickupClip,
-            new[] { (new Vector3(1.42f, 0.78f, 0.36f), new Vector3(1.0f, 0.05f, 0.62f)), (new Vector3(1.42f, 0.74f, -0.10f), new Vector3(1.0f, 0.05f, -0.30f)) });
+        // Mace: two maces dropped head-down against a cargo crate, front left.
+        var maceDecor = new GameObject("Decor_Mace").transform; maceDecor.SetParent(root, false);
+        Place("crate_2", new Vector3(-1.55f, 0f, 0.00f), 95f, maceDecor);
+        Place("crate_1", new Vector3(-1.15f, 0f, 0.90f), 25f, maceDecor);
+        StagePair(root, WeaponType.Mace, "MACE", "Heaviest hits\nslow, needs a big swing", new Vector3(-0.80f, 0f, 0.30f), font, pickupClip,
+            new[] { (new Vector3(-0.83f, 0.72f, 0.13f), new Vector3(-0.50f, 0.12f, 0.25f)), (new Vector3(-0.85f, 0.70f, 0.47f), new Vector3(-0.50f, 0.12f, 0.63f)) }, maceDecor);
 
-        // Katana: two blades driven into the dock planks behind the player.
-        StagePair(root, WeaponType.Katana, "KATANA", "Fastest recovery\nmany quick cuts", new Vector3(0f, 0f, -1.45f), font, pickupClip,
-            new[] { (new Vector3(-0.22f, 0.80f, -1.40f), new Vector3(-0.30f, -0.2f, -1.55f)), (new Vector3(0.22f, 0.80f, -1.48f), new Vector3(0.32f, -0.2f, -1.60f)) });
+        // War Flail: draped over a barrel and a broken crate, front right, balls in the planks.
+        var flailDecor = new GameObject("Decor_Flail").transform; flailDecor.SetParent(root, false);
+        Place("barrel", new Vector3(1.45f, 0f, 0.50f), 0f, flailDecor);
+        Place("crate_1", new Vector3(1.35f, 0f, -0.40f), -20f, flailDecor);
+        StagePair(root, WeaponType.Flail, "WAR FLAIL", "Momentum swings\nwide, wild arc", new Vector3(0.80f, 0f, 0.30f), font, pickupClip,
+            new[] { (new Vector3(0.87f, 0.78f, 0.51f), new Vector3(0.45f, 0.05f, 0.77f)), (new Vector3(0.87f, 0.74f, 0.05f), new Vector3(0.45f, 0.05f, -0.15f)) }, flailDecor);
+
+        // Katana: two blades driven into the dock planks straight ahead.
+        StagePair(root, WeaponType.Katana, "KATANA", "Fastest recovery\nmany quick cuts", new Vector3(0f, 0f, 0.95f), font, pickupClip,
+            new[] { (new Vector3(-0.22f, 0.80f, 1.00f), new Vector3(-0.30f, -0.2f, 0.85f)), (new Vector3(0.22f, 0.80f, 0.92f), new Vector3(0.32f, -0.2f, 0.80f)) });
 
         // Prompt under the HUD.
         var prompt = new GameObject("WeaponPrompt").AddComponent<TMPro.TextMeshPro>();
         prompt.transform.SetParent(root, false);
-        prompt.transform.position = new Vector3(0f, 1.62f, 1.32f);
+        prompt.transform.position = new Vector3(0f, 1.55f, 1.25f);
         prompt.font = font; prompt.fontSize = 0.42f; prompt.alignment = TMPro.TextAlignmentOptions.Center;
         prompt.color = new Color(1f, 0.86f, 0.55f);
         prompt.rectTransform.sizeDelta = new Vector2(1.6f, 0.4f);
         prompt.text = "GRAB A WEAPON PAIR";
         Find("BattleSystems").GetComponent<WeaponSelectionStage>().prompt = prompt;
-        log.AppendLine("Weapon staging: Mace (left, crate), War Flail (right, barrel), Katana (behind, in the planks).");
+        log.AppendLine("Weapon staging: Mace (front left, crate), War Flail (front right, barrel), Katana (ahead, in the planks), all within arm's reach.");
     }
 
-    static void StagePair(Transform root, WeaponType type, string title, string desc, Vector3 center, TMPro.TMP_FontAsset font, AudioClip clip, (Vector3 grip, Vector3 toward)[] poses)
+    static void StagePair(Transform root, WeaponType type, string title, string desc, Vector3 center, TMPro.TMP_FontAsset font, AudioClip clip, (Vector3 grip, Vector3 toward)[] poses, Transform decor = null)
     {
         var pair = new GameObject("Pickup_" + type).transform; pair.SetParent(root, false); pair.position = center;
         var props = new GameObject("StagedProps").transform; props.SetParent(pair, false);
@@ -312,7 +318,7 @@ public static class Level3SceneBuilder
         var pick = pair.gameObject.AddComponent<WeaponPickup>();
         pick.weaponType = type; pick.displayName = title; pick.description = desc;
         pick.grabPoints = grabs.ToArray(); pick.grabRadius = 0.35f;
-        pick.stagedProps = props.gameObject; pick.reachHighlight = bright; pick.label = null;
+        pick.stagedProps = props.gameObject; pick.decor = decor != null ? decor.gameObject : null; pick.reachHighlight = bright; pick.label = null;
         pick.markerRing = dim.GetComponent<Renderer>(); pick.markerColor = new Color(1f, 0.75f, 0.3f, 0.35f);
         pick.audioSource = src; pick.pickupClip = clip;
         bright.SetActive(false);
