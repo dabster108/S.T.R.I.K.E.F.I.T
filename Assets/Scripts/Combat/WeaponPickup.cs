@@ -28,6 +28,9 @@ public class WeaponPickup : MonoBehaviour
     [Header("Staging")]
     [Tooltip("The staged props, hidden while this pair is in the player's hands.")]
     public GameObject stagedProps;
+    [Tooltip("Crates / barrels the props rest on. Hidden together with the unchosen pairs once the battle starts, so the whole " +
+             "arena is free to move in.")]
+    public GameObject decor;
     [Tooltip("Glow shown while a hand is in reach.")]
     public GameObject reachHighlight;
     [Tooltip("Idle glow: the pair's ground ring pulses and turns slowly while the pair waits to be picked up (the props " +
@@ -65,6 +68,7 @@ public class WeaponPickup : MonoBehaviour
     void Update()
     {
         bool locked = BattleManager.Instance != null && BattleManager.Instance.IsBattleActive;
+        ClearForBattle(locked);
         UpdateMarker(!locked && !IsHeld);
         if (locked || IsHeld || PlayerCombat.Instance == null)
         {
@@ -91,6 +95,17 @@ public class WeaponPickup : MonoBehaviour
                 Equip();
         }
 #endif
+    }
+
+    private bool clearedForBattle;
+
+    /// <summary>During the fight the staging is out of the way: crates gone, unchosen pairs gone (shown again after the fight).</summary>
+    void ClearForBattle(bool battle)
+    {
+        if (battle == clearedForBattle) return;
+        clearedForBattle = battle;
+        if (decor != null) decor.SetActive(!battle);
+        if (stagedProps != null) stagedProps.SetActive(!battle && !IsHeld);
     }
 
     void UpdateMarker(bool waiting)
