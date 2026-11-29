@@ -26054,7 +26054,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: caa142fb7cce14f6e9cf1aa10fe371a5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MenuMusic
-  clip: {fileID: 0}
+  clip: {fileID: 8300000, guid: 204810e08414c4c04b4707955358d3c8, type: 3}
   source: {fileID: 969573245}
   mixer: {fileID: 24100000, guid: 373f214080ca34508b5b86ae797cc492, type: 2}
   musicGroup: {fileID: -6735565204766041028, guid: 373f214080ca34508b5b86ae797cc492, type: 2}
