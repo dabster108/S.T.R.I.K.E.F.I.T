@@ -7,7 +7,7 @@ import { getDeviceTier } from "../lib/deviceTier.js";
 /**
  * White R3F stage that only mounts WebGL when near the viewport.
  * Lower DPR / no AA on mid-low devices so first paint stays smooth.
- * Pauses the frame loop while the tab is hidden to save battery/GPU.
+ * Pauses the frame loop while the tab is hidden or the stage is off screen, to save battery/GPU.
  */
 export default function LazyCanvas({
   children,
@@ -32,7 +32,17 @@ export default function LazyCanvas({
   const aa = !flat && tier === "high";
   const cappedDpr =
     flat || tier === "low" ? [1, 1] : tier === "mid" ? [1, Math.min(dpr?.[1] ?? 1.1, 1.1)] : dpr;
-  const loop = !visible ? "never" : frameloop;
+  // Pause the render loop while the stage is scrolled out of view (the canvas stays mounted, so coming back is instant).
+  const [onScreen, setOnScreen] = useState(true);
+  const loop = !visible || !onScreen ? "never" : frameloop;
+
+  useEffect(() => {
+    const el = host.current;
+    if (!el || typeof IntersectionObserver === "undefined") return undefined;
+    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting), { rootMargin: "80px 0px", threshold: 0 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   useEffect(() => {
     const onVis = () => setVisible(document.visibilityState !== "hidden");

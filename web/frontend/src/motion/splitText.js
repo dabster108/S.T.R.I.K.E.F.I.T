@@ -1,17 +1,31 @@
 /** Lightweight SplitText stand-in (GSAP Club SplitText is not free). Wraps words for rise/blur reveals. */
 
+/** Words of one node as masked spans. Inline children (<em>, <span class>) keep their tag so italics and colours survive the split. */
+function wordsHtml(node, counter) {
+  let out = "";
+  node.childNodes.forEach((n) => {
+    if (n.nodeType === 3) {
+      const parts = n.textContent.split(/(\s+)/);
+      for (const part of parts) {
+        if (!part) continue;
+        if (/^\s+$/.test(part)) out += " ";
+        else out += `<span class="sf-word-mask"><span class="sf-word" style="--i:${counter.i++}">${escapeHtml(part)}</span></span>`;
+      }
+    } else if (n.nodeType === 1) {
+      const tag = n.tagName.toLowerCase();
+      const cls = n.getAttribute("class");
+      out += `<${tag}${cls ? ` class="${escapeHtml(cls)}"` : ""}>${wordsHtml(n, counter)}</${tag}>`;
+    }
+  });
+  return out;
+}
+
 export function splitWords(el) {
   if (!el || el.dataset.split === "1") return Array.from(el.querySelectorAll(".sf-word"));
-  const text = el.textContent.trim();
-  const words = text.split(/\s+/).filter(Boolean);
+  const text = el.textContent.trim().replace(/\s+/g, " ");
   el.setAttribute("aria-label", text);
   el.dataset.split = "1";
-  el.innerHTML = words
-    .map(
-      (w, i) =>
-        `<span class="sf-word-mask"><span class="sf-word" style="--i:${i}">${escapeHtml(w)}</span></span>`
-    )
-    .join(" ");
+  el.innerHTML = wordsHtml(el, { i: 0 }).trim();
   return Array.from(el.querySelectorAll(".sf-word"));
 }
 

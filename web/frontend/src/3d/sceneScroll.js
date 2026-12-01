@@ -21,3 +21,16 @@ export function viewportOffset(el) {
 
 /** Frame-rate independent smoothing toward a target. */
 export const damp = (current, target, lambda, dt) => current + (target - current) * (1 - Math.exp(-lambda * dt));
+
+/** 0 when the element's top edge enters at the bottom of the viewport, 1 when its bottom edge has left at the top. */
+export function sectionProgress(el) {
+  if (!el || typeof window === "undefined") return 0;
+  const r = el.getBoundingClientRect();
+  const vh = Math.max(1, window.innerHeight);
+  return clamp01((vh - r.top) / (vh + r.height));
+}
+
+export const smoothstep = (a, b, x) => {
+  const t = clamp01((x - a) / (b - a));
+  return t * t * (3 - 2 * t);
+};
