@@ -607,3 +607,9 @@ html.sf-experience .sf-monster-row-copy h2 {
 html.sf-experience .sf-monsters-page .sf-strike-mark--hero .sf-strike-mark-text {
   font-size: clamp(3.2rem, 1rem + 9vw, 9rem);
 }
+
+/* Monster portraits are rendered on a pale plate; fade their edges into the bone paper instead of leaving a visible rectangle. */
+html.sf-experience .monster-portrait img {
+  -webkit-mask-image: radial-gradient(ellipse 56% 58% at 50% 52%, #000 50%, transparent 100%);
+  mask-image: radial-gradient(ellipse 56% 58% at 50% 52%, #000 50%, transparent 100%);
+}
