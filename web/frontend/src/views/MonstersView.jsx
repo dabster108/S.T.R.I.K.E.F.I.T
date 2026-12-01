@@ -168,7 +168,7 @@ export default function MonstersView() {
             A Level 2 fight
           </h2>
           <p className="sf-body mt-4">Scripted Unity capture against the Crimson Warden — the same clip the dashboard walkthrough uses.</p>
-          <div className="mt-8 max-w-3xl overflow-hidden rounded-[var(--radius-m)] border border-[var(--border)] bg-[var(--night)] aspect-video">
+          <div className="relative mt-8 max-w-3xl overflow-hidden rounded-[var(--radius-m)] border border-[var(--border)] bg-[var(--night)] aspect-video">
             <DemoVideo
               mp4={DEMO_CLIP.mp4}
               webm={DEMO_CLIP.webm}
