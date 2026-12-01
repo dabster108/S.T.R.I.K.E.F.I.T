@@ -4,6 +4,7 @@
 @import "./styles/experience.css";
 @import "./styles/studio.css";
 @import "./styles/studio-art.css";
+@import "./styles/landing-art.css";
 
 @layer base {
   html,

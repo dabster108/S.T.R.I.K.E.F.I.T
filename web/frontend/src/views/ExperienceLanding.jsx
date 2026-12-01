@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { lazy, useCallback, useEffect, useRef, useState } from "react";
 import { useNearViewport } from "../hooks/useNearViewport.js";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
@@ -14,13 +14,15 @@ import { LEVELS, LEVEL_KEYS, swingBands } from "../lib/game.js";
 import { guardianForKey } from "../lib/story.js";
 import Preloader from "../components/chrome/Preloader.jsx";
 import Hud from "../components/chrome/Hud.jsx";
-import StrikeMark from "../components/chrome/StrikeMark.jsx";
+import StrikeMark from "../components/chrome/StrikeMark.jsx"; // footer brand
 import TechMarquee from "../components/landing/TechMarquee.jsx";
+import ClearStage from "../components/landing/ClearStage.jsx";
+import { WeaponChapter, ImpactChapter, TelemetryChapter } from "../components/landing/StoryChapters.jsx";
 import DemoVideo from "../components/ui/DemoVideo.jsx";
 import ArenaOrbit from "../components/landing/ArenaOrbit.jsx";
 import ArenaCircle from "../3d/ArenaCircle.jsx"; // portrait only, no three.js
 import { preloadLandingAssets, warmExpertModelLater, warmQuestModelLater } from "../lib/preloadLanding.js";
-import { preferLightMonsters, stageDpr, expertStageDpr } from "../lib/deviceTier.js";
+import { preferLightMonsters, expertStageDpr } from "../lib/deviceTier.js";
 import { MONSTER_IMAGES } from "../lib/monsters.js";
 import { HEART_PATH, HEART_VIEWBOX } from "../motion/heartPath.js";
 import { DEMO_CLIP } from "../content/showcaseShots.js";
@@ -30,7 +32,6 @@ import { THESIS } from "../components/landing/shared.jsx";
 // and the 3D code downloads in parallel with the model files (see warmQuestModelLater / warmExpertModelLater).
 const QuestScene = lazy(() => import("../3d/QuestScene.jsx"));
 const MonsterScene = lazy(() => import("../3d/MonsterScene.jsx"));
-const LazyCanvas = lazy(() => import("../3d/LazyCanvas.jsx"));
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -68,36 +69,6 @@ const BAND_COLOR = {
   medium: "var(--tier-medium, #F59E0B)",
   full: "var(--tier-full, #121210)",
 };
-
-/** White clear — mounts WebGL only when near the viewport. */
-function ClearStage({
-  children,
-  className = "",
-  camera,
-  dpr = [1, 1.2],
-  rootMargin = "140px 0px",
-  placeholder,
-  transparent = false,
-  frameloop = "always",
-  flat = false,
-}) {
-  return (
-    <Suspense fallback={placeholder ?? null}>
-      <LazyCanvas
-        className={`sf-stage-live ${className}`}
-        camera={camera}
-        dpr={flat ? expertStageDpr() : stageDpr(dpr)}
-        rootMargin={rootMargin}
-        placeholder={placeholder}
-        transparent={transparent}
-        frameloop={frameloop}
-        flat={flat}
-      >
-        <Suspense fallback={null}>{children}</Suspense>
-      </LazyCanvas>
-    </Suspense>
-  );
-}
 
 /** Instant Harbor Tyrant stand-in (~30KB webp) — always paints while the heavy FBX is away. */
 function ExpertPortrait() {
@@ -146,7 +117,7 @@ function ExpertStage({ lightMonsters }) {
           className="sf-monster-stage sf-expert-canvas"
           dpr={expertStageDpr()}
           rootMargin="0px"
-          transparent={!meshReady}
+          transparent
           frameloop="demand"
           flat
           camera={{ position: [0.3, 1.1, 3.4], fov: 32 }}
@@ -181,14 +152,14 @@ function FlowMarquee() {
 
 function MilestoneRail() {
   return (
-    <section id="levels" className="sf-milestones" data-animate-from="03" aria-labelledby="milestones-title">
+    <section id="levels" className="sf-milestones" data-animate-from="05" aria-labelledby="milestones-title">
       <div className="sf-milestones-head">
         <p className="sf-mono sf-milestones-kicker">
-          <span className="sf-strike">03</span>
-          <span className="text-[var(--ink-3)]"> —— MILESTONES</span>
+          <span className="sf-strike">05</span>
+          <span className="text-[var(--ink-3)]"> —— THE LEVELS</span>
         </p>
         <h2 id="milestones-title" className="sf-milestones-title">
-          Three arenas, each a step up
+          Three arenas, <em>each a step up</em>
         </h2>
         <p className="sf-milestones-lede">
           Unity guardians in each circle — hammers, swords and twin axes orbit outside. L1 Gatekeeper · L2 Crimson Warden · L3 Harbor Tyrant.
@@ -245,7 +216,6 @@ function MilestoneRail() {
 
 export default function ExperienceLanding() {
   const root = useRef(null);
-  const [heroReady, setHeroReady] = useState(false);
   const lightMonsters = preferLightMonsters();
   const setChapter = useUiStore((s) => s.setChapter);
   const setScroll = useUiStore((s) => s.setScroll);
@@ -273,20 +243,19 @@ export default function ExperienceLanding() {
     };
   }, []);
 
+  // Hero entrance: the headline rises word by word under a mask, then the rest of the copy and the stage settle in. Opacity and
+  // transform only; with reduced motion / Calm mode everything is simply there.
   useEffect(() => {
-    if (!preloaderDone) return undefined;
-    const reduced = prefersReducedMotion();
-    if (reduced) {
-      setHeroReady(true);
-      return undefined;
-    }
-    const tl = gsap.timeline({ onComplete: () => setHeroReady(true) });
-    tl.fromTo(
-      ".sf-hero-copy",
-      { y: 36, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.85, stagger: 0.08, ease: "power3.out" }
-    );
-    return () => tl.kill();
+    if (!preloaderDone || prefersReducedMotion()) return undefined;
+    const ctx = gsap.context(() => {
+      const words = splitWords(root.current.querySelector(".sf-hero h1"));
+      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+      tl.fromTo(".sf-hero-eyebrow", { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6 })
+        .fromTo(words, { yPercent: 115 }, { yPercent: 0, duration: 1.0, stagger: 0.09 }, "-=0.35")
+        .fromTo(".sf-hero-copy:not(h1)", { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, stagger: 0.1 }, "-=0.55")
+        .fromTo(".sf-hero-stage", { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 1.2, ease: "power2.out", clearProps: "scale" }, 0.15);
+    }, root);
+    return () => ctx.revert();
   }, [preloaderDone]);
 
   useEffect(() => {
@@ -375,36 +344,27 @@ export default function ExperienceLanding() {
       <Hud mode="landing" />
       <div className="sf-grid-guides" aria-hidden />
       <div ref={root} className="sf-landing">
-        {/* HERO — larger type + dominant Quest (no box) */}
-        <section className="sf-hero sf-hero-split relative min-h-[100svh] px-6 pb-16 pt-28 sm:px-10 lg:pb-20 lg:pt-32">
-          <div className="sf-hero-copy">
-            <StrikeMark size="hero" />
-          </div>
-          <div className="sf-hero-grid mt-6 lg:mt-8">
-            <div className="flex flex-col gap-6 lg:gap-7">
-              <h1 className="sf-display sf-hero-copy">
-                From a swing <span className="sf-ink-2">to a score</span>
-              </h1>
-              <p className="sf-lede sf-hero-copy">
-                A Softwarica research prototype: Meta Quest swings become live telemetry on this site.
+        {/* HERO — one headline, one line, one CTA group, one dominant Quest */}
+        <section className="sf-hero sf-hero-split relative min-h-[100svh]">
+          <div className="sf-hero-grid">
+            <div className="sf-hero-text">
+              <p className="sf-mono sf-hero-eyebrow">
+                <span className="sf-strike">01</span> —— STRIKEFIT® · Softwarica research prototype
               </p>
-              {heroReady && (
-                <div className="sf-hero-copy flex flex-wrap gap-3">
-                  <Link to="/dashboard" data-cursor-text="PLAY" className="sf-cta" onClick={() => soundOn && audio.click()}>
-                    Open dashboard
-                  </Link>
-                  <a href="#ch-monsters" data-cursor-text="OPEN" className="sf-cta-ghost">
-                    See the monster
-                  </a>
-                </div>
-              )}
+              <h1 className="sf-display">
+                From a swing <em>to a score.</em>
+              </h1>
+              <p className="sf-lede sf-hero-copy">Meta Quest swings become live telemetry on this site. The harder you hit, the more it counts.</p>
+              <div className="sf-cta-row sf-hero-copy">
+                <Link to="/dashboard" data-cursor-text="PLAY" className="sf-cta" onClick={() => soundOn && audio.click()}>
+                  Open dashboard
+                </Link>
+                <a href="#ch-weapon" data-cursor-text="OPEN" className="sf-cta-ghost">
+                  See how it plays
+                </a>
+              </div>
             </div>
-            <ClearStage
-              className="sf-hero-stage"
-              dpr={[1, 1.2]}
-              rootMargin="80px 0px"
-              camera={{ position: [2.2, 1.05, 5.4], fov: 30 }}
-            >
+            <ClearStage className="sf-hero-stage" dpr={[1, 1.2]} rootMargin="80px 0px" camera={{ position: [2.2, 1.05, 5.4], fov: 30 }}>
               <QuestScene scrollLinked />
             </ClearStage>
           </div>
@@ -416,17 +376,20 @@ export default function ExperienceLanding() {
         {/* Heart-rate flow — white */}
         <FlowMarquee />
 
+        <WeaponChapter />
+        <ImpactChapter />
+
         {/* Level 3 chapter — portrait instantly; 3D upgrades only when this block is on-screen. */}
         <section id="ch-monsters" data-chapter={1} className="sf-chapter sf-chapter-monsters">
           <div className="sf-monster-split">
             <ExpertStage lightMonsters={lightMonsters} />
             <div className="sf-monster-copy">
               <p className="sf-mono">
-                <span className="sf-strike">02</span>
-                <span className="text-[var(--ink-3)]"> —— LEVEL · 03</span>
+                <span className="sf-strike">04</span>
+                <span className="text-[var(--ink-3)]"> —— THE ARENA · LEVEL 03</span>
               </p>
               <h2 className="sf-h2" data-split>
-                Harbor Tyrant
+                Harbor <em>Tyrant</em>
               </h2>
               <p className="sf-body" data-split>
                 The Hard arena boss — twin axes, dock lighting, 5,600 HP. Drag the black guardian. Expert AI drives phases and enrage behind this fight.
@@ -458,32 +421,16 @@ export default function ExperienceLanding() {
 
         <MilestoneRail />
 
-        <section id="your-turn" className="sf-your-turn border-t border-[var(--border)] px-6 py-14 sm:px-10">
-          <div className="sf-your-turn-grid mx-auto max-w-6xl">
-            <div className="sf-reveal">
-              <p className="sf-mono text-[var(--strike)]">YOUR TURN</p>
-              <h2 className="sf-your-turn-title mt-3">Put the Quest on. Finish a battle.</h2>
-              <p className="sf-body mt-3 !max-w-[42ch]">Hits land on the dashboard the moment SessionReporter fires.</p>
-            </div>
-            <div className="flex flex-wrap items-center gap-3 lg:justify-end sf-reveal">
-              <Link to="/dashboard" className="sf-cta" data-cursor-text="PLAY" onClick={() => soundOn && audio.click()}>
-                Open dashboard
-              </Link>
-              <Link to="/dashboard/live" className="sf-cta-ghost" data-cursor-text="LIVE">
-                Live Arena
-              </Link>
-            </div>
-          </div>
-        </section>
+        <TelemetryChapter />
 
         <section id="softwarica" className="sf-research border-t border-[var(--border)] px-6 py-24 sm:px-10">
           <div className="sf-research-inner mx-auto max-w-6xl">
             <p className="sf-mono mb-3 sf-reveal">
-              <span className="sf-strike">04</span> —— RESEARCH
+              <span className="sf-strike">07</span> —— RESEARCH
             </p>
             <p className="sf-research-course sf-reveal">Computing with Artificial Intelligence</p>
             <h2 className="sf-display-md mt-4" data-split>
-              Softwarica College <span className="sf-ink-2">prototype</span>
+              Softwarica College <em>prototype</em>
             </h2>
             <p className="sf-body mt-5 max-w-[52ch] sf-reveal">
               STRIKEFIT is a VR fitness research build for Softwarica College: Unity on Meta Quest reports every hit through SessionReporter; this React site is the live and thesis-facing surface.
@@ -523,9 +470,9 @@ export default function ExperienceLanding() {
           </div>
         </section>
 
-        <section className="border-t border-[var(--border)] px-6 py-24 sm:px-10">
+        <section className="sf-principles-sec border-t border-[var(--border)]">
           <h2 className="sf-display-md" data-split>
-            Built for the first <span className="sf-ink-2">honest hit</span>
+            Built for the first <em>honest hit</em>
           </h2>
           <div className="sf-principles-row mt-12">
             {PRINCIPLES.map(([t, d], i) => (

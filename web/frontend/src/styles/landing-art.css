@@ -1,0 +1,609 @@
+/* STRIKEFIT landing — art direction layer. Everything is scoped to html.sf-experience (set by ExperienceLanding), so the dashboard keeps
+   its own paper, fonts and spacing. Loaded last, so it refines experience.css without editing it.
+
+   Type system:   display  Instrument Serif (400 + italic; it has no bold, so headlines never fake one)
+                  body/UI  Inter Tight          wordmark  Inter Tight 800          labels  JetBrains Mono 500
+   Surface:       bone paper + one ink + one strike accent; a static grain layer; the single dark beat is the Impact chapter. */
+
+html.sf-experience {
+  --bone: #f4f1e9;
+  --paper: var(--bone);
+  --paper-2: var(--bone);
+  --surface: var(--bone);
+  --bg: var(--bone);
+  --surface-muted: #ebe7dc;
+  --ink-3: #6f6d63; /* darker than the app's grey so 11px labels clear 4.5:1 on bone */
+  --border: rgba(18, 18, 16, 0.16);
+  --hairline: 1px solid rgba(18, 18, 16, 0.16);
+
+  --font-serif: "Instrument Serif", "Instrument Serif Fallback", Georgia, "Times New Roman", serif;
+  --font-ui: "Inter Tight", "Inter Tight Fallback", system-ui, sans-serif;
+
+  --gutter: clamp(1.25rem, 4.2vw, 3.5rem);
+  --page-max: 82rem;
+  --edge: max(var(--gutter), calc((100vw - var(--page-max)) / 2));
+  --section-y: clamp(4.5rem, 10vw, 9rem);
+}
+html.sf-experience,
+html.sf-experience body {
+  background: var(--bone);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Film grain: one static, pre-rasterised layer (no blend mode, no animation, so it costs nothing while scrolling). */
+html.sf-experience body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  pointer-events: none;
+  opacity: 0.075;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+html.sf-experience .sf-grid-guides {
+  opacity: 0.1;
+}
+/* The whole page used to skew with scroll velocity; it blurred text and forced a full-page layer. The flow strip still leans locally. */
+html.sf-experience .sf-landing {
+  background: transparent;
+  transform: none;
+  will-change: auto;
+}
+
+/* ── Typography ─────────────────────────────────────────────────────────────────────────────────── */
+html.sf-experience :is(.sf-display, .sf-display-md, .sf-h2, .sf-milestones-title, .sf-chapter-title) {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.012em;
+  line-height: 0.96;
+  max-width: none;
+  text-wrap: balance;
+  color: var(--ink);
+}
+html.sf-experience .sf-display {
+  font-size: clamp(3.6rem, 1.1rem + 8.4vw, 9.5rem);
+}
+html.sf-experience .sf-chapter-title {
+  font-size: clamp(3rem, 1rem + 6vw, 7rem);
+  margin: 1.1rem 0 1.4rem;
+}
+html.sf-experience .sf-h2 {
+  font-size: clamp(3rem, 1rem + 5.6vw, 6.5rem);
+}
+html.sf-experience .sf-display-md {
+  font-size: clamp(2.6rem, 0.8rem + 4.6vw, 5.25rem);
+  max-width: 15ch;
+}
+html.sf-experience .sf-milestones-title {
+  font-size: clamp(2.8rem, 1rem + 5vw, 5.75rem);
+  max-width: 13ch;
+}
+html.sf-experience :is(.sf-display, .sf-display-md, .sf-h2, .sf-milestones-title, .sf-chapter-title) em {
+  font-style: italic;
+  color: var(--strike);
+}
+html.sf-experience .sf-arena-name {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(1.75rem, 1.2rem + 1.2vw, 2.25rem);
+  letter-spacing: -0.005em;
+  line-height: 1;
+}
+html.sf-experience :is(.sf-lede, .sf-body, .sf-milestones-lede) {
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: clamp(1.05rem, 0.98rem + 0.35vw, 1.28rem);
+  line-height: 1.55;
+  max-width: 44ch;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+html.sf-experience .sf-mono {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+}
+/* Wordmark: the old -0.065em tracking made the letters touch. */
+html.sf-experience :is(.sf-strike-mark-text, .sf-preloader-brand, .sf-preloader-count, .sf-footer-mark, .sf-hero-mark) {
+  letter-spacing: -0.04em;
+}
+/* Split words: leave room for italic overhang and serif descenders inside the reveal mask. */
+html.sf-experience .sf-word-mask {
+  padding: 0 0.07em 0.16em 0;
+  margin: 0 -0.07em -0.16em 0;
+}
+
+/* Buttons: pill, one height, a small arrow nudge on hover (transform only). */
+html.sf-experience :is(.sf-cta, .sf-cta-ghost) {
+  min-height: 3.1rem;
+  padding: 0 1.6rem;
+  border-radius: 999px;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 0.97rem;
+  letter-spacing: -0.005em;
+  transition: transform 0.35s var(--motion-ease), background-color 0.35s var(--motion-ease), border-color 0.35s var(--motion-ease), color 0.35s;
+}
+html.sf-experience .sf-cta {
+  box-shadow: none;
+}
+html.sf-experience .sf-cta:hover {
+  filter: none;
+  background: var(--accent-strong);
+  transform: translateY(-2px);
+}
+html.sf-experience .sf-cta-ghost {
+  border: 1px solid rgba(18, 18, 16, 0.28);
+}
+html.sf-experience .sf-cta-ghost:hover {
+  background: var(--ink);
+  color: var(--bone);
+  border-color: var(--ink);
+  transform: translateY(-2px);
+}
+html.sf-experience .sf-night .sf-cta-ghost {
+  border-color: rgba(244, 241, 233, 0.4);
+}
+html.sf-experience .sf-night .sf-cta-ghost:hover {
+  background: var(--bone);
+  color: var(--night);
+}
+html.sf-experience .sf-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.4rem;
+}
+html.sf-experience :is(.sf-cta, .sf-cta-ghost):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* ── Layout rhythm: one gutter for every section, hero to footer ─────────────────────────────────── */
+html.sf-experience :is(.sf-hero, .sf-story-chapter, .sf-chapter-monsters, .sf-milestones, .sf-research, .sf-principles-sec, .sf-footer-block, .sf-tech) {
+  padding-inline: var(--edge);
+}
+html.sf-experience :is(.sf-milestones, .sf-research, .sf-principles-sec, .sf-chapter-monsters) {
+  padding-block: var(--section-y);
+}
+html.sf-experience .sf-landing .max-w-6xl {
+  max-width: none;
+  margin-inline: 0;
+}
+html.sf-experience .sf-milestones-head {
+  max-width: none;
+}
+html.sf-experience .sf-chapter-monsters {
+  background: transparent;
+  padding-block: calc(var(--section-y) * 0.4);
+}
+html.sf-experience .sf-monster-split {
+  padding-bottom: 0;
+}
+html.sf-experience .sf-monster-copy {
+  padding: 2rem 0;
+}
+@media (min-width: 960px) {
+  html.sf-experience .sf-monster-copy {
+    padding: 2.5rem 0 2.5rem 1rem;
+  }
+}
+
+/* Top bar: bone fade so scrolling copy never collides with the brand, clock and coordinates. */
+html.sf-experience .sf-hud-landing::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 6.2rem;
+  pointer-events: none;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bone) 96%, transparent) 62%, transparent);
+}
+html.sf-experience .sf-hud-landing .sf-hud-top {
+  position: relative;
+  padding-inline: var(--edge);
+}
+html.sf-experience .sf-hud-landing .sf-hud-coords {
+  left: var(--edge);
+}
+html.sf-experience .sf-hud-brand {
+  letter-spacing: -0.03em;
+}
+
+/* ── Chapter 01 · hero ───────────────────────────────────────────────────────────────────────────── */
+html.sf-experience .sf-hero {
+  display: block;
+  min-height: 100svh;
+  padding-top: clamp(5.5rem, 12vh, 8rem);
+  padding-bottom: clamp(2rem, 5vw, 4rem);
+}
+html.sf-experience .sf-hero-grid {
+  display: grid;
+  gap: clamp(0.5rem, 3vw, 3rem);
+  align-items: center;
+  margin-top: 0;
+  min-height: calc(100svh - 9rem);
+}
+@media (min-width: 960px) {
+  html.sf-experience .sf-hero-grid {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  }
+}
+.sf-hero-text {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.1rem, 2vw, 1.75rem);
+  align-items: flex-start;
+}
+.sf-hero-text .sf-display {
+  margin: 0.2rem 0 0;
+}
+html.sf-experience .sf-hero-stage {
+  height: clamp(340px, 76vh, 780px);
+  min-height: 0;
+}
+@media (min-width: 960px) {
+  html.sf-experience .sf-hero-stage {
+    margin-right: calc(var(--edge) * -0.45); /* the headset may lean into the margin; the page still never overflows */
+  }
+}
+/* A soft light behind the headset and a floor shadow under it. Both are static gradients (no filter, no per-frame cost). */
+.sf-hero-stage::before {
+  content: "";
+  position: absolute;
+  inset: 4% 2% 2%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 46% 40% at 50% 46%, rgba(255, 255, 255, 0.85), transparent 72%),
+    radial-gradient(ellipse 30% 5% at 50% 83%, rgba(18, 18, 16, 0.22), transparent 72%);
+}
+/* experience.css paints every stage white with !important; on bone paper the stages must be clear. */
+html.sf-experience .sf-stage-live,
+html.sf-experience .sf-stage-live canvas,
+html.sf-experience .sf-stage-live > div {
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+html.sf-experience .sf-stage-live > div {
+  position: relative;
+  z-index: 1;
+}
+html.sf-experience .sf-stage-live canvas {
+  animation: sf-stage-in 1.1s var(--motion-ease) both;
+}
+html.sf-experience .sf-chapter-stage .sf-story-canvas {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+@keyframes sf-stage-in {
+  from {
+    opacity: 0;
+  }
+}
+.sf-3d-placeholder {
+  background: transparent;
+}
+
+/* ── Story chapters (02 weapon · 03 impact · 06 telemetry) ───────────────────────────────────────── */
+.sf-story-chapter {
+  position: relative;
+  display: grid;
+  gap: clamp(1.5rem, 4vw, 4.5rem);
+  align-items: center;
+  padding-block: var(--section-y);
+  border-top: var(--hairline);
+}
+@media (min-width: 960px) {
+  .sf-story-chapter {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+  .sf-story-chapter--impact {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+.sf-story-copy {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.sf-chapter-label {
+  margin: 0;
+}
+.sf-story-copy .sf-cta-row {
+  margin-top: 1.9rem;
+}
+.sf-chapter-stage {
+  position: relative;
+  height: clamp(340px, 66vh, 660px);
+}
+.sf-story-canvas {
+  position: absolute;
+  inset: 0;
+}
+.sf-story-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transition: opacity 0.7s var(--motion-ease);
+}
+.sf-chapter-stage:has(canvas) .sf-story-fallback {
+  opacity: 0;
+}
+.sf-fallback-svg {
+  width: min(72%, 440px);
+  height: auto;
+}
+.sf-story-caption {
+  position: absolute;
+  left: 0;
+  bottom: -0.25rem;
+  margin: 0;
+  color: var(--ink-3);
+}
+/* Soft floor pool under the weapon and telemetry illustrations. */
+.sf-story-chapter--weapon .sf-chapter-stage::before {
+  content: "";
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 8%;
+  height: 8%;
+  background: radial-gradient(ellipse at center, rgba(18, 18, 16, 0.2), transparent 70%);
+}
+
+/* 03 — the one dark beat. It melts in from the paper above and out into the paper below. */
+.sf-story-chapter--impact {
+  background: var(--night);
+  color: var(--ink);
+  border-top: 0;
+  --ink-2: rgba(244, 241, 233, 0.76);
+  --ink-3: rgba(244, 241, 233, 0.58);
+  --border: rgba(244, 241, 233, 0.18);
+}
+.sf-story-chapter--impact::before,
+.sf-story-chapter--impact::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: clamp(3rem, 8vw, 7rem);
+  pointer-events: none;
+  z-index: 1;
+}
+.sf-story-chapter--impact::before {
+  top: 0;
+  background: linear-gradient(180deg, var(--bone), transparent);
+}
+.sf-story-chapter--impact::after {
+  bottom: 0;
+  background: linear-gradient(0deg, var(--bone), transparent);
+}
+.sf-story-chapter--impact .sf-chapter-title em {
+  color: #ff6a52;
+}
+
+/* ── 04 · arena: floor ring and a dock light behind the Harbor Tyrant ───────────────────────────── */
+html.sf-experience .sf-expert-stage-wrap {
+  background:
+    radial-gradient(ellipse 44% 36% at 50% 84%, rgba(18, 18, 16, 0.2), transparent 72%),
+    radial-gradient(ellipse 52% 46% at 66% 34%, rgba(255, 59, 29, 0.1), transparent 72%);
+}
+html.sf-experience .sf-expert-stage-wrap::before {
+  content: "";
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  bottom: 8%;
+  height: 15%;
+  z-index: 0;
+  border: 1px solid rgba(18, 18, 16, 0.2);
+  border-radius: 50%;
+  pointer-events: none;
+}
+html.sf-experience .sf-expert-portrait {
+  background: transparent;
+}
+html.sf-experience .sf-arena-circle canvas {
+  background: transparent !important;
+}
+html.sf-experience .sf-arena-card {
+  border-radius: 0;
+}
+
+/* Research, principles and footer: same bone, same hairlines, same gutter. */
+html.sf-experience .sf-research-card,
+html.sf-experience .sf-principles-row article {
+  background: transparent;
+}
+html.sf-experience .sf-footer-block {
+  padding-block: clamp(3rem, 7vw, 6rem) 2rem;
+}
+
+/* ── Calm mode and reduced motion: nothing moves on its own ─────────────────────────────────────── */
+:root[data-calm] html.sf-experience .sf-stage-live canvas,
+html.sf-experience[data-calm] .sf-stage-live canvas,
+:root[data-calm] .sf-expert-portrait img {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.sf-experience .sf-stage-live canvas,
+  .sf-expert-portrait img {
+    animation: none;
+  }
+  html.sf-experience :is(.sf-cta, .sf-cta-ghost) {
+    transition: none;
+  }
+  html.sf-experience :is(.sf-cta, .sf-cta-ghost):hover {
+    transform: none;
+  }
+}
+:root[data-calm] html.sf-experience :is(.sf-cta, .sf-cta-ghost):hover,
+html.sf-experience[data-calm] :is(.sf-cta, .sf-cta-ghost):hover {
+  transform: none;
+}
+
+/* The arena canvas used to flip to opaque white once the mesh was ready; on bone paper it stays clear. */
+html.sf-experience .sf-expert-stage-wrap.is-mesh-ready .sf-monster-stage,
+html.sf-experience .sf-expert-stage-wrap.is-mesh-ready .sf-stage-live,
+html.sf-experience .sf-expert-stage-wrap.is-mesh-ready canvas {
+  background: transparent !important;
+}
+
+/* Phones: copy first, shorter stages, so each chapter reads headline → line → picture without a screen of empty space. */
+@media (max-width: 959px) {
+  html.sf-experience .sf-hero-stage {
+    height: clamp(300px, 52vh, 460px);
+  }
+  .sf-chapter-stage {
+    height: clamp(280px, 46vh, 420px);
+  }
+  .sf-story-chapter--impact .sf-story-copy {
+    order: -1;
+  }
+  html.sf-experience .sf-hero-grid {
+    min-height: 0;
+  }
+}
+
+/* Tight display tracking is for the wordmark only; running text and small headings get normal-ish spacing. */
+html.sf-experience .sf-strike-mark .sf-strike-mark-text {
+  letter-spacing: -0.035em;
+}
+html.sf-experience .sf-landing :is(h3, .sf-footer-thesis-title, .sf-footer-thesis-punch, .sf-research-course) {
+  letter-spacing: -0.02em;
+}
+
+/* ══ Dashboard and inner pages (html.studio-site: dashboard, method, study, guide …) ═══════════════════════════════════
+   Same bone paper, type and buttons as the landing, so the site reads as one product. The landing block above is untouched. */
+html.studio-site {
+  --bone: #f4f1e9;
+  --paper: var(--bone);
+  --paper-2: var(--bone);
+  --bg: var(--bone);
+  --surface: #faf8f2; /* cards sit one step lighter than the page */
+  --surface-muted: #ebe7dc;
+  --ink-3: #6f6d63;
+  --border: rgba(18, 18, 16, 0.14);
+  --hairline: 1px solid rgba(18, 18, 16, 0.14);
+  --font-serif: "Instrument Serif", "Instrument Serif Fallback", Georgia, "Times New Roman", serif;
+  --font-ui: "Inter Tight", "Inter Tight Fallback", system-ui, sans-serif;
+}
+html.studio-site,
+html.studio-site body {
+  background: var(--bone);
+  -webkit-font-smoothing: antialiased;
+}
+html.studio-site body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+/* The app shell paints its own white; let the bone through. */
+html.studio-site .studio-shell {
+  background: var(--bone);
+}
+
+/* Page titles: serif, weight 400, italic strike accent. Card and panel headings stay Inter Tight. */
+html.studio-site :is(.studio-shell h1, .t-h1, .t-h2, .method-page h1, .sf-overview-hero h1) {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.012em;
+  line-height: 0.98;
+  text-wrap: balance;
+  color: var(--ink);
+}
+html.studio-site :is(.sf-overview-hero h1, .t-h1) {
+  font-size: clamp(2.8rem, 1.3rem + 4.4vw, 5.5rem);
+}
+html.studio-site .t-h2 {
+  font-size: clamp(2.2rem, 1.2rem + 2.8vw, 3.75rem);
+}
+html.studio-site :is(.sf-overview-hero h1 span, .t-h1 em, .t-h2 em, h1 em) {
+  font-style: italic;
+  color: var(--strike);
+}
+html.studio-site :is(h2, h3, h4) {
+  letter-spacing: -0.02em;
+}
+html.studio-site .sf-mono {
+  letter-spacing: 0.1em;
+}
+html.studio-site .sf-lede {
+  font-weight: 400;
+  line-height: 1.55;
+}
+
+/* Buttons and panels: pill actions, hairline panels, no heavy shadows. */
+html.studio-site :is(.sf-cta, .sf-cta-ghost) {
+  border-radius: 999px;
+  min-height: 2.9rem;
+  padding-inline: 1.4rem;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  transition: transform 0.35s var(--motion-ease), background-color 0.35s var(--motion-ease), color 0.35s;
+}
+html.studio-site .sf-cta {
+  box-shadow: none;
+}
+html.studio-site .sf-cta:hover {
+  filter: none;
+  background: var(--accent-strong);
+  transform: translateY(-1px);
+}
+html.studio-site .sf-cta-ghost:hover {
+  background: var(--ink);
+  color: var(--bone);
+}
+html.studio-site .sf-panel {
+  background: var(--surface);
+  border-color: var(--border);
+  box-shadow: none;
+}
+html.studio-site .sf-panel-head {
+  border-bottom: var(--hairline);
+}
+:root[data-calm] html.studio-site :is(.sf-cta, .sf-cta-ghost):hover,
+html.studio-site[data-calm] :is(.sf-cta, .sf-cta-ghost):hover {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.studio-site :is(.sf-cta, .sf-cta-ghost) {
+    transition: none;
+  }
+  html.studio-site :is(.sf-cta, .sf-cta-ghost):hover {
+    transform: none;
+  }
+}
+
+/* ── /monsters and /demo (landing scope) ─────────────────────────────────────────────────────────── */
+html.sf-experience .sf-monsters-page {
+  background: transparent;
+}
+html.sf-experience .sf-monsters-page > main > header,
+html.sf-experience .sf-monster-row,
+html.sf-experience .sf-demo-band {
+  padding-inline: var(--edge);
+}
+html.sf-experience .sf-monster-row {
+  padding-block: clamp(3.5rem, 8vw, 7rem);
+}
+html.sf-experience .sf-monster-row-copy h2 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 1rem + 4vw, 5rem);
+  letter-spacing: -0.012em;
+  line-height: 0.98;
+}
+html.sf-experience .sf-monsters-page .sf-strike-mark--hero .sf-strike-mark-text {
+  font-size: clamp(3.2rem, 1rem + 9vw, 9rem);
+}
