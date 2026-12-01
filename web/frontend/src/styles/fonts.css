@@ -2,6 +2,8 @@
    so the browser never fakes a bold. Browsers only download the weights a page actually uses. The two used above the fold are
    preloaded from main.jsx. */
 
+@import "@fontsource/inter-tight/400.css";
+@import "@fontsource/inter-tight/500.css";
 @import "@fontsource/inter-tight/600.css";
 @import "@fontsource/inter-tight/700.css";
 @import "@fontsource/inter-tight/800.css";
@@ -33,4 +35,28 @@
   font-family: "JetBrains Mono Fallback";
   src: local("Menlo"), local("Consolas"), local("Courier New");
   size-adjust: 98%;
+}
+
+/* Landing display face: Instrument Serif (self-hosted, regular + italic; it has no bold, so headlines stay at weight 400). */
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/instrument-serif-latin-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/instrument-serif-latin-400-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Instrument Serif Fallback";
+  src: local("Georgia"), local("Times New Roman");
+  size-adjust: 90%;
+  ascent-override: 98%;
+  descent-override: 28%;
+  line-gap-override: 0%;
 }
