@@ -111,7 +111,13 @@ function ExpertStage({ lightMonsters }) {
 
   return (
     <div ref={wrap} className={`sf-expert-stage-wrap${meshReady ? " is-mesh-ready" : ""}${lightMonsters ? " is-light" : ""}`}>
-      {!meshReady ? <ExpertPortrait /> : null}
+      {/* The static silhouette is only for devices that skip the 3D model; everywhere else the stage waits and fades the real model in. */}
+      {lightMonsters ? <ExpertPortrait /> : null}
+      {allowModel && !meshReady ? (
+        <p className="sf-mono sf-expert-loading" role="status">
+          Loading model
+        </p>
+      ) : null}
       {allowModel ? (
         <ClearStage
           className="sf-monster-stage sf-expert-canvas"

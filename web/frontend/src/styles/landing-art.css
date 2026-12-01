@@ -391,7 +391,7 @@ html.sf-experience .sf-chapter-stage .sf-story-canvas {
 /* ── 04 · arena: floor ring and a dock light behind the Harbor Tyrant ───────────────────────────── */
 html.sf-experience .sf-expert-stage-wrap {
   background:
-    radial-gradient(ellipse 44% 36% at 50% 84%, rgba(18, 18, 16, 0.2), transparent 72%),
+    radial-gradient(ellipse 40% 26% at 50% 78%, rgba(18, 18, 16, 0.2), transparent 70%),
     radial-gradient(ellipse 52% 46% at 66% 34%, rgba(255, 59, 29, 0.1), transparent 72%);
 }
 html.sf-experience .sf-expert-stage-wrap::before {
@@ -612,4 +612,39 @@ html.sf-experience .sf-monsters-page .sf-strike-mark--hero .sf-strike-mark-text 
 html.sf-experience .monster-portrait img {
   -webkit-mask-image: radial-gradient(ellipse 56% 58% at 50% 52%, #000 50%, transparent 100%);
   mask-image: radial-gradient(ellipse 56% 58% at 50% 52%, #000 50%, transparent 100%);
+}
+
+/* Harbor Tyrant: no placeholder silhouette while the model loads. A quiet label waits, then the model fades in. */
+html.sf-experience .sf-expert-stage-wrap .sf-expert-canvas {
+  opacity: 0;
+  transition: opacity 0.8s var(--motion-ease);
+}
+html.sf-experience .sf-expert-stage-wrap.is-mesh-ready .sf-expert-canvas {
+  opacity: 1;
+}
+.sf-expert-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--ink-3);
+  animation: sf-loading-pulse 1.6s ease-in-out infinite;
+}
+@keyframes sf-loading-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+:root[data-calm] .sf-expert-loading {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.sf-experience .sf-expert-stage-wrap .sf-expert-canvas {
+    transition: none;
+  }
+  .sf-expert-loading {
+    animation: none;
+  }
 }
