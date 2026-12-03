@@ -49,6 +49,19 @@ export function setupLandingScroll(root, { reduced = false } = {}) {
     if (copy) gsap.fromTo(copy, { y: () => vh() * 0.03 }, { y: () => -vh() * 0.03, ease: "none", scrollTrigger: { ...scrub(sec), invalidateOnRefresh: true } });
   });
 
+  // --- 03 impact, the one dark chapter: it opens out of a rounded panel to full bleed as it arrives, and the sparks stage
+  // comes forward out of the dark. Scrubbed, so scrolling back folds it up again.
+  const impact = one("#ch-impact");
+  if (impact) {
+    gsap.fromTo(
+      impact,
+      { clipPath: "inset(0% 6% 0% 6% round 2.5rem)" },
+      { clipPath: "inset(0% 0% 0% 0% round 0rem)", ease: "power2.inOut", scrollTrigger: scrub(impact, "top bottom", "top 18%", 0.5) }
+    );
+    const stage = impact.querySelector(".sf-chapter-stage");
+    if (stage) gsap.fromTo(stage, { scale: 0.86 }, { scale: 1, ease: "power2.out", scrollTrigger: scrub(impact, "top 90%", "top 15%", 0.5) });
+  }
+
   // --- Harbor Tyrant chapter: the stage opens up from the middle, the copy slides in from the side, the stats arrive one by one.
   const chapter = one("#ch-monsters");
   if (chapter) {
