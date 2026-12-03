@@ -125,7 +125,7 @@ export function setupLandingScroll(root, { reduced = false } = {}) {
     gsap.fromTo(
       el,
       { scale: 0.4, display: "inline-block", transformOrigin: "left center" },
-      { scale: 1, ease: "back.out(2)", scrollTrigger: { trigger: el, start: "top 92%", toggleActions: "play none none none" } }
+      { scale: 1, ease: "back.out(2)", scrollTrigger: scrub(el, "top 96%", "top 72%", 0.4) }
     );
   });
 
