@@ -307,39 +307,42 @@ export default function ExperienceLanding() {
         });
       });
 
-      // Word splits everywhere
-      root.current?.querySelectorAll("[data-split]").forEach((el) => {
-        const words = splitWords(el);
-        gsap.fromTo(
-          words,
-          { yPercent: 110, opacity: 0 },
-          {
-            yPercent: 0,
-            opacity: 1,
-            stagger: 0.02,
-            ease: "power3.out",
-            scrollTrigger: { trigger: el, start: "top 82%", toggleActions: "play none none reverse" },
-          }
-        );
-      });
+      // Word splits: rise in as the line reaches the lower fifth of the screen, sink back if the reader scrolls up past it.
+      if (!reduced) {
+        root.current?.querySelectorAll("[data-split]").forEach((el) => {
+          const words = splitWords(el);
+          gsap.fromTo(
+            words,
+            { yPercent: 110, opacity: 0 },
+            {
+              yPercent: 0,
+              opacity: 1,
+              stagger: 0.02,
+              ease: "power3.out",
+              scrollTrigger: { trigger: el, start: "top 82%", toggleActions: "play none none reverse" },
+            }
+          );
+        });
+      }
 
-      // From §03 onward — richer scroll reveals for text + fonts
-      const from03 = root.current?.querySelectorAll(
-        "#your-turn .sf-reveal, #softwarica .sf-reveal, .sf-principles-row .sf-reveal, .sf-footer-block .sf-reveal"
-      );
-      if (from03?.length && !reduced) {
-        gsap.from(from03, {
-          y: 48,
-          opacity: 0,
-          filter: "blur(4px)",
-          stagger: 0.08,
-          duration: 0.9,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: ".sf-milestones",
-            start: "top 78%",
-            toggleActions: "play none none reverse",
-          },
+      // Text blocks: each one is triggered by its own position (they used to share one trigger far above them), and they
+      // reverse when scrolled back below the fold. clamp() keeps the start inside the scrollable range, so the last footer
+      // row, which never climbs far up the screen, still plays.
+      if (!reduced) {
+        root.current?.querySelectorAll(".sf-reveal").forEach((el) => {
+          gsap.fromTo(
+            el,
+            { y: 48, opacity: 0, filter: "blur(4px)" },
+            {
+              y: 0,
+              opacity: 1,
+              filter: "blur(0px)",
+              duration: 0.9,
+              ease: "power3.out",
+              clearProps: "filter",
+              scrollTrigger: { trigger: el, start: "clamp(top 94%)", toggleActions: "play none none reverse" },
+            }
+          );
         });
       }
 
