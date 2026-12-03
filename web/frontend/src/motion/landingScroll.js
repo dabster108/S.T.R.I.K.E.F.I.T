@@ -110,12 +110,14 @@ export function setupLandingScroll(root, { reduced = false } = {}) {
     );
   });
 
-  // --- Milestones title and CTA headline: rise into place and sharpen as they cross the middle of the screen.
-  for (const sel of [".sf-milestones-title", ".sf-your-turn-title"]) {
-    const el = one(sel);
-    if (el) {
-      gsap.fromTo(el, { yPercent: 18, opacity: 0.25 }, { yPercent: 0, opacity: 1, ease: "none", scrollTrigger: scrub(el, "top 96%", "top 62%", 0.5) });
-    }
+  // --- Milestones title: rises into place and sharpens as it crosses the lower half of the screen.
+  const milestonesTitle = one(".sf-milestones-title");
+  if (milestonesTitle) {
+    gsap.fromTo(
+      milestonesTitle,
+      { yPercent: 18, opacity: 0.25 },
+      { yPercent: 0, opacity: 1, ease: "none", scrollTrigger: scrub(milestonesTitle, "top 96%", "top 62%", 0.5) }
+    );
   }
 
   // --- Research: the big numbers on the pillar cards scale up as their card arrives (the card itself is a ".sf-reveal").
