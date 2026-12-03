@@ -89,7 +89,19 @@ export function setupLandingScroll(root, { reduced = false } = {}) {
     }
   }
 
-  // --- Arenas: each portrait drifts at its own speed (the card itself is animated elsewhere).
+  // --- Arenas: the cards rise in, staggered across the row, as the grid arrives; each portrait drifts at its own speed.
+  // Scrubbed with an end well above the fold, so a card on screen is always fully visible (a reversed "play" used to leave
+  // portraits hidden).
+  const arenaGrid = one(".sf-arena-grid");
+  if (arenaGrid) {
+    $(".sf-arena-card").forEach((card, i) => {
+      gsap.fromTo(
+        card,
+        { y: 60 + i * 30, opacity: 0 },
+        { y: 0, opacity: 1, ease: "power2.out", scrollTrigger: scrub(arenaGrid, `top ${100 - i * 3}%`, `top ${62 - i * 6}%`, 0.5) }
+      );
+    });
+  }
   $(".sf-arena-card .sf-arena-circle").forEach((el, i) => {
     gsap.fromTo(
       el,

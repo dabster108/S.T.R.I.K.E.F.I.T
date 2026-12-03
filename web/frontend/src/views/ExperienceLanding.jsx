@@ -346,16 +346,6 @@ export default function ExperienceLanding() {
         });
       }
 
-      // Arenas — animate in once; never reverse to opacity 0 (that hid the portraits).
-      gsap.from(".sf-arena-card", {
-        y: 40,
-        opacity: 0,
-        stagger: 0.12,
-        duration: 0.85,
-        ease: "power3.out",
-        scrollTrigger: { trigger: ".sf-arena-grid", start: "top 85%", toggleActions: "play none none none" },
-      });
-
       // Scroll-linked parallax, stage reveals and velocity lean (see motion/landingScroll.js).
       setupLandingScroll(root.current, { reduced });
     }, root);
