@@ -8,7 +8,7 @@ import { splitWords } from "../motion/splitText.js";
 import { setupLandingScroll } from "../motion/landingScroll.js";
 import { useUiStore } from "../store/ui.js";
 import { audio } from "../audio/engine.js";
-import { prefersReducedMotion } from "../hooks/motion.js";
+import { prefersReducedMotion, useReducedMotion } from "../hooks/motion.js";
 import { usePauseOffscreen } from "../motion/index.js";
 import { LEVELS, LEVEL_KEYS, swingBands } from "../lib/game.js";
 import { guardianForKey } from "../lib/story.js";
@@ -22,7 +22,7 @@ import DemoVideo from "../components/ui/DemoVideo.jsx";
 import ArenaOrbit from "../components/landing/ArenaOrbit.jsx";
 import ArenaCircle from "../3d/ArenaCircle.jsx"; // portrait only, no three.js
 import { preloadLandingAssets, warmExpertModelLater, warmQuestModelLater } from "../lib/preloadLanding.js";
-import { preferLightMonsters, expertStageDpr } from "../lib/deviceTier.js";
+import { preferLightMonsters, expertStageDpr, getDeviceTier } from "../lib/deviceTier.js";
 import { MONSTER_IMAGES } from "../lib/monsters.js";
 import { HEART_PATH, HEART_VIEWBOX } from "../motion/heartPath.js";
 import { DEMO_CLIP } from "../content/showcaseShots.js";
@@ -32,6 +32,7 @@ import { THESIS } from "../components/landing/shared.jsx";
 // and the 3D code downloads in parallel with the model files (see warmQuestModelLater / warmExpertModelLater).
 const QuestScene = lazy(() => import("../3d/QuestScene.jsx"));
 const MonsterScene = lazy(() => import("../3d/MonsterScene.jsx"));
+const JourneyField = lazy(() => import("../3d/JourneyField.jsx"));
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -152,6 +153,24 @@ function FlowMarquee() {
           </span>
         ))}
       </div>
+    </div>
+  );
+}
+
+/**
+ * The particle field that travels with the reader through every chapter (3d/JourneyField.jsx). One fixed canvas under the
+ * page. Skipped for reduced motion / Calm mode (it is scroll-driven motion by nature) and on low-tier devices; the page
+ * reads the same without it.
+ */
+function JourneyLayer() {
+  const reduced = useReducedMotion();
+  const ready = useUiStore((s) => s.preloaderDone);
+  if (reduced || !ready || getDeviceTier() === "low") return null;
+  return (
+    <div className="sf-journey" aria-hidden>
+      <ClearStage className="sf-journey-canvas" dpr={[1, 1.5]} rootMargin="0px" camera={{ position: [0, 0, 10], fov: 40 }}>
+        <JourneyField />
+      </ClearStage>
     </div>
   );
 }
@@ -349,6 +368,7 @@ export default function ExperienceLanding() {
       <Preloader />
       <Hud mode="landing" />
       <div className="sf-grid-guides" aria-hidden />
+      <JourneyLayer />
       <div ref={root} className="sf-landing">
         {/* HERO — one headline, one line, one CTA group, one dominant Quest */}
         <section className="sf-hero sf-hero-split relative min-h-[100svh]">
