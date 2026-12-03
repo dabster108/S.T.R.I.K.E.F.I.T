@@ -648,3 +648,19 @@ html.sf-experience .sf-expert-stage-wrap.is-mesh-ready .sf-expert-canvas {
     animation: none;
   }
 }
+
+/* ── Journey field: one fixed particle canvas under the whole landing page (3d/JourneyField.jsx) ─── */
+/* Above the grid guides (z 1, earlier in the DOM), below the page (.sf-landing, z 2). The paper chapters are transparent so it
+   shows through them; the dark impact chapter covers it. Never takes pointer events. */
+html.sf-experience .sf-journey {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+html.sf-experience .sf-journey .sf-stage-live {
+  height: 100%;
+}
+html.sf-experience .sf-journey .sf-stage-live canvas {
+  animation: sf-stage-in 2.2s var(--motion-ease) both;
+}

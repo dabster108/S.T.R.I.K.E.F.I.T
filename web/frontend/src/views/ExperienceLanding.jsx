@@ -8,7 +8,7 @@ import { splitWords } from "../motion/splitText.js";
 import { setupLandingScroll } from "../motion/landingScroll.js";
 import { useUiStore } from "../store/ui.js";
 import { audio } from "../audio/engine.js";
-import { prefersReducedMotion } from "../hooks/motion.js";
+import { prefersReducedMotion, useReducedMotion } from "../hooks/motion.js";
 import { usePauseOffscreen } from "../motion/index.js";
 import { LEVELS, LEVEL_KEYS, swingBands } from "../lib/game.js";
 import { guardianForKey } from "../lib/story.js";
@@ -22,7 +22,7 @@ import DemoVideo from "../components/ui/DemoVideo.jsx";
 import ArenaOrbit from "../components/landing/ArenaOrbit.jsx";
 import ArenaCircle from "../3d/ArenaCircle.jsx"; // portrait only, no three.js
 import { preloadLandingAssets, warmExpertModelLater, warmQuestModelLater } from "../lib/preloadLanding.js";
-import { preferLightMonsters, expertStageDpr } from "../lib/deviceTier.js";
+import { preferLightMonsters, expertStageDpr, getDeviceTier } from "../lib/deviceTier.js";
 import { MONSTER_IMAGES } from "../lib/monsters.js";
 import { HEART_PATH, HEART_VIEWBOX } from "../motion/heartPath.js";
 import { DEMO_CLIP } from "../content/showcaseShots.js";
@@ -32,6 +32,7 @@ import { THESIS } from "../components/landing/shared.jsx";
 // and the 3D code downloads in parallel with the model files (see warmQuestModelLater / warmExpertModelLater).
 const QuestScene = lazy(() => import("../3d/QuestScene.jsx"));
 const MonsterScene = lazy(() => import("../3d/MonsterScene.jsx"));
+const JourneyField = lazy(() => import("../3d/JourneyField.jsx"));
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -152,6 +153,24 @@ function FlowMarquee() {
           </span>
         ))}
       </div>
+    </div>
+  );
+}
+
+/**
+ * The particle field that travels with the reader through every chapter (3d/JourneyField.jsx). One fixed canvas under the
+ * page. Skipped for reduced motion / Calm mode (it is scroll-driven motion by nature) and on low-tier devices; the page
+ * reads the same without it.
+ */
+function JourneyLayer() {
+  const reduced = useReducedMotion();
+  const ready = useUiStore((s) => s.preloaderDone);
+  if (reduced || !ready || getDeviceTier() === "low") return null;
+  return (
+    <div className="sf-journey" aria-hidden>
+      <ClearStage className="sf-journey-canvas" dpr={[1, 1.5]} rootMargin="0px" camera={{ position: [0, 0, 10], fov: 40 }}>
+        <JourneyField />
+      </ClearStage>
     </div>
   );
 }
@@ -288,51 +307,44 @@ export default function ExperienceLanding() {
         });
       });
 
-      // Word splits everywhere
-      root.current?.querySelectorAll("[data-split]").forEach((el) => {
-        const words = splitWords(el);
-        gsap.fromTo(
-          words,
-          { yPercent: 110, opacity: 0 },
-          {
-            yPercent: 0,
-            opacity: 1,
-            stagger: 0.02,
-            ease: "power3.out",
-            scrollTrigger: { trigger: el, start: "top 82%", toggleActions: "play none none reverse" },
-          }
-        );
-      });
-
-      // From §03 onward — richer scroll reveals for text + fonts
-      const from03 = root.current?.querySelectorAll(
-        "#your-turn .sf-reveal, #softwarica .sf-reveal, .sf-principles-row .sf-reveal, .sf-footer-block .sf-reveal"
-      );
-      if (from03?.length && !reduced) {
-        gsap.from(from03, {
-          y: 48,
-          opacity: 0,
-          filter: "blur(4px)",
-          stagger: 0.08,
-          duration: 0.9,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: ".sf-milestones",
-            start: "top 78%",
-            toggleActions: "play none none reverse",
-          },
+      // Word splits: rise in as the line reaches the lower fifth of the screen, sink back if the reader scrolls up past it.
+      if (!reduced) {
+        root.current?.querySelectorAll("[data-split]").forEach((el) => {
+          const words = splitWords(el);
+          gsap.fromTo(
+            words,
+            { yPercent: 110, opacity: 0 },
+            {
+              yPercent: 0,
+              opacity: 1,
+              stagger: 0.02,
+              ease: "power3.out",
+              scrollTrigger: { trigger: el, start: "top 82%", toggleActions: "play none none reverse" },
+            }
+          );
         });
       }
 
-      // Arenas — animate in once; never reverse to opacity 0 (that hid the portraits).
-      gsap.from(".sf-arena-card", {
-        y: 40,
-        opacity: 0,
-        stagger: 0.12,
-        duration: 0.85,
-        ease: "power3.out",
-        scrollTrigger: { trigger: ".sf-arena-grid", start: "top 85%", toggleActions: "play none none none" },
-      });
+      // Text blocks: each one is triggered by its own position (they used to share one trigger far above them), and they
+      // reverse when scrolled back below the fold. clamp() keeps the start inside the scrollable range, so the last footer
+      // row, which never climbs far up the screen, still plays.
+      if (!reduced) {
+        root.current?.querySelectorAll(".sf-reveal").forEach((el) => {
+          gsap.fromTo(
+            el,
+            { y: 48, opacity: 0, filter: "blur(4px)" },
+            {
+              y: 0,
+              opacity: 1,
+              filter: "blur(0px)",
+              duration: 0.9,
+              ease: "power3.out",
+              clearProps: "filter",
+              scrollTrigger: { trigger: el, start: "clamp(top 94%)", toggleActions: "play none none reverse" },
+            }
+          );
+        });
+      }
 
       // Scroll-linked parallax, stage reveals and velocity lean (see motion/landingScroll.js).
       setupLandingScroll(root.current, { reduced });
@@ -349,6 +361,7 @@ export default function ExperienceLanding() {
       <Preloader />
       <Hud mode="landing" />
       <div className="sf-grid-guides" aria-hidden />
+      <JourneyLayer />
       <div ref={root} className="sf-landing">
         {/* HERO — one headline, one line, one CTA group, one dominant Quest */}
         <section className="sf-hero sf-hero-split relative min-h-[100svh]">

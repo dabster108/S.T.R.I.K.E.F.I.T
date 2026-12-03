@@ -1,7 +1,5 @@
-import { lazy, Suspense, useEffect } from "react";
+import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
-// Dashboard-only WebGL layer: its own chunk, so the public landing never downloads it.
-const GlobalCanvas = lazy(() => import("../../three/GlobalCanvas.jsx"));
 import { unlockAudio } from "../../audio/engine.js";
 import { useUiStore } from "../../store/ui.js";
 import { audio } from "../../audio/engine.js";
@@ -9,8 +7,6 @@ import { audio } from "../../audio/engine.js";
 export default function PageChrome({ children }) {
   const { pathname } = useLocation();
   const landing = pathname === "/";
-  const publicSurface =
-    landing || pathname === "/monsters" || pathname === "/demo" || pathname.startsWith("/about");
   const soundOn = useUiStore((s) => s.soundOn);
 
   useEffect(() => {
@@ -46,12 +42,6 @@ export default function PageChrome({ children }) {
 
   return (
     <>
-      {/* Native cursor — custom orange ring removed */}
-      {!publicSurface && (
-        <Suspense fallback={null}>
-          <GlobalCanvas />
-        </Suspense>
-      )}
       {children}
     </>
   );
