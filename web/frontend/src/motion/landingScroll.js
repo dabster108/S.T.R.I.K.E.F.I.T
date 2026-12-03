@@ -78,16 +78,14 @@ export function setupLandingScroll(root, { reduced = false } = {}) {
     if (copy) {
       gsap.fromTo(copy, { x: 56 }, { x: 0, ease: "power2.out", scrollTrigger: scrub(chapter, "top 85%", "top 40%", 0.6) });
     }
+    const grid = chapter.querySelector(".sf-monster-statgrid");
     const stats = chapter.querySelectorAll(".sf-monster-statgrid > div");
-    if (stats.length) {
-      gsap.from(stats, {
-        y: 24,
-        opacity: 0,
-        stagger: 0.1,
-        duration: 0.7,
-        ease: "power3.out",
-        scrollTrigger: { trigger: ".sf-monster-statgrid", start: "top 88%", toggleActions: "play none none none" },
-      });
+    if (grid && stats.length) {
+      gsap.fromTo(
+        stats,
+        { y: 24, opacity: 0 },
+        { y: 0, opacity: 1, stagger: 0.12, ease: "power2.out", scrollTrigger: scrub(grid, "top 96%", "top 66%", 0.5) }
+      );
     }
   }
 
