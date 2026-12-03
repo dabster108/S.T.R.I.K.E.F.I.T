@@ -4,8 +4,11 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 gsap.registerPlugin(ScrollTrigger);
 
 // Scroll-linked motion for the landing page. Everything here animates transform / opacity / clip-path only, and every tween
-// targets an element the page's other animations leave alone (those own the hero copy, the word splits, the arena cards and the
-// ".sf-reveal" blocks), so nothing fights. Call inside gsap.context(...) so the whole set reverts on unmount.
+// targets an element the page's other animations leave alone (those own the hero copy, the word splits and the ".sf-reveal"
+// blocks), so nothing fights. Call inside gsap.context(...) so the whole set reverts on unmount.
+//
+// Rule: everything here is scrubbed (its state is a function of the scroll position), so scrolling up replays it backwards and
+// a fast jump lands on the right frame. No "play once" triggers: they left elements finished when the reader went back.
 
 const scrub = (trigger, start = "top bottom", end = "bottom top", amount = 0.7) => ({ trigger, start, end, scrub: amount });
 
@@ -36,6 +39,15 @@ export function setupLandingScroll(root, { reduced = false } = {}) {
       onLeaveBack: () => skewTo(0),
     });
   }
+
+  // --- Story chapters (02, 03, 06): two depth layers. The illustration travels faster than the copy, so it reads as nearer.
+  $(".sf-story-chapter").forEach((sec) => {
+    const stage = sec.querySelector(".sf-chapter-stage");
+    const copy = sec.querySelector(".sf-story-copy");
+    const vh = () => window.innerHeight;
+    if (stage) gsap.fromTo(stage, { y: () => vh() * 0.09 }, { y: () => -vh() * 0.09, ease: "none", scrollTrigger: { ...scrub(sec), invalidateOnRefresh: true } });
+    if (copy) gsap.fromTo(copy, { y: () => vh() * 0.03 }, { y: () => -vh() * 0.03, ease: "none", scrollTrigger: { ...scrub(sec), invalidateOnRefresh: true } });
+  });
 
   // --- Harbor Tyrant chapter: the stage opens up from the middle, the copy slides in from the side, the stats arrive one by one.
   const chapter = one("#ch-monsters");
