@@ -1967,31 +1967,10 @@ html.has-cursor summary {
   display: none !important;
 }
 
-.sf-global-canvas {
-  position: fixed !important;
-  inset: 0;
-  width: 100% !important;
-  height: 100% !important;
-  pointer-events: none !important;
-  z-index: 4;
-}
-.sf-stage-banner {
-  position: relative;
-  z-index: 5;
-  box-shadow: inset 0 1px 0 rgba(236, 233, 223, 0.08);
-}
-.sf-stage-view {
-  pointer-events: auto !important;
-}
-.sf-stage,
 .sf-night {
   background: var(--night);
   color: var(--paper);
 }
-.sf-stage-empty-label {
-  z-index: 2;
-}
-
 .sf-dash .card,
 .sf-dash [class*="rounded-2xl"].border {
   background: var(--paper-2);
@@ -2015,9 +1994,6 @@ html.has-cursor summary {
   }
   .sf-eq.is-on i {
     animation: none;
-  }
-  .sf-global-canvas {
-    display: none;
   }
   .sf-flow-track,
   .sf-tech-track,
