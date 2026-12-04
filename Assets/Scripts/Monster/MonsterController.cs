@@ -49,6 +49,8 @@ public class MonsterController : MonoBehaviour
              "seconds); ordinary swinging never reaches it. 0 = off.")]
     [Range(0f, 0.1f)] public float maxDamagePerSecondFraction = 0f;
     public float burstWindow = 4f;
+    [Tooltip("Runtime multiplier on the burst limit (Level 3 Ultimate Fury raises it while it runs). 1 = the tuned limit.")]
+    [System.NonSerialized] public float burstAllowanceScale = 1f;
     [Range(0f, 1f)] public float burstExcessMultiplier = 0.2f;
     /// <summary>Hits cut by the burst limit (verification).</summary>
     public int BurstLimitedHits { get; private set; }
@@ -162,6 +164,15 @@ public class MonsterController : MonoBehaviour
     public void DeferNextAttack(float seconds)
     {
         if (seconds > 0f) lastAttackTime += seconds;
+    }
+
+    /// <summary>Superpower (Level 2 Shockwave Blast): no new attack for at least <paramref name="seconds"/> from now, however overdue the
+    /// next one already was (DeferNextAttack only adds on top of the cooldown, so an overdue attack ate into it).</summary>
+    public void HoldAttacksFor(float seconds)
+    {
+        float readyAt = lastAttackTime + attackCooldown;
+        float want = Time.time + seconds;
+        if (want > readyAt) lastAttackTime += want - readyAt;
     }
 
     public bool CanAttack()
@@ -325,7 +336,7 @@ public class MonsterController : MonoBehaviour
 
         if (maxDamagePerSecondFraction > 0f && health.maxHealth > 0f)
         {
-            float allowed = maxDamagePerSecondFraction * health.maxHealth * burstWindow - RecentDamage(burstWindow);
+            float allowed = maxDamagePerSecondFraction * Mathf.Max(1f, burstAllowanceScale) * health.maxHealth * burstWindow - RecentDamage(burstWindow);
             if (amount > allowed)
             {
                 amount = Mathf.Max(0f, allowed) + (amount - Mathf.Max(0f, allowed)) * burstExcessMultiplier;
