@@ -43,10 +43,11 @@ public static class CombatTuning
     static readonly float[] AdaptiveStep = { 0.15f, 0.15f, 0.20f };
     static readonly float[] AdaptiveMaxBoost = { 0.15f, 0.15f, 0.22f };
     static readonly float[] FollowContact = { 0.5f, 0.5f, 0.65f };      // how far the guard hand goes from the pose anchor toward where the swing will land
-    // Movement polish (L1 keeps the old behaviour): walk-in band so the monster approaches steadily, and a limit on how fast the personal-space
-    // clamp may push the monster away (it used to snap up to 0.4 m in one frame).
-    static readonly float[] ApproachBand = { 0f, 0.10f, 0.10f };
-    static readonly float[] MaxPushSpeed = { 0f, 4f, 4f };
+    // Movement polish, every level (Level 1 joined on 2026-12-03 when all three monsters started chasing the player): walk-in band so the
+    // monster approaches steadily, and a limit on how fast the personal-space clamp may push the monster away (it used to snap up to 0.4 m
+    // in one frame).
+    static readonly float[] ApproachBand = { 0.10f, 0.10f, 0.10f };
+    static readonly float[] MaxPushSpeed = { 4f, 4f, 4f };
     static readonly float[] CounterChance = { 0f, 0.20f, 0.35f };
     static readonly float[] StaggerSeconds = { 2.5f, 2.0f, 1.6f };
     // Hit clip time to its exit (s at speed 1): L1 1.60 x 0.70, L2 1.60 / 1.2 x 0.70, L3 1.05 x 0.95
