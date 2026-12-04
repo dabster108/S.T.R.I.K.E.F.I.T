@@ -142,6 +142,20 @@ public class PlayerWeaponGlow : ColorCompositor
         for (int i = 0; i < all.Count; i++) if (all[i].Owns(source)) { all[i].pendingPerfect = true; all[i].perfectColor = color; }
     }
 
+    /// <summary>SuperpowerController: every player weapon glows in <paramref name="color"/> (pulsing while a power is ready or armed,
+    /// held during Fury). Uses the Rage layer, which nothing else sets on a player weapon.</summary>
+    public static void SetPower(Color color, float intensity, LayerCurve curve, float pulseHz = 0f)
+    {
+        for (int i = 0; i < all.Count; i++)
+            all[i].Stack.Set(ColorLayer.Rage, color, color, 0.55f, intensity, 0f, curve, ColorGroup.AllWeapon, Time.time, pulseHz);
+    }
+
+    /// <summary>SuperpowerController: the power glow ends.</summary>
+    public static void ClearPower()
+    {
+        for (int i = 0; i < all.Count; i++) all[i].Stack.Clear(ColorLayer.Rage);
+    }
+
     /// <summary>MonsterColorCompositor: the clash of <paramref name="source"/> was a parry.</summary>
     public static void NotifyParry(HitDetection source)
     {
