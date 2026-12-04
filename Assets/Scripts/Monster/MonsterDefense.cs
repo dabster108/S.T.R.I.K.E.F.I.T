@@ -93,11 +93,18 @@ public class MonsterDefense : MonoBehaviour
     [Tooltip("Max change of the turn rate (deg/s per second): turns ease in.")]
     public float turnAcceleration = 360f;
 
-    [Header("Centre line")]
-    [Tooltip("While free, ease back onto the centre line (the spawn direction, through the player's head) after an attack, " +
-             "the personal-space clamp or a rush left the monster off to one side. Never during an attack, guard, flinch, " +
-             "stagger or the entrance.")]
+    [Header("Centre line (the player's front)")]
+    [Tooltip("While free, step round (facing the player, at the same distance) to the player's FRONT (PlayerFacing: where the headset " +
+             "and the hands face, filtered), after an attack, the personal-space clamp, a rush or the player turning left it off to one " +
+             "side. Never during an attack, guard, flinch, stagger or the entrance. Before 2026-12-03 the line was the spawn " +
+             "direction, fixed in the world, so a turned player had the monster fighting from the side.")]
     public bool recentre = true;
+    [Tooltip("Off the front by more than this (deg), the step round speeds up toward recentreFarSpeed.")]
+    public float recentreFarAngle = 60f;
+    [Tooltip("Fastest step round (m/s) when far off the front; at least the monster's walk speed.")]
+    public float recentreFarSpeed = 0.7f;
+    [Tooltip("Angle (deg) off the front tolerated before stepping round.")]
+    public float recentreDeadAngle = 6f;
     [Tooltip("Lateral offset (m) tolerated before easing back. Wider than a standing player's head sway (about 4 cm), so the monster never chases the sway.")]
     public float recentreDeadZone = 0.08f;
     [Tooltip("Max sideways speed (m/s) while easing back.")]
@@ -403,6 +410,7 @@ public class MonsterDefense : MonoBehaviour
         {
             fightStart = Time.time; nextTimedGuard = Time.time + TimedInterval(); PushMeter();
             if (ai.playerTarget != null) { centreDir = transform.position - ai.playerTarget.position; centreDir.y = 0f; centreDir.Normalize(); }
+            PlayerFacing.Restart();   // the front is where the player faces as the fight starts, then follows their turns
         }
 
         // Uptime bookkeeping + guard end time (for the gap rule).
@@ -478,7 +486,9 @@ public class MonsterDefense : MonoBehaviour
             turning = false; turnRate = 0f;
             return;
         }
-        Vector3 dir = ai.playerTarget.position - transform.position;
+        // The player, or while the monster walks round to the player's front from far, the point it is walking to (MonsterAI.FacePoint).
+        Vector3 dir = ai.FacePoint - transform.position;
+        if (ai.FacePoint == Vector3.zero) dir = ai.playerTarget.position - transform.position;
         dir.y = 0f;
         if (dir.sqrMagnitude < 0.0001f) return;
         if (!dampedTurn)
@@ -502,17 +512,37 @@ public class MonsterDefense : MonoBehaviour
     // ───────────────────────── centre line ─────────────────────────
     void Recentre()
     {
-        if (ai.playerTarget == null || centreDir.sqrMagnitude < 0.5f) return;
-        Vector3 right = Vector3.Cross(Vector3.up, centreDir);
-        Vector3 rel = transform.position - ai.playerTarget.position; rel.y = 0f;
-        LateralOffset = Vector3.Dot(rel, right);
+        if (ai.playerTarget == null) return;
+        PlayerFacing.Tick();
+        Vector3 front = PlayerFacing.Valid ? PlayerFacing.Heading : centreDir;
+        if (front.sqrMagnitude < 0.5f) return;
+        Vector3 head = ai.playerTarget.position; head.y = 0f;
+        Vector3 pos = transform.position; pos.y = 0f;
+        Vector3 rel = pos - head;
+        float r = rel.magnitude;
+        if (r < 0.05f) return;
+        float angle = Vector3.SignedAngle(front, rel, Vector3.up);   // + = the monster is on the player's right
+        LateralOffset = Mathf.Sin(angle * Mathf.Deg2Rad) * r;
         bool free = !ctrl.isAttacking && !ai.IsBusy && !ai.holdActions && !IsStaggered && !InFlinch;
-        if (!recentre || !free) { recentreVel = 0f; return; }
-        // MonsterTactics strafes by moving the line it eases back to (0 = the centre line).
-        float off = LateralOffset - (TacticsActive ? tactics.StrafeOffset : 0f);
-        float want = Mathf.Abs(off) < recentreDeadZone ? 0f : Mathf.Clamp(-off * recentreGain, -recentreSpeed, recentreSpeed);
-        recentreVel = Mathf.MoveTowards(recentreVel, want, 1.5f * Time.deltaTime);   // eases in and out, no snap
-        if (recentreVel != 0f) transform.position += right * (recentreVel * Time.deltaTime);
+        // A far chase walks round to the front itself (MonsterAI): a side-step on top of it read as sliding sideways. Close in (the last
+        // creep back into reach after a push-back) it keeps stepping round, or it would almost never get the chance.
+        bool farChase = ai.IsChasing && r > ctrl.attackRange + 0.5f;
+        if (!recentre || !free || farChase) { recentreVel = 0f; return; }
+        // MonsterTactics strafes by moving the spot it steps to (0 = straight in front).
+        float strafeDeg = TacticsActive ? tactics.StrafeOffset / Mathf.Max(0.5f, r) * Mathf.Rad2Deg : 0f;
+        float off = angle - strafeDeg;
+        float arc = off * Mathf.Deg2Rad * r;   // metres round the player
+        float abs = Mathf.Abs(off);
+        float cap = Mathf.Lerp(recentreSpeed, Mathf.Max(recentreFarSpeed, ai.WalkSpeed), Mathf.InverseLerp(recentreDeadAngle * 2f, recentreFarAngle, abs));
+        float want = abs < recentreDeadAngle || Mathf.Abs(arc) < recentreDeadZone ? 0f : Mathf.Clamp(-arc * recentreGain, -cap, cap);
+        recentreVel = Mathf.MoveTowards(recentreVel, want, 3f * Time.deltaTime);   // eases in and out, no snap
+        if (recentreVel == 0f) return;
+        // Round the player at the same distance (never through them), facing them the whole way (Turn).
+        float dAng = recentreVel * Time.deltaTime / r * Mathf.Rad2Deg;     // + moves toward the player's right
+        Vector3 next = head + Quaternion.AngleAxis(dAng, Vector3.up) * rel;
+        Vector3 step = next - pos;
+        step = ai.SafeStep(step);
+        transform.position += step;
     }
 
     // ───────────────────────── swing detection ─────────────────────────
@@ -1002,6 +1032,15 @@ public class MonsterDefense : MonoBehaviour
         GuardMeter++;
         if (GuardMeter >= guardBreakHits) BreakGuard();
         PushMeter();
+    }
+
+    /// <summary>Superpower (Level 1 Power Strike): shatter the raised guard now, through the normal guard-break path (stagger, flash,
+    /// clip, callout). False when the monster is not guarding.</summary>
+    public bool ForceGuardBreak()
+    {
+        if (ai == null || !ai.IsDefending) return false;
+        BreakGuard();
+        return true;
     }
 
     void BreakGuard()
