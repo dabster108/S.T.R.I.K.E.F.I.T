@@ -1,0 +1,493 @@
+// SuperpowerController.cs
+// Purpose: The superpower of each level, earned in the fight and spent when the player chooses.
+//            Charge  landed hits fill the meter by swing tier, parries (weapon clashes) a little (SuperpowerMeter rules,
+//                    SuperpowerConfig numbers). A full meter waits:
+//                    a chime, a double pulse on both controllers, the weapons pulse and the HUD says READY (PlayerViewHud).
+//            Spend   A on the right controller or X on the left (SuperpowerConfig.button), read through ControllerInput (debounced,
+//                    the same path as every other button). Neither button does anything else during a fight.
+//            Level 1 POWER STRIKE    the weapons arm; the next landed hit deals strikeDamageMultiplier x damage, shatters a raised
+//                                    guard (MonsterDefense guard break) and staggers the monster, with a shockwave ring at the impact.
+//            Level 2 SHOCKWAVE BLAST an energy wave rolls out from the player; when it reaches the monster (inside blastRadius) it
+//                                    breaks its guard, deals blastDamageFraction of its max HP, staggers it and pushes back its next
+//                                    attack.
+//            Level 3 ULTIMATE FURY   furySeconds of power: every landed hit deals furyDamageMultiplier x damage with its own small
+//                                    shockwave, the weapons burn and stream embers; the Level 3 burst limit is raised by
+//                                    furyBurstAllowance so the extra damage is real (the phase-shift resistance still holds).
+//          A stagger never cuts a monster attack: it waits until the attack has finished (as the perfect-clash stagger does).
+//          Hits made with a power do not charge the meter, and nothing charges while a power runs.
+// Dependencies: SuperpowerMeter / ChargeRules (StrikeFit.Superpower), SuperpowerConfig, SuperpowerFx, BattleManager, HitDetection,
+//               MonsterController / MonsterAI / MonsterDefense, XPManager, ControllerInput, CombatFeedback, PlayerWeaponGlow,
+//               CombatUIController (callouts), PlayerViewHud (announcements), GamePause, LevelManager
+// Attach to: added at runtime to the BattleManager object of each fight scene
+
+using System;
+using System.Collections;
+using StrikeFit.ColorFx;
+using StrikeFit.Superpower;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+public class SuperpowerController : MonoBehaviour
+{
+    public enum Power { None, PowerStrike, ShockwaveBlast, UltimateFury }
+
+    public static SuperpowerController Instance { get; private set; }
+
+    public readonly SuperpowerMeter Meter = new SuperpowerMeter();
+    public Power LevelPower { get; private set; } = Power.None;
+    public bool StrikeArmed { get; private set; }
+    public bool FuryActive { get; private set; }
+    public bool BlastRunning { get; private set; }
+    public float FuryRemaining => FuryActive ? Mathf.Max(0f, furyEndsAt - Time.time) : 0f;
+    public bool Running => StrikeArmed || FuryActive || BlastRunning;
+    /// <summary>Hits that carried a power this fight (Power Strike blow, Fury hits), and the blasts that reached the monster.</summary>
+    public int PoweredHits { get; private set; }
+    public int BlastsLanded { get; private set; }
+    public float PowerDamage { get; private set; }
+    public int ReadyCount { get; private set; }
+    public SuperpowerFx Fx => fx;
+
+    /// <summary>Fired when a power starts (the HUD and tests listen).</summary>
+    public event Action<Power> Activated;
+
+    SuperpowerConfig cfg;
+    BattleManager bm;
+    CombatFeedback feedback;
+    SuperpowerFx fx;
+    AudioSource sfx;
+    AudioClip chime;
+    ChargeRules rules;
+    float furyEndsAt;
+    bool wasReady;
+    MonsterAI pendingStagger;
+    float pendingStaggerSeconds, staggerGiveUp;
+    HitDetection poweredSource;
+    int poweredFrame = -1;
+    MonsterController furyMonster;
+
+    // ───────────────────────── install ─────────────────────────
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Hook()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        SceneManager.sceneLoaded += OnSceneLoaded;
+        OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
+    }
+
+    static void OnSceneLoaded(Scene s, LoadSceneMode mode)
+    {
+        var b = FindAnyObjectByType<BattleManager>();
+        if (b != null && b.GetComponent<SuperpowerController>() == null) b.gameObject.AddComponent<SuperpowerController>();
+    }
+
+    public static string NameOf(Power p)
+    {
+        switch (p)
+        {
+            case Power.PowerStrike: return "POWER STRIKE";
+            case Power.ShockwaveBlast: return "SHOCKWAVE BLAST";
+            case Power.UltimateFury: return "ULTIMATE FURY";
+            default: return "";
+        }
+    }
+
+    public Color ColorOf(Power p)
+    {
+        var c = cfg != null ? cfg : SuperpowerConfig.Get();
+        switch (p)
+        {
+            case Power.ShockwaveBlast: return c.blastColor;
+            case Power.UltimateFury: return c.furyColor;
+            default: return c.strikeColor;
+        }
+    }
+
+    /// <summary>The button prompt the HUD shows ("A", "X" or "A / X").</summary>
+    public string ButtonLabel
+    {
+        get
+        {
+            var b = (cfg != null ? cfg : SuperpowerConfig.Get()).button;
+            return b == SuperpowerConfig.PowerButton.AOnly ? "A" : b == SuperpowerConfig.PowerButton.XOnly ? "X" : "A / X";
+        }
+    }
+
+    void Awake()
+    {
+        Instance = this;
+        cfg = SuperpowerConfig.Get();
+        bm = GetComponent<BattleManager>();
+        sfx = gameObject.AddComponent<AudioSource>();
+        sfx.playOnAwake = false;
+        sfx.spatialBlend = 0f;
+        fx = SuperpowerFx.Create(transform, cfg.fxMaterial);
+        chime = cfg.readyClip != null ? cfg.readyClip : MakeChime();
+        LevelPower = PowerForLevel();
+    }
+
+    void OnEnable()
+    {
+        if (bm != null) { bm.OnBattleStarted += Begin; bm.OnVictory += OnFightOver; bm.OnDefeat += OnFightOver; }
+        HitDetection.HitLanded += OnHit;
+        HitDetection.WeaponClashed += OnClash;
+        HitDetection.OutgoingDamage = ModifyHit;
+    }
+
+    void OnDisable()
+    {
+        if (bm != null) { bm.OnBattleStarted -= Begin; bm.OnVictory -= OnFightOver; bm.OnDefeat -= OnFightOver; }
+        HitDetection.HitLanded -= OnHit;
+        HitDetection.WeaponClashed -= OnClash;
+        if (HitDetection.OutgoingDamage == (Func<HitDetection, MonsterController, Vector3, float, float>)ModifyHit) HitDetection.OutgoingDamage = null;
+        StopEverything();
+    }
+
+    void OnDestroy() { if (Instance == this) Instance = null; }
+
+    void Start() { feedback = FindAnyObjectByType<CombatFeedback>(); }
+
+    static Power PowerForLevel()
+    {
+        var lm = LevelManager.Instance != null ? LevelManager.Instance : FindAnyObjectByType<LevelManager>();
+        var level = lm != null ? lm.currentLevel : DifficultyLevel.Easy;
+        switch (level)
+        {
+            case DifficultyLevel.Medium: return Power.ShockwaveBlast;
+            case DifficultyLevel.Hard: return Power.UltimateFury;
+            default: return Power.PowerStrike;
+        }
+    }
+
+    // ───────────────────────── fight ─────────────────────────
+    void Begin()
+    {
+        StopEverything();
+        Meter.Reset();
+        LevelPower = PowerForLevel();
+        rules = cfg.charge;
+        var lm = LevelManager.Instance;
+        rules.scale = cfg.ScaleFor(lm != null ? lm.currentLevel : DifficultyLevel.Easy);
+        PoweredHits = 0; BlastsLanded = 0; PowerDamage = 0f; ReadyCount = 0;
+        wasReady = false;
+    }
+
+    void OnFightOver(int score) => StopEverything();
+
+    void StopEverything()
+    {
+        if (FuryActive) EndFury(false);
+        StrikeArmed = false;
+        BlastRunning = false;
+        pendingStagger = null;
+        StopAllCoroutines();
+        PlayerWeaponGlow.ClearPower();
+        if (fx != null) fx.SetAura(false, Color.white, 0f);
+        Meter.Release();
+    }
+
+    bool FightOn => cfg.enabledInFights && bm != null && bm.IsBattleActive;
+
+    void Update()
+    {
+        if (!FightOn) return;
+
+        if (Meter.Ready != wasReady)
+        {
+            wasReady = Meter.Ready;
+            if (wasReady) OnReady();
+        }
+
+        if (ButtonPressed()) TryActivate();
+
+        if (FuryActive && Time.time >= furyEndsAt) EndFury(true);
+        TryStagger();
+    }
+
+    bool ButtonPressed()
+    {
+        var b = cfg.button;
+        bool right = b != SuperpowerConfig.PowerButton.XOnly && ControllerInput.Down(Pad.One, OVRInput.Controller.RTouch);
+        bool left = b != SuperpowerConfig.PowerButton.AOnly && ControllerInput.Down(Pad.One, OVRInput.Controller.LTouch);
+        return right || left;
+    }
+
+    /// <summary>Spend a full meter on this level's power. False (and nothing happens) unless the meter is full, the fight is running,
+    /// the game is not paused and the lockout has passed.</summary>
+    public bool TryActivate()
+    {
+        if (!FightOn) return false;
+        if (!Meter.TryActivate(bm.IsBattleActive, GamePause.IsPaused, Time.time, cfg.lockoutSeconds)) return false;
+        wasReady = false;
+        switch (LevelPower)
+        {
+            case Power.ShockwaveBlast: StartCoroutine(Blast()); break;
+            case Power.UltimateFury: StartFury(); break;
+            default: ArmStrike(); break;
+        }
+        Activated?.Invoke(LevelPower);
+        return true;
+    }
+
+    void OnReady()
+    {
+        ReadyCount++;
+        Play(chime, 0.8f);
+        // two short taps on both controllers: "ready", distinct from any hit pulse
+        if (feedback != null) StartCoroutine(DoubleTap());
+        PlayerWeaponGlow.SetPower(ColorOf(LevelPower), 0.9f, LayerCurve.Pulse, 1.4f);
+        PlayerViewHud.Announce(NameOf(LevelPower) + " READY  ·  PRESS " + ButtonLabel, ColorOf(LevelPower), 2.2f);
+    }
+
+    IEnumerator DoubleTap()
+    {
+        feedback.PulseBoth(cfg.readyHaptic, 0.06f, "power ready");
+        yield return new WaitForSeconds(0.14f);
+        if (feedback != null) feedback.PulseBoth(cfg.readyHaptic, 0.06f, "power ready");
+    }
+
+    // ───────────────────────── charge ─────────────────────────
+    void OnHit(HitDetection source, float speed, bool defended)
+    {
+        if (!FightOn) return;
+        if (source == poweredSource && Time.frameCount == poweredFrame) return;   // the power's own hit does not pay for the next one
+        var xp = XPManager.Instance;
+        var tier = TierOf(xp != null ? xp.GetSwingTier(speed) : null, speed);
+        Meter.AddHit(rules, tier, defended, xp != null ? xp.CurrentCombo : 1, Time.time);
+    }
+
+    // Meeting the monster's weapon with your own swing (a parry) is skill too: a small charge, rate-limited and capped by the meter
+    // rules. A weapon that was only held in the way does not count: the same minimum swing speed as the perfect clash.
+    void OnClash(HitDetection source, float speed)
+    {
+        if (!FightOn) return;
+        float min = PlayerCombat.Instance != null ? PlayerCombat.Instance.minSwingVelocity : 1.2f;
+        if (speed < min) return;
+        Meter.AddClash(rules, Time.time);
+    }
+
+    static SwingTier TierOf(string name, float speed)
+    {
+        if (string.IsNullOrEmpty(name)) return speed >= 5f ? SwingTier.Full : speed >= 3f ? SwingTier.Medium : speed >= 1.5f ? SwingTier.Light : SwingTier.Tap;
+        switch (name[0])
+        {
+            case 'F': return SwingTier.Full;
+            case 'M': return SwingTier.Medium;
+            case 'L': return SwingTier.Light;
+            default: return SwingTier.Tap;
+        }
+    }
+
+    // ───────────────────────── powered hits (HitDetection.OutgoingDamage) ─────────────────────────
+    float ModifyHit(HitDetection source, MonsterController monster, Vector3 point, float damage)
+    {
+        if (!FightOn || monster == null) return damage;
+        if (StrikeArmed) return StrikeLands(source, monster, point, damage);
+        if (FuryActive) return FuryHit(source, monster, point, damage);
+        return damage;
+    }
+
+    void MarkPowered(HitDetection source) { poweredSource = source; poweredFrame = Time.frameCount; PoweredHits++; }
+
+    // ───────────────────────── Level 1 · Power Strike ─────────────────────────
+    void ArmStrike()
+    {
+        StrikeArmed = true;
+        var c = cfg.strikeColor;
+        PlayerWeaponGlow.SetPower(c, 1.6f, LayerCurve.Pulse, 3f);
+        fx.SetAura(true, c, 60f);
+        Play(cfg.strikeArmClip, 0.9f);
+        if (feedback != null) feedback.PulseBoth(cfg.activateHaptic, cfg.activateHapticSeconds, 0.25f, 0.25f, 0.6f, "power strike armed");
+        PlayerViewHud.Announce("POWER STRIKE ARMED  ·  LAND A HIT", c, 2.4f);
+    }
+
+    float StrikeLands(HitDetection source, MonsterController monster, Vector3 point, float damage)
+    {
+        StrikeArmed = false;
+        MarkPowered(source);
+        var ai = monster.GetComponent<MonsterAI>();
+        bool broke = false;
+        if (cfg.strikeBreaksGuard && monster.WouldBlock(point))
+        {
+            var def = monster.GetComponent<MonsterDefense>();
+            broke = def != null && def.ForceGuardBreak();
+            if (!broke && ai != null) ai.CancelGuard();
+        }
+        float boosted = damage * cfg.strikeDamageMultiplier;
+        PowerDamage += boosted;
+        var c = cfg.strikeColor;
+        Vector3 toMonster = monster.transform.position - HeadPos; toMonster.y = 0f;
+        fx.Ring(point, -toMonster, cfg.strikeRingRadius, 0.45f, c, 0.06f);
+        fx.Ring(point, -toMonster, cfg.strikeRingRadius * 0.6f, 0.35f, Color.white, 0.03f, 0.05f);
+        fx.Burst(point, c, 70, 5f);
+        Play(cfg.strikeImpactClip, 1f);
+        if (feedback != null) feedback.PulseBoth(cfg.impactHaptic, 0.14f, 0.4f, 0.35f, 0.5f, "power strike");
+        if (CombatUIController.Instance != null)
+            CombatUIController.Instance.ShowCallout(point + Vector3.up * 0.75f, "POWER STRIKE!", CombatUIController.DamageStyle.FullPower);
+        if (!broke && ai != null) RequestStagger(ai, cfg.strikeStaggerSeconds);
+        PlayerWeaponGlow.ClearPower();
+        fx.SetAura(false, c, 0f);
+        Meter.Release();
+        return boosted;
+    }
+
+    // ───────────────────────── Level 2 · Shockwave Blast ─────────────────────────
+    IEnumerator Blast()
+    {
+        BlastRunning = true;
+        var c = cfg.blastColor;
+        Vector3 headPos = HeadPos;
+        Vector3 centre = headPos; centre.y = Mathf.Max(0.35f, headPos.y - 0.6f);   // waist height
+        fx.Ring(centre, Vector3.up, cfg.blastRadius, cfg.blastExpandSeconds, c, 0.12f);
+        fx.Ring(centre + Vector3.up * 0.25f, Vector3.up, cfg.blastRadius * 0.85f, cfg.blastExpandSeconds * 1.2f, Color.white, 0.05f, 0.08f);
+        fx.Ring(centre - Vector3.up * 0.3f, Vector3.up, cfg.blastRadius * 0.95f, cfg.blastExpandSeconds * 1.1f, c, 0.07f, 0.16f);
+        fx.Burst(centre + HeadFwd * 0.4f, c, 50, 4f);
+        Play(cfg.blastClip, 1f);
+        if (feedback != null) feedback.PulseBoth(cfg.impactHaptic, 0.2f, 0.35f, 0.4f, 0.45f, "shockwave blast");
+        PlayerViewHud.Announce("SHOCKWAVE BLAST", c, 1.6f);
+
+        var monster = bm != null ? bm.ActiveMonster : null;
+        if (monster != null && monster.isAlive)
+        {
+            Vector3 flat = monster.transform.position - centre; flat.y = 0f;
+            float dist = flat.magnitude;
+            if (dist <= cfg.blastRadius)
+            {
+                // the damage lands when the wave reaches the monster
+                float arrive = cfg.blastExpandSeconds * Mathf.Clamp01(dist / Mathf.Max(0.1f, cfg.blastRadius));
+                yield return new WaitForSeconds(arrive);
+                if (monster != null && monster.isAlive && FightOn) HitWithBlast(monster, c);
+            }
+        }
+        yield return new WaitForSeconds(0.25f);
+        BlastRunning = false;
+        Meter.Release();
+    }
+
+    void HitWithBlast(MonsterController monster, Color c)
+    {
+        var ai = monster.GetComponent<MonsterAI>();
+        var def = monster.GetComponent<MonsterDefense>();
+        bool broke = ai != null && ai.IsDefending && def != null && def.ForceGuardBreak();
+        if (!broke && ai != null && ai.IsDefending) ai.CancelGuard();
+        var hp = monster.GetComponent<MonsterHealth>();
+        float max = hp != null ? hp.maxHealth : 500f;
+        Vector3 chest = monster.transform.position + Vector3.up * 1.3f;
+        monster.OnTakeDamage(max * cfg.blastDamageFraction, chest, float.PositiveInfinity, false);
+        float dealt = monster.LastDamageTaken;
+        PowerDamage += dealt;
+        BlastsLanded++;
+        if (bm != null) bm.RegisterAbilityDamage(dealt);
+        monster.HoldAttacksFor(cfg.blastDeferAttackSeconds);
+        if (!broke && ai != null) RequestStagger(ai, cfg.blastStaggerSeconds);
+        fx.Burst(chest, c, 60, 4.5f);
+        fx.Ring(chest, chest - HeadPos, 1.1f, 0.4f, Color.white, 0.05f);
+        if (CombatUIController.Instance != null)
+            CombatUIController.Instance.ShowCallout(chest + Vector3.up * 0.6f, "SHOCKWAVE!", CombatUIController.DamageStyle.FullPower);
+    }
+
+    // ───────────────────────── Level 3 · Ultimate Fury ─────────────────────────
+    void StartFury()
+    {
+        FuryActive = true;
+        furyEndsAt = Time.time + cfg.furySeconds;
+        var c = cfg.furyColor;
+        furyMonster = bm != null ? bm.ActiveMonster : null;
+        if (furyMonster != null) furyMonster.burstAllowanceScale = Mathf.Max(1f, cfg.furyBurstAllowance);
+        PlayerWeaponGlow.SetPower(c, 2.2f, LayerCurve.Hold);
+        fx.SetAura(true, c, 110f);
+        Vector3 headPos = HeadPos;
+        Vector3 floor = headPos; floor.y = 0.05f;
+        fx.Ring(floor, Vector3.up, 1.6f, 0.6f, c, 0.1f);
+        fx.Ring(floor + Vector3.up * 0.9f, Vector3.up, 1.2f, 0.7f, Color.white, 0.05f, 0.1f);
+        fx.Burst(headPos + HeadFwd * 0.5f - Vector3.up * 0.4f, c, 80, 3.5f);
+        Play(cfg.furyStartClip, 1f);
+        if (feedback != null) feedback.PulseBoth(cfg.activateHaptic, 0.3f, 0.3f, 0.6f, 0.4f, "ultimate fury");
+        PlayerViewHud.Announce("ULTIMATE FURY", c, 1.8f);
+    }
+
+    float FuryHit(HitDetection source, MonsterController monster, Vector3 point, float damage)
+    {
+        MarkPowered(source);
+        float boosted = damage * cfg.furyDamageMultiplier;
+        PowerDamage += boosted;
+        var c = cfg.furyColor;
+        Vector3 toMonster = monster.transform.position - HeadPos; toMonster.y = 0f;
+        fx.Ring(point, -toMonster, 0.7f, 0.3f, c, 0.045f);
+        fx.Burst(point, c, 26, 4f);
+        Play(cfg.furyHitClip, 0.55f);
+        return boosted;
+    }
+
+    void EndFury(bool announce)
+    {
+        FuryActive = false;
+        if (furyMonster != null) furyMonster.burstAllowanceScale = 1f;
+        furyMonster = null;
+        PlayerWeaponGlow.ClearPower();
+        if (fx != null) fx.SetAura(false, cfg.furyColor, 0f);
+        if (announce)
+        {
+            if (feedback != null) feedback.PulseBoth(0.35f, 0.08f, 0.15f, 0.3f, 0.4f, "fury ends");
+            PlayerViewHud.Announce("FURY SPENT", new Color(1f, 1f, 1f, 0.8f), 1.2f);
+        }
+        Meter.Release();
+    }
+
+    // ───────────────────────── shared ─────────────────────────
+    void RequestStagger(MonsterAI ai, float seconds)
+    {
+        if (seconds <= 0f || ai == null) return;
+        pendingStagger = ai; pendingStaggerSeconds = seconds; staggerGiveUp = Time.time + 2.5f;
+        TryStagger();
+    }
+
+    // As the perfect-clash stagger: wait until the attack that was running has finished, so a swing is never cut mid-way.
+    void TryStagger()
+    {
+        var ai = pendingStagger;
+        if (ai == null) return;
+        if (!FightOn || Time.time > staggerGiveUp) { pendingStagger = null; return; }
+        var c = ai.GetComponent<MonsterController>();
+        if (c == null || !c.isAlive) { pendingStagger = null; return; }
+        if (ai.CurrentAttack != null || ai.IsStaggered) return;
+        pendingStagger = null;
+        ai.BeginStagger(pendingStaggerSeconds, 0.6f, ColorOf(LevelPower), 0.15f);
+    }
+
+    static Transform Head()
+    {
+        var cam = Camera.main;
+        if (cam != null) return cam.transform;
+        var rig = FindAnyObjectByType<OVRCameraRig>();
+        return rig != null && rig.centerEyeAnchor != null ? rig.centerEyeAnchor : null;
+    }
+
+    Vector3 HeadPos { get { var h = Head(); return h != null ? h.position : transform.position + Vector3.up * 1.6f; } }
+    Vector3 HeadFwd { get { var h = Head(); return h != null ? h.forward : Vector3.forward; } }
+
+    void Play(AudioClip clip, float volume)
+    {
+        if (clip == null || sfx == null) return;
+        sfx.PlayOneShot(clip, volume * cfg.volume);
+    }
+
+    // A short two-note rising chime (generated, so it can never be mistaken for a monster sound already in the game).
+    static AudioClip MakeChime()
+    {
+        const int rate = 44100;
+        int n = Mathf.RoundToInt(rate * 0.42f);
+        var data = new float[n];
+        for (int i = 0; i < n; i++)
+        {
+            float t = i / (float)rate;
+            bool second = t >= 0.13f;
+            float f = second ? 1174.66f : 783.99f;
+            float local = second ? t - 0.13f : t;
+            float env = Mathf.Min(1f, local / 0.006f) * Mathf.Exp(-local * (second ? 7f : 14f));
+            data[i] = env * 0.32f * (Mathf.Sin(2f * Mathf.PI * f * t) + 0.35f * Mathf.Sin(4f * Mathf.PI * f * t));
+        }
+        var clip = AudioClip.Create("SuperpowerReady", n, 1, rate, false);
+        clip.SetData(data, 0);
+        return clip;
+    }
+}

@@ -1845,10 +1845,21 @@ MonoBehaviour:
   playerTag: Player
   useHeadTarget: 1
   thinkInterval: 0.2
-  approachHysteresis: 0
+  approachHysteresis: 0.1
   stopDistance: 1.6
   facePlayer: 1
   canMove: 1
+  runBeyondRange: 1
+  runMultiplier: 1.8
+  chaseAcceleration: 2.2
+  chaseDeceleration: 3.5
+  arriveDistance: 0.4
+  maxWalkAngle: 60
+  walkFullAngle: 25
+  obstacleLayers:
+    serializedVersion: 2
+    m_Bits: 1
+  obstacleRadius: 0.35
   attackHitDelay: 0.9
   attackRecoverDelay: 0.6
   minAttackCooldown: 3
@@ -2272,7 +2283,7 @@ MonoBehaviour:
   handClearance: 0.35
   weaponClearance: 0
   weaponHeadClearance: 0
-  maxPushSpeed: 0
+  maxPushSpeed: 4
   iterations: 4
 --- !u!114 &6213180570981922906
 MonoBehaviour:

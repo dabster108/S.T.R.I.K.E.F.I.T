@@ -24,6 +24,9 @@ public class HitDetection : MonoBehaviour
     public static event Action<HitDetection, float, bool> HitLanded;
     /// <summary>The weapon touched the monster below the minimum speed. Args: source, speed, minimum.</summary>
     public static event Action<HitDetection, float, float> SwingTooSlow;
+    /// <summary>Superpowers (SuperpowerController): may scale a landed body hit's damage, and may break the monster's guard first,
+    /// before the block decision is made. Null = no change. Args: this weapon, monster, hit point, damage; returns the damage.</summary>
+    public static Func<HitDetection, MonsterController, Vector3, float, float> OutgoingDamage;
     /// <summary>The weapon struck the monster's weapon (parry / clash). Args: source, speed.</summary>
     public static event Action<HitDetection, float> WeaponClashed;
 
@@ -629,6 +632,8 @@ public class HitDetection : MonoBehaviour
         stayArmed = false;
         contactTarget = monster; lastTouchTime = Time.time; lastContactBody = true;
         if (fromSweep) SweepBodyContacts++; else TriggerBodyContacts++;
+
+        if (OutgoingDamage != null) damage = OutgoingDamage(this, monster, hitPoint, damage);
 
         var monsterAi = monster.GetComponent<MonsterAI>();
         // Same decision the monster makes: guarding AND the raised guard covers where this hit landed (zone guard).

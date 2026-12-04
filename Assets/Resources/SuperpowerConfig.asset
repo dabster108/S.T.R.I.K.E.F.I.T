@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 937c44c0581174a79a45091741b06c61, type: 3}
+  m_Name: SuperpowerConfig
+  m_EditorClassIdentifier: Assembly-CSharp::SuperpowerConfig
+  enabledInFights: 1
+  charge:
+    tap: 0
+    light: 0.065
+    medium: 0.095
+    full: 0.125
+    blockedMultiplier: 0.5
+    comboStepBonus: 0.01
+    comboBonusCap: 8
+    minSecondsBetweenCharges: 0.12
+    clash: 0.03
+    minSecondsBetweenClashCharges: 1.2
+    clashMaxCharge: 0.5
+    scale: 1
+  levelChargeScale: {x: 1, y: 1, z: 0.7}
+  button: 0
+  lockoutSeconds: 1
+  strikeDamageMultiplier: 2.5
+  strikeBreaksGuard: 1
+  strikeStaggerSeconds: 1.1
+  strikeRingRadius: 1.4
+  strikeColor: {r: 1, g: 0.74, b: 0.2, a: 1}
+  blastRadius: 4.5
+  blastDamageFraction: 0.08
+  blastStaggerSeconds: 1.4
+  blastDeferAttackSeconds: 2.5
+  blastExpandSeconds: 0.55
+  blastColor: {r: 0.3, g: 0.85, b: 1, a: 1}
+  furySeconds: 8
+  furyDamageMultiplier: 1.75
+  furyBurstAllowance: 1.75
+  furyColor: {r: 1, g: 0.23, b: 0.11, a: 1}
+  readyClip: {fileID: 0}
+  strikeArmClip: {fileID: 8300000, guid: dd2135b44acba4afcaead797bb815061, type: 3}
+  strikeImpactClip: {fileID: 8300000, guid: 74c677fd9a83e4f70b2ecf6f7710c3ea, type: 3}
+  blastClip: {fileID: 8300000, guid: 41dc974077cba4d23816ded68a2a4866, type: 3}
+  furyStartClip: {fileID: 8300000, guid: 37f035f19f96147c5a8ee49476309659, type: 3}
+  furyHitClip: {fileID: 8300000, guid: d4a6df351c6a24bf69655c4dbf7710ed, type: 3}
+  volume: 0.9
+  readyHaptic: 0.45
+  activateHaptic: 0.9
+  activateHapticSeconds: 0.18
+  impactHaptic: 1
+  fxMaterial: {fileID: 2100000, guid: 26ad0f753a3634302a7821bfc535cbf1, type: 2}

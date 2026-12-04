@@ -136,6 +136,57 @@ public class MonsterAI : MonoBehaviour
     public bool facePlayer = true;
     public bool canMove = true;
 
+    [Header("Chase (every level: follows the player around the arena)")]
+    [Tooltip("Runs (walk speed x runMultiplier) while the player is more than this far beyond attackRange; walks closer in.")]
+    public float runBeyondRange = 1.0f;
+    public float runMultiplier = 1.8f;
+    [Tooltip("Speed change (m/s per second) when speeding up / slowing down: no instant starts or stops.")]
+    public float chaseAcceleration = 2.2f;
+    public float chaseDeceleration = 3.5f;
+    [Tooltip("Slows over this distance (m) before attackRange, so it arrives instead of stopping dead.")]
+    public float arriveDistance = 0.4f;
+    [Tooltip("No forward step while the monster faces more than this (deg) away from the player: it turns first (MonsterDefense " +
+             "owns the turn), so it never walks sideways or backwards. Full speed under walkFullAngle.")]
+    public float maxWalkAngle = 60f;
+    public float walkFullAngle = 25f;
+    [Tooltip("Stops before walls and props (static colliders on these layers, checked with a sphere this wide at chest height).")]
+    public LayerMask obstacleLayers = 1;   // Default
+    public float obstacleRadius = 0.35f;
+
+    [Header("Face to face (every level: fights in front of the player's view)")]
+    [Tooltip("While chasing from more than this far off the player's front (deg, PlayerFacing), it heads for a point stepped round " +
+             "toward the front (at most frontStepDegrees at a time), so it arrives in front and never walks through the player.")]
+    public float frontChaseAngle = 35f;
+    public float frontStepDegrees = 60f;
+    [Tooltip("No attack starts while the monster faces more than this away from the player (deg): it turns first.")]
+    public float attackFacingLimit = 30f;
+    [Tooltip("More than this far off the player's front (deg), an attack waits for the monster to step round first, for at most " +
+             "maxFrontWait seconds (then it attacks anyway, so turning away is not a way to stop the monster attacking).")]
+    public float attackFrontLimit = 30f;
+    public float maxFrontWait = 2.5f;
+
+    /// <summary>Ground speed this frame (m/s) and whether it is running: MonsterGait drives the legs from it.</summary>
+    public float LocomotionSpeed { get; private set; }
+    public bool LocomotionRunning { get; private set; }
+    /// <summary>Walking or running after the player (out of reach). MonsterDefense pauses its side-step recentring meanwhile.</summary>
+    public bool IsChasing => walking && chaseSpeed > 0.01f;
+    /// <summary>Diagnostics: the collider that last stopped the chase (null when clear) and the facing error (deg) to the player.</summary>
+    public Collider ChaseBlockedBy { get; private set; }
+    public float ChaseFacingError { get; private set; }
+    /// <summary>Where the monster should face now: the chase goal while it walks round to the front from far, otherwise the player.
+    /// MonsterDefense turns toward it.</summary>
+    public Vector3 FacePoint { get; private set; }
+    /// <summary>Degrees from the player's front (+ right): where the monster stands in the player's view.</summary>
+    public float FrontAngle { get; private set; }
+    /// <summary>Attacks held back this fight while the monster was facing away (AttacksHeldForFacing) or off the front (AttacksHeldForFront).</summary>
+    public int AttacksHeldForFacing { get; private set; }
+    public int AttacksHeldForFront { get; private set; }
+    float offFrontSince = -1f;
+    /// <summary>Walk speed for this monster (m/s): the gait scales its stride against it.</summary>
+    public float WalkSpeed => controller != null ? controller.moveSpeed * aggression : 0f;
+    float chaseSpeed;
+    readonly RaycastHit[] obstacleHits = new RaycastHit[8];
+
     [Header("Attack Timing — Telegraph Window")]
     [Tooltip("Delay after BeginAttack (wind-up anim) BEFORE damage lands. " +
              "This is the player's reaction/block window. Level 1: long & telegraphed.")]
@@ -443,6 +494,9 @@ public class MonsterAI : MonoBehaviour
     void Start()
     {
         ResolvePlayerTarget();
+        // Legs move while it chases (procedural, on top of whatever the Animator plays): humanoid rigs only.
+        var a = Anim != null ? Anim.animator : GetComponentInChildren<Animator>();
+        if (a != null && a.isHuman && GetComponent<MonsterGait>() == null) gameObject.AddComponent<MonsterGait>();
     }
 
     public void ApplyDifficulty(DifficultyParams p)
@@ -504,7 +558,7 @@ public class MonsterAI : MonoBehaviour
         if (facePlayer && (defense == null || !defense.turnToFacePlayer))
             FaceTarget();
 
-        if (dist > controller.attackRange && UsesAttackTable && HasRangedRows && controller.CanAttack())
+        if (dist > controller.attackRange && UsesAttackTable && HasRangedRows && controller.CanAttack() && ReadyToStrike(false))
         {
             UpdateTableCooldown();
             var ranged = ChooseRanged(dist);
@@ -526,7 +580,7 @@ public class MonsterAI : MonoBehaviour
                 UpdateTableCooldown();
                 // Level 3 Expert (advisor): may hold a due attack a capped moment, or swap the pick for a row that covers where the
                 // player is going. Without an advisor this is the old path.
-                if (controller.CanAttack() && (advisor == null || !advisor.HoldAttack()))
+                if (controller.CanAttack() && ReadyToStrike(true) && (advisor == null || !advisor.HoldAttack()))
                 {
                     var chosen = ChooseFromTable();
                     if (advisor != null && chosen != null) chosen = advisor.Advise(chosen) ?? chosen;
@@ -534,15 +588,28 @@ public class MonsterAI : MonoBehaviour
                         StartCoroutine(TableAttackRoutine(chosen));
                 }
             }
-            else if (controller.CanAttack())
+            else if (controller.CanAttack() && ReadyToStrike(true))
             {
                 StartCoroutine(AttackRoutine(ChooseAttackPattern()));
             }
         }
-        else if (canMove)
-        {
-            MoveToward(playerTarget.position, dist);
-        }
+        // Out of reach: LateUpdate chases (every frame, eased); the old once-per-think step on top of it made the walk jerk.
+    }
+
+    /// <summary>An attack may start: the monster faces the player (within attackFacingLimit) and, for a melee attack, stands in front
+    /// of the player (within attackFrontLimit) or has waited maxFrontWait for its step round.</summary>
+    bool ReadyToStrike(bool melee)
+    {
+        if (playerTarget == null) return true;
+        Vector3 to = playerTarget.position - transform.position; to.y = 0f;
+        Vector3 fwd = transform.forward; fwd.y = 0f;
+        if (to.sqrMagnitude > 1e-4f && Vector3.Angle(fwd, to) > attackFacingLimit) { AttacksHeldForFacing++; return false; }
+        if (!melee || !PlayerFacing.Valid) return true;
+        if (Mathf.Abs(FrontAngle) <= attackFrontLimit) { offFrontSince = -1f; return true; }
+        if (offFrontSince < 0f) offFrontSince = Time.time;
+        if (Time.time - offFrontSince >= maxFrontWait) return true;
+        AttacksHeldForFront++;
+        return false;
     }
 
     /// <summary>Legacy: 3D distance to rig root. Head-target mode: horizontal distance to the headset.</summary>
@@ -564,36 +631,98 @@ public class MonsterAI : MonoBehaviour
         transform.rotation = Quaternion.Slerp(transform.rotation, look, Time.deltaTime * 5f * aggression);
     }
 
-    void MoveToward(Vector3 destination, float dist)
-    {
-        if (dist <= stopDistance) return;
-        Vector3 dir = (destination - transform.position);
-        dir.y = 0f;
-        transform.position += dir.normalized * controller.moveSpeed * aggression * Time.deltaTime;
-        idleSince = Time.time;
-    }
-
     void LateUpdate()
     {
         if (GamePause.IsPaused) return;
-        if (controller == null || !controller.isAlive || busy || holdActions || !canMove) return;
-        if (playerTarget == null) return;
-        if (BattleManager.Instance != null && !BattleManager.Instance.IsBattleActive) return;
+        PlayerFacing.Tick();
+        if (playerTarget != null) { FacePoint = playerTarget.position; FrontAngle = PlayerFacing.Valid ? PlayerFacing.AngleFromFront(transform.position) : 0f; }
+        bool free = controller != null && controller.isAlive && !busy && !holdActions && canMove && playerTarget != null &&
+                    !controller.isAttacking && (BattleManager.Instance == null || BattleManager.Instance.IsBattleActive);
+        if (!free)
+        {
+            // An attack, a guard, a stagger or the entrance owns the body: stop at once (it was not walking during those before).
+            chaseSpeed = 0f; walking = false;
+            LocomotionSpeed = 0f; LocomotionRunning = false;
+            return;
+        }
 
         float dist = DistanceToTarget();
         // With a hysteresis band the walk starts beyond attackRange + band and ends inside attackRange; without one (0) it is the old test.
         float start = controller.attackRange + approachHysteresis;
         bool walk = dist > stopDistance && (walking ? dist > controller.attackRange : dist > start);
         walking = walk;
-        if (walk)
+
+        // Far and off to the player's side / behind: head for a point stepped round toward the player's front (never through them),
+        // and face where it is going; close in, it faces the player (MonsterDefense's recentring does the last bit of the step round).
+        Vector3 goal = playerTarget.position;
+        if (walk && PlayerFacing.Valid && Mathf.Abs(FrontAngle) > frontChaseAngle && dist > controller.attackRange + 0.3f)
         {
-            Vector3 dir = playerTarget.position - transform.position;
-            dir.y = 0f;
-            transform.position += dir.normalized * controller.moveSpeed * aggression * Time.deltaTime;
+            float a = StrikeFit.Defense.FacingMath.StepTowardFront(FrontAngle, frontStepDegrees);
+            goal = PlayerFacing.PointAround(a, controller.attackRange * 0.95f, transform.position.y);
+            if (dist > controller.attackRange + 0.6f) FacePoint = goal;
+        }
+        Vector3 dir = goal - transform.position;
+        dir.y = 0f;
+        float target = 0f;
+        bool run = false;
+        if (walk && dir.sqrMagnitude > 1e-6f)
+        {
+            float beyond = dist - controller.attackRange;
+            run = beyond > runBeyondRange;
+            target = WalkSpeed * (run ? runMultiplier : 1f);
+            // arrive: slow over the last arriveDistance (never below a third, so it does reach its range)
+            if (arriveDistance > 0f) target *= Mathf.Lerp(0.35f, 1f, Mathf.Clamp01(beyond / arriveDistance));
+            // only forward: turn first, never step sideways or backwards
+            Vector3 fwd = transform.forward; fwd.y = 0f;
+            float angle = Vector3.Angle(fwd, dir);
+            ChaseFacingError = angle;
+            target *= 1f - Mathf.Clamp01((angle - walkFullAngle) / Mathf.Max(1f, maxWalkAngle - walkFullAngle));
+        }
+        float rate = target > chaseSpeed ? chaseAcceleration : chaseDeceleration;
+        chaseSpeed = Mathf.MoveTowards(chaseSpeed, target, rate * Time.deltaTime);
+
+        float moved = 0f;
+        if (chaseSpeed > 0.001f && dir.sqrMagnitude > 1e-6f)
+        {
+            Vector3 step = dir.normalized * (chaseSpeed * Time.deltaTime);
+            step = AvoidObstacles(step);
+            transform.position += step;
+            moved = step.magnitude;
             idleSince = Time.time; // walking is not standing still (IdleSlam requirement)
         }
+        LocomotionSpeed = Time.deltaTime > 0f ? moved / Time.deltaTime : 0f;
+        LocomotionRunning = run && LocomotionSpeed > WalkSpeed * 1.05f;
     }
     private bool walking;
+
+    /// <summary>A step the monster may take this frame (MonsterDefense's recentring uses it too): walls and props stop or deflect it.</summary>
+    public Vector3 SafeStep(Vector3 step) => AvoidObstacles(step);
+
+    // A wall or a prop ahead (static collider, not the player, not the monster itself): slide along it, or stop if it is straight ahead.
+    Vector3 AvoidObstacles(Vector3 step)
+    {
+        ChaseBlockedBy = null;
+        float len = step.magnitude;
+        if (len < 1e-6f || obstacleLayers.value == 0) return step;
+        Vector3 origin = transform.position + Vector3.up * 1.0f;
+        int n = Physics.SphereCastNonAlloc(origin, obstacleRadius, step / len, obstacleHits, len + 0.05f, obstacleLayers, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < n; i++)
+        {
+            var h = obstacleHits[i];
+            if (h.collider == null || h.distance <= 0f) continue;   // already overlapping at the start: do not lock in place
+            var root = h.collider.transform.root;
+            if (root == transform.root) continue;
+            if (playerTarget != null && h.collider.transform.IsChildOf(playerTarget.root)) continue;
+            if (h.collider.attachedRigidbody != null && !h.collider.attachedRigidbody.isKinematic) continue;   // loose props get pushed by physics
+            ChaseBlockedBy = h.collider;
+            Vector3 n2 = h.normal; n2.y = 0f;
+            if (n2.sqrMagnitude < 1e-6f) return Vector3.zero;
+            n2.Normalize();
+            Vector3 slide = step - Vector3.Dot(step, n2) * n2;   // along the wall
+            return slide.magnitude < len * 0.2f ? Vector3.zero : slide;
+        }
+        return step;
+    }
 
     /// <summary>
     /// Telegraphed attack: wind-up (telegraph) → hit frame → recovery.

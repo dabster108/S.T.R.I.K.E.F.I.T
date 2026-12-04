@@ -1,0 +1,384 @@
+// PlayerViewHud.cs
+// Purpose: The fight HUD where the player is actually looking. The combat canvas is fixed in the world 1.3 m ahead and 0.6 m above
+//          the eyes, tilted back: a player watching the monster (2.7 m tall at Level 3, 1.5 m away) had to look away from it to read
+//          their health, and the panel sat between them and the monster's upper body.
+//          This builds a second, small world-space canvas that tags along with the head: it sits belowGazeDegrees under wherever
+//          the player looks, distance metres away, and only turns after the gaze has moved more than deadZoneDegrees (then catches up
+//          smoothly), so it is steady during normal head movement and is never locked rigidly to the face.
+//          Moved onto it (the same objects, so CombatUIController keeps writing to them unchanged):
+//            centre   the superpower meter (ring + charge, READY prompt with the button, ARMED / FURY time while a power runs),
+//                     the combo above it, power announcements above that;
+//            left     your HP bar and number, stamina under it;
+//            right    the enemy HP bar and number (the guard meter attaches under it as before);
+//            bottom   score and time, small.
+//          Damage, XP, the estimated-kcal readout and the banners stay on the combat canvas (secondary). The HUD shows only while
+//          a fight runs and is not paused; the result screen and menus are untouched.
+// Dependencies: CombatUIController, BattleManager, SuperpowerController, GamePause, MenuUi
+// Attach to: added at runtime to the CombatUIController object of each fight scene
+
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+[DefaultExecutionOrder(200)]
+public class PlayerViewHud : MonoBehaviour
+{
+    public static PlayerViewHud Instance { get; private set; }
+
+    [Header("Placement")]
+    [Tooltip("Distance from the eyes (m). Comfortable reading distance on Quest is about 0.75 to 1.5 m.")]
+    public float distance = 1.0f;
+    [Tooltip("How far under the gaze the HUD sits (degrees): the lower-middle of the view.")]
+    public float belowGazeDegrees = 21f;
+    [Tooltip("The HUD does not move until the gaze has left it by this much (degrees).")]
+    public float deadZoneDegrees = 10f;
+    [Tooltip("How fast it catches up once it moves (1/s).")]
+    public float followSharpness = 5f;
+    [Tooltip("World size of one canvas unit (m).")]
+    public float unitScale = 0.0009f;
+    public bool enabledInFights = true;
+
+    const float W = 520f, H = 230f;   // about 0.47 m at 1 m: narrow enough to sit between the hands in a guard
+    static readonly Color Dim = new Color(1f, 1f, 1f, 0.7f);
+    static readonly Color PlateColor = new Color(0.02f, 0.02f, 0.03f, 0.42f);
+
+    CombatUIController ui;
+    BattleManager bm;
+    Canvas canvas;
+    CanvasGroup group;
+    RectTransform root;
+    Image ringBg, ringFill, ringGlow;
+    Text ringValue, powerName, powerPrompt, combo, announce, enemyLabel;
+    string shownAiTag;
+    CanvasGroup announceGroup;
+    Quaternion follow;
+    bool following, placed;
+    float shownCharge = -1f;
+    int shownKey = -1;
+    int shownCombo = -1;
+    float announceUntil;
+    float pulse;
+
+    public bool Visible => group != null && group.alpha > 0.5f;
+    /// <summary>Degrees between where the HUD is and where it wants to be (test / tuning readout).</summary>
+    public float FollowError { get; private set; }
+    public bool Following => following;
+    public Transform HudTransform => canvas != null ? canvas.transform : null;
+
+    // ───────────────────────── install ─────────────────────────
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Hook()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        SceneManager.sceneLoaded += OnSceneLoaded;
+        OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
+    }
+
+    static void OnSceneLoaded(Scene s, LoadSceneMode mode)
+    {
+        var c = FindAnyObjectByType<CombatUIController>();
+        if (c != null && FindAnyObjectByType<BattleManager>() != null && c.GetComponent<PlayerViewHud>() == null) c.gameObject.AddComponent<PlayerViewHud>();
+    }
+
+    /// <summary>A short line above the meter (power ready / armed / used). Latest wins.</summary>
+    public static void Announce(string text, Color color, float seconds)
+    {
+        var h = Instance;
+        if (h == null || h.announce == null) return;
+        h.announce.text = text;
+        h.announce.color = color;
+        h.announceUntil = Time.unscaledTime + seconds;
+        h.announceGroup.alpha = 1f;
+        h.announce.transform.localScale = Vector3.one * 1.15f;
+    }
+
+    void Awake()
+    {
+        Instance = this;
+        ui = GetComponent<CombatUIController>();
+        bm = FindAnyObjectByType<BattleManager>();
+    }
+
+    void OnDestroy() { if (Instance == this) Instance = null; }
+
+    void Start()
+    {
+        if (!enabledInFights || ui == null) return;
+        Build();
+    }
+
+    // ───────────────────────── layout ─────────────────────────
+    void Build()
+    {
+        var go = new GameObject("PlayerViewHud", typeof(RectTransform), typeof(Canvas), typeof(CanvasGroup));
+        canvas = go.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.WorldSpace;
+        canvas.worldCamera = Camera.main;
+        canvas.sortingOrder = 20;
+        group = go.GetComponent<CanvasGroup>();
+        group.alpha = 0f;
+        group.interactable = false;
+        group.blocksRaycasts = false;
+        root = (RectTransform)go.transform;
+        root.sizeDelta = new Vector2(W, H);
+        root.localScale = Vector3.one * unitScale;
+
+        // two quiet plates behind the bars, so the numbers read against a bright arena
+        const float X = 158f, BarW = 186f;
+        Plate(new Vector2(-X, -2f), new Vector2(BarW + 18f, 118f));
+        Plate(new Vector2(X, -2f), new Vector2(BarW + 18f, 118f));
+
+        // left: you
+        Small("YouLabel", "YOU", new Vector2(-X, 40f), BarW, TextAnchor.MiddleLeft, new Color(0.55f, 1f, 0.6f));
+        Move(ui.playerHealthSlider, new Vector2(-X, 12f), new Vector2(BarW, 22f));
+        MoveText(ui.playerHealthText, new Vector2(-X, 40f), new Vector2(BarW, 30f), 22, TextAnchor.MiddleRight);
+        Move(ui.staminaSlider, new Vector2(-X, -8f), new Vector2(BarW, 8f));
+        // right: the enemy
+        enemyLabel = Small("EnemyLabel", "ENEMY", new Vector2(X, 40f), BarW, TextAnchor.MiddleLeft, new Color(1f, 0.55f, 0.5f));
+        // Level 3 Expert: the tag gets its own label here instead of the end of the HP line (unreadable at this size)
+        ui.aiTagInHealthText = false;
+        ui.SetMonsterAiTag(ui.MonsterAiTag);
+        Move(ui.monsterHealthSlider, new Vector2(X, 12f), new Vector2(BarW, 22f));
+        MoveText(ui.monsterHealthText, new Vector2(X, -26f), new Vector2(BarW, 26f), 17, TextAnchor.MiddleRight);
+        // bottom row: score and time
+        MoveText(ui.scoreText, new Vector2(-X, -40f), new Vector2(BarW, 28f), 20, TextAnchor.MiddleLeft);
+        MoveText(ui.timerText, new Vector2(-X, -40f), new Vector2(BarW, 28f), 20, TextAnchor.MiddleRight);
+
+        // centre: the superpower meter, with the combo above it
+        var meter = MenuUi.Centred(root, "PowerMeter", new Vector2(0f, 6f), new Vector2(112f, 112f));
+        var sub = meter.gameObject.AddComponent<Canvas>();   // its own canvas: the ring redraws without rebuilding the bars
+        meter.gameObject.AddComponent<CanvasGroup>().blocksRaycasts = false;
+        sub.overrideSorting = false;
+        var ring = RingSprite();
+        ringGlow = Img(meter, "Glow", ring, new Vector2(132f, 132f), new Color(1f, 1f, 1f, 0f));
+        ringBg = Img(meter, "Track", ring, new Vector2(104f, 104f), new Color(1f, 1f, 1f, 0.16f));
+        ringFill = Img(meter, "Fill", ring, new Vector2(104f, 104f), Color.white);
+        ringFill.type = Image.Type.Filled;
+        ringFill.fillMethod = Image.FillMethod.Radial360;
+        ringFill.fillOrigin = (int)Image.Origin360.Top;
+        ringFill.fillClockwise = true;
+        ringFill.fillAmount = 0f;
+        ringValue = MenuUi.Label(meter, "Value", "", 28, Color.white, TextAnchor.MiddleCenter, new Vector2(0f, 6f), new Vector2(96f, 38f), FontStyle.Bold);
+        powerName = MenuUi.Label(meter, "Name", "", 12, Dim, TextAnchor.MiddleCenter, new Vector2(0f, -20f), new Vector2(84f, 18f), FontStyle.Bold);
+        powerName.resizeTextForBestFit = true; powerName.resizeTextMinSize = 9; powerName.resizeTextMaxSize = 12;
+        powerPrompt = MenuUi.Label(meter, "Prompt", "", 20, Color.white, TextAnchor.MiddleCenter, new Vector2(0f, -76f), new Vector2(200f, 28f), FontStyle.Bold);
+
+        if (ui.comboText == null)
+            ui.comboText = MenuUi.Label(root, "Combo", "", 30, new Color(1f, 0.85f, 0.35f), TextAnchor.MiddleCenter, new Vector2(0f, 92f), new Vector2(260f, 38f), FontStyle.Bold);
+        else
+            MoveText(ui.comboText, new Vector2(0f, 92f), new Vector2(260f, 38f), 30, TextAnchor.MiddleCenter);
+        combo = ui.comboText;
+
+        var ann = MenuUi.Centred(root, "Announce", new Vector2(0f, 132f), new Vector2(W, 40f));
+        announceGroup = ann.gameObject.AddComponent<CanvasGroup>();
+        announceGroup.alpha = 0f;
+        announce = MenuUi.Label(ann, "Text", "", 28, Color.white, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(W, 40f), FontStyle.Bold);
+        var outline = announce.gameObject.AddComponent<Outline>();
+        outline.effectColor = new Color(0f, 0f, 0f, 0.75f);
+        outline.effectDistance = new Vector2(2f, -2f);
+    }
+
+    void Plate(Vector2 pos, Vector2 size)
+    {
+        var p = MenuUi.Panel(root, "Plate", pos, size, PlateColor);
+        p.raycastTarget = false;
+    }
+
+    Text Small(string name, string text, Vector2 pos, float width, TextAnchor align, Color color)
+    {
+        return MenuUi.Label(root, name, text, 18, color, align, pos, new Vector2(width, 26f), FontStyle.Bold);
+    }
+
+    void Move(Slider s, Vector2 pos, Vector2 size)
+    {
+        if (s == null) return;
+        var rt = (RectTransform)s.transform;
+        rt.SetParent(root, false);
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = pos;
+        rt.sizeDelta = size;
+        rt.localRotation = Quaternion.identity;
+        rt.localScale = Vector3.one;
+        if (s.handleRect != null) s.handleRect.gameObject.SetActive(false);   // a display bar, nothing to drag
+        s.interactable = false;
+        foreach (var g in s.GetComponentsInChildren<Graphic>(true)) g.raycastTarget = false;
+    }
+
+    void MoveText(Text t, Vector2 pos, Vector2 size, int fontSize, TextAnchor align)
+    {
+        if (t == null) return;
+        var rt = (RectTransform)t.transform;
+        rt.SetParent(root, false);
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = pos;
+        rt.sizeDelta = size;
+        rt.localRotation = Quaternion.identity;
+        rt.localScale = Vector3.one;
+        t.fontSize = fontSize;
+        t.resizeTextForBestFit = true;
+        t.resizeTextMinSize = Mathf.Max(10, fontSize - 8);
+        t.resizeTextMaxSize = fontSize;
+        t.alignment = align;
+        t.horizontalOverflow = HorizontalWrapMode.Wrap;
+        t.verticalOverflow = VerticalWrapMode.Truncate;
+        t.raycastTarget = false;
+        if (t.GetComponent<Outline>() == null)
+        {
+            var o = t.gameObject.AddComponent<Outline>();
+            o.effectColor = new Color(0f, 0f, 0f, 0.6f);
+            o.effectDistance = new Vector2(1.5f, -1.5f);
+        }
+    }
+
+    static Image Img(Transform parent, string name, Sprite sprite, Vector2 size, Color color)
+    {
+        var rt = MenuUi.Centred(parent, name, Vector2.zero, size);
+        var img = rt.gameObject.AddComponent<Image>();
+        img.sprite = sprite;
+        img.color = color;
+        img.raycastTarget = false;
+        return img;
+    }
+
+    static Sprite ringSprite;
+    static Sprite RingSprite()
+    {
+        if (ringSprite != null) return ringSprite;
+        const int n = 128;
+        var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, name = "HudRing" };
+        var px = new Color32[n * n];
+        float c = (n - 1) * 0.5f;
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float r = Mathf.Sqrt((x - c) * (x - c) + (y - c) * (y - c)) / c;   // 0 centre .. 1 edge
+                float a = Mathf.Clamp01((1f - r) * 40f) * Mathf.Clamp01((r - 0.78f) * 40f);
+                px[y * n + x] = new Color32(255, 255, 255, (byte)(a * 255f));
+            }
+        tex.SetPixels32(px);
+        tex.Apply(false, true);
+        ringSprite = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f);
+        return ringSprite;
+    }
+
+    // ───────────────────────── per frame ─────────────────────────
+    void LateUpdate()
+    {
+        if (canvas == null) return;
+        bool fight = bm != null && bm.IsBattleActive && !bm.OutcomeHandled && !GamePause.IsPaused;
+        float target = fight ? 1f : 0f;
+        // Game time during a fight (the HUD hides while paused, when it would stop); unscaled only if time is frozen.
+        float dt = Time.deltaTime > 0f ? Time.deltaTime : Time.unscaledDeltaTime;
+        group.alpha = Mathf.MoveTowards(group.alpha, target, dt * 4f);
+        if (group.alpha <= 0f) { placed = false; return; }
+
+        Place(dt);
+        UpdateAiTag();
+        UpdatePower(dt);
+        UpdateAnnounce(dt);
+        if (combo != null)
+        {
+            int k = XPManager.Instance != null ? XPManager.Instance.CurrentCombo : 0;
+            if (k != shownCombo) { shownCombo = k; combo.transform.localScale = Vector3.one * (k >= 2 ? 1.18f : 1f); }
+            combo.transform.localScale = Vector3.Lerp(combo.transform.localScale, Vector3.one, 1f - Mathf.Exp(-10f * dt));
+        }
+    }
+
+    // Tag-along: the HUD's direction lags the gaze, catches up once the gaze leaves the dead zone, and always faces the eyes.
+    void Place(float dt)
+    {
+        var cam = Camera.main;
+        if (cam == null) return;
+        var head = cam.transform;
+        Vector3 fwd = head.forward;
+        if (Mathf.Abs(Vector3.Dot(fwd, Vector3.up)) > 0.995f) fwd = head.up * -Mathf.Sign(Vector3.Dot(fwd, Vector3.up));
+        var gaze = Quaternion.LookRotation(fwd, Vector3.up);   // no roll
+        var targetRot = gaze * Quaternion.Euler(belowGazeDegrees, 0f, 0f);
+        if (!placed) { follow = targetRot; placed = true; following = false; }
+        float off = Quaternion.Angle(follow, targetRot);
+        FollowError = off;
+        if (off > deadZoneDegrees) following = true;
+        if (following)
+        {
+            follow = Quaternion.Slerp(follow, targetRot, 1f - Mathf.Exp(-followSharpness * dt));
+            if (off < 1.5f) following = false;
+        }
+        Vector3 pos = head.position + follow * Vector3.forward * distance;
+        var t = canvas.transform;
+        t.position = pos;
+        t.rotation = Quaternion.LookRotation(pos - head.position, Vector3.up);
+    }
+
+    void UpdatePower(float dt)
+    {
+        var sp = SuperpowerController.Instance;
+        bool on = sp != null && sp.LevelPower != SuperpowerController.Power.None && SuperpowerConfig.Get().enabledInFights;
+        if (ringFill.transform.parent.gameObject.activeSelf != on) ringFill.transform.parent.gameObject.SetActive(on);
+        if (!on) return;
+
+        Color col = sp.ColorOf(sp.LevelPower);
+        // What the ring says, as a number: the strings are built only when it changes (no garbage per frame).
+        float fill;
+        int state, number = 0;
+        bool ready = sp.Meter.Ready && !sp.Running;
+        if (sp.FuryActive)
+        {
+            float total = Mathf.Max(0.1f, SuperpowerConfig.Get().furySeconds);
+            fill = sp.FuryRemaining / total;
+            state = 1; number = Mathf.CeilToInt(sp.FuryRemaining);
+        }
+        else if (sp.StrikeArmed) { fill = 1f; state = 2; }
+        else if (sp.BlastRunning) { fill = 1f; state = 3; }
+        else if (ready) { fill = 1f; state = 4; }
+        else { fill = sp.Meter.Charge; state = 5; number = Mathf.FloorToInt(sp.Meter.Charge * 100f); }
+        int key = state * 1000 + number;
+        if (key != shownKey)
+        {
+            shownKey = key;
+            string value, prompt;
+            switch (state)
+            {
+                case 1: value = number + "s"; prompt = "FURY"; break;
+                case 2: value = "ARMED"; prompt = "LAND A HIT"; break;
+                case 3: value = "BLAST"; prompt = ""; break;
+                case 4: value = "READY"; prompt = "PRESS " + sp.ButtonLabel; break;
+                default: value = number + "%"; prompt = ""; break;
+            }
+            ringValue.text = value; ringValue.fontSize = value.Length > 4 ? 20 : 28;
+            if (powerPrompt.text != prompt) powerPrompt.text = prompt;
+        }
+
+        // smooth the visible fill (a hit adds a step; the ring sweeps to it)
+        shownCharge = shownCharge < 0f ? fill : Mathf.MoveTowards(shownCharge, fill, dt * 1.6f);
+        ringFill.fillAmount = shownCharge;
+        bool hot = ready || sp.Running;
+        pulse += dt * (hot ? 6f : 0f);
+        float wave = hot ? 0.5f + 0.5f * Mathf.Sin(pulse) : 0f;
+        ringFill.color = hot ? Color.Lerp(col, Color.white, 0.25f * wave) : Color.Lerp(new Color(0.75f, 0.75f, 0.78f), col, 0.55f);
+        var g = col; g.a = hot ? 0.25f + 0.35f * wave : 0f;
+        ringGlow.color = g;
+        ringGlow.transform.localScale = Vector3.one * (hot ? 1f + 0.06f * wave : 1f);
+        ringValue.color = hot ? col : Color.white;
+        powerPrompt.color = col;
+        string name = SuperpowerController.NameOf(sp.LevelPower);
+        if (powerName.text != name) powerName.text = name;
+    }
+
+    // "ENEMY  ·  EXPERT AI" (Level 3 Expert), or "AI OFFLINE" after the model switched itself off; plain "ENEMY" otherwise.
+    void UpdateAiTag()
+    {
+        string tag = ui != null ? ui.MonsterAiTag : "";
+        if (tag == shownAiTag || enemyLabel == null) return;
+        shownAiTag = tag;
+        bool offline = !string.IsNullOrEmpty(tag) && tag.StartsWith("AI offline");
+        enemyLabel.text = string.IsNullOrEmpty(tag) ? "ENEMY" : offline ? "ENEMY  ·  AI OFFLINE" : "ENEMY  ·  " + tag.ToUpperInvariant();
+        enemyLabel.color = string.IsNullOrEmpty(tag) ? new Color(1f, 0.55f, 0.5f) : offline ? new Color(0.75f, 0.75f, 0.75f) : new Color(0.85f, 0.55f, 1f);
+    }
+
+    void UpdateAnnounce(float dt)
+    {
+        if (announceGroup == null || announceGroup.alpha <= 0f) return;
+        announce.transform.localScale = Vector3.Lerp(announce.transform.localScale, Vector3.one, 1f - Mathf.Exp(-12f * dt));
+        if (Time.unscaledTime > announceUntil) announceGroup.alpha = Mathf.MoveTowards(announceGroup.alpha, 0f, dt * 3f);
+    }
+}

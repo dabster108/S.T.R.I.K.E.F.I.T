@@ -292,6 +292,15 @@ public class BattleManager : MonoBehaviour
             SessionReporter.Instance.RegisterHit(damage, CurrentScore);
     }
 
+    /// <summary>Damage from a superpower that is not a weapon hit (Level 2 Shockwave Blast): it adds to the damage dealt and the score
+    /// like a hit, but is not reported to the session as a swing (the telemetry counts real swings only).</summary>
+    public void RegisterAbilityDamage(float damage)
+    {
+        if (!IsBattleActive || damage <= 0f) return;
+        TotalDamageDealt += damage;
+        AddScore(Mathf.RoundToInt(damage * scorePerDamagePoint));
+    }
+
     void AddScore(int delta)
     {
         CurrentScore += delta;

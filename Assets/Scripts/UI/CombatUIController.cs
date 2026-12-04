@@ -270,11 +270,15 @@ public class CombatUIController : MonoBehaviour
         }
         lastMonsterHp = current; lastMonsterMax = max;
         string phase = string.IsNullOrEmpty(monsterPhaseLabel) ? "" : $"  {monsterPhaseLabel}";
-        string aiTag = string.IsNullOrEmpty(monsterAiTag) ? "" : $"  [{monsterAiTag}]";
+        string aiTag = !aiTagInHealthText || string.IsNullOrEmpty(monsterAiTag) ? "" : $"  [{monsterAiTag}]";
         SetText(monsterHealthText, monsterHealthTMP, $"Enemy {Mathf.CeilToInt(current)}/{Mathf.CeilToInt(max)}{phase}{aiTag}");
     }
 
     string monsterAiTag = "";
+    /// <summary>The Level 3 Expert tag now shown ("EXPERT AI", "AI offline - normal behaviour", or empty).</summary>
+    public string MonsterAiTag => monsterAiTag;
+    /// <summary>Append the tag to the enemy HP line (the old layout). PlayerViewHud shows it as its own label and turns this off.</summary>
+    [System.NonSerialized] public bool aiTagInHealthText = true;
 
     /// <summary>Level 3 Expert mode tag next to the enemy line ("EXPERT AI", or "AI offline - normal behaviour" after a fallback).
     /// Empty = no tag (Normal mode, Levels 1 and 2).</summary>
