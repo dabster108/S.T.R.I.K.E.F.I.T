@@ -38,6 +38,36 @@ public class PlayerViewHud : MonoBehaviour
     public float unitScale = 0.0009f;
     public bool enabledInFights = true;
 
+    [Header("Enemy HP (beside the monster)")]
+    [Tooltip("Gap between the monster's shoulder and the bar's near edge (m).")]
+    public float enemyBarGap = 0.22f;
+    [Tooltip("The bar never sits more than this far left of the line to the monster (degrees), so a wide boss cannot push it out of view.")]
+    public float enemyBarMaxAngle = 22f;
+    [Tooltip("Height: this fraction of the monster's head height, then kept within enemyBarBelowEyes / enemyBarAboveEyes of the eyes.")]
+    public float enemyBarHeightOfHead = 0.95f;
+    public float enemyBarBelowEyes = 0.12f;
+    public float enemyBarAboveEyes = 0.3f;
+    [Tooltip("World size of one canvas unit at 1.6 m; it grows with distance so the bar keeps its size in view.")]
+    public float enemyUnitScale = 0.0014f;
+    [Header("Damage trail")]
+    public Color trailColor = new Color(1f, 0.93f, 0.72f, 0.9f);
+    [Tooltip("How long the lost chunk stays before it drains (s).")]
+    public float trailHold = 0.45f;
+    [Tooltip("How fast it drains (fraction of the bar per second).")]
+    public float trailDrain = 0.7f;
+
+    const float EW = 320f, EH = 74f;
+
+    // A pale chunk behind the fill showing what the last hits took, and a white flash on the fill.
+    class HpTrail
+    {
+        public Slider slider; public RectTransform trail; public Image fill; public Color fillColor;
+        public float shown = -1f, holdUntil, flash;
+    }
+    HpTrail playerTrail, enemyTrail;
+    int enemyBarChildren = -1;   // the guard meter / phase marks are added under the bar later: give them the overlay material too
+    static Material overlayMat;
+
     const float W = 520f, H = 230f;   // about 0.47 m at 1 m: narrow enough to sit between the hands in a guard
     static readonly Color Dim = new Color(1f, 1f, 1f, 0.7f);
     static readonly Color PlateColor = new Color(0.02f, 0.02f, 0.03f, 0.42f);
@@ -51,6 +81,12 @@ public class PlayerViewHud : MonoBehaviour
     Text ringValue, powerName, powerPrompt, combo, announce, enemyLabel;
     string shownAiTag;
     CanvasGroup announceGroup;
+    Canvas enemyCanvas;
+    CanvasGroup enemyGroup;
+    MonsterController measured;
+    float headHeight = 1.7f, shoulderHalf = 0.25f;
+    Vector3 enemyPos;
+    bool enemyPlaced;
     Quaternion follow;
     bool following, placed;
     float shownCharge = -1f;
@@ -64,6 +100,8 @@ public class PlayerViewHud : MonoBehaviour
     public float FollowError { get; private set; }
     public bool Following => following;
     public Transform HudTransform => canvas != null ? canvas.transform : null;
+    /// <summary>The enemy HP bar's canvas, beside the monster.</summary>
+    public Transform EnemyBarTransform => enemyCanvas != null ? enemyCanvas.transform : null;
 
     // ───────────────────────── install ─────────────────────────
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
