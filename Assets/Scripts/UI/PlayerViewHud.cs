@@ -175,18 +175,15 @@ public class PlayerViewHud : MonoBehaviour
         // left: you
         Small("YouLabel", "YOU", new Vector2(-X, 40f), BarW, TextAnchor.MiddleLeft, new Color(0.55f, 1f, 0.6f));
         Move(ui.playerHealthSlider, new Vector2(-X, 12f), new Vector2(BarW, 22f));
+        playerTrail = AddTrail(ui.playerHealthSlider);
         MoveText(ui.playerHealthText, new Vector2(-X, 40f), new Vector2(BarW, 30f), 22, TextAnchor.MiddleRight);
         Move(ui.staminaSlider, new Vector2(-X, -8f), new Vector2(BarW, 8f));
-        // right: the enemy
-        enemyLabel = Small("EnemyLabel", "ENEMY", new Vector2(X, 40f), BarW, TextAnchor.MiddleLeft, new Color(1f, 0.55f, 0.5f));
-        // Level 3 Expert: the tag gets its own label here instead of the end of the HP line (unreadable at this size)
-        ui.aiTagInHealthText = false;
-        ui.SetMonsterAiTag(ui.MonsterAiTag);
-        Move(ui.monsterHealthSlider, new Vector2(X, 12f), new Vector2(BarW, 22f));
-        MoveText(ui.monsterHealthText, new Vector2(X, -26f), new Vector2(BarW, 26f), 17, TextAnchor.MiddleRight);
-        // bottom row: score and time
-        MoveText(ui.scoreText, new Vector2(-X, -40f), new Vector2(BarW, 28f), 20, TextAnchor.MiddleLeft);
-        MoveText(ui.timerText, new Vector2(-X, -40f), new Vector2(BarW, 28f), 20, TextAnchor.MiddleRight);
+        MoveText(ui.timerText, new Vector2(-X, -34f), new Vector2(BarW, 28f), 20, TextAnchor.MiddleLeft);
+        // right: score
+        Small("ScoreLabel", "SCORE", new Vector2(X, 40f), BarW, TextAnchor.MiddleLeft, Dim);
+        MoveText(ui.scoreText, new Vector2(X, 4f), new Vector2(BarW, 44f), 34, TextAnchor.MiddleLeft);
+
+        BuildEnemyBar();
 
         // centre: the superpower meter, with the combo above it
         var meter = MenuUi.Centred(root, "PowerMeter", new Vector2(0f, 6f), new Vector2(112f, 112f));
@@ -404,6 +401,7 @@ public class PlayerViewHud : MonoBehaviour
         UpdateAiTag();
         UpdatePower(dt);
         UpdateAnnounce(dt);
+        UpdateTrail(playerTrail, dt);
         if (combo != null)
         {
             int k = XPManager.Instance != null ? XPManager.Instance.CurrentCombo : 0;
