@@ -213,6 +213,9 @@ public static class SuperpowerHarness
             {
                 log.AppendLine($"  powered blow landed: damage {landed.LastDamage:0.0} (x{cfg.strikeDamageMultiplier}), result {landed.LastResult}, monster HP {hp0:0} -> {mh.currentHealth:0}, armed now {sp.StrikeArmed}, rings {sp.Fx.RingsPlayed}, bursts {sp.Fx.BurstsPlayed}");
                 Shot("power_impact", mon.transform.position + Vector3.up * 1.3f, 80f);
+                float dImpact = FlatDist(mon);
+                yield return Seconds(0.6f);
+                log.AppendLine($"  impact feel: hit-stops {ai.HitStopCount}, flashes {sp.Fx.FlashesPlayed}, knockbacks {sp.Knockbacks}, moved {sp.LastKnockbackDistance:0.00} m (asked {cfg.strikeKnockback}), distance {dImpact:0.00} -> {FlatDist(mon):0.00} m");
                 float s1 = Time.time; bool staggered = false;
                 while (Time.time - s1 < 3f && !staggered) { staggered = ai != null && ai.IsStaggered; yield return null; }
                 log.AppendLine($"  monster staggered after the blow: {staggered}");
@@ -228,10 +231,15 @@ public static class SuperpowerHarness
         else if (sp.LevelPower == SuperpowerController.Power.ShockwaveBlast)
         {
             float cd0 = mon.SecondsUntilAttackReady;
-            yield return Frames(2);
+            float dBlast = FlatDist(mon);
+            yield return Seconds(cfg.blastGatherSeconds * 0.5f);
+            Shot("power_gather", mon.transform.position + Vector3.up * 1f, 100f);
+            yield return Seconds(cfg.blastGatherSeconds * 0.5f + 0.12f);
             Shot("power_blast", mon.transform.position + Vector3.up * 1f, 100f);
             float w0 = Time.time;
             while (sp.BlastsLanded == 0 && Time.time - w0 < 3f) yield return null;
+            yield return Seconds(0.6f);
+            log.AppendLine($"  wave feel: flashes {sp.Fx.FlashesPlayed}, knockbacks {sp.Knockbacks}, moved {sp.LastKnockbackDistance:0.00} m (asked {cfg.blastKnockback}), distance {dBlast:0.00} -> {FlatDist(mon):0.00} m");
             log.AppendLine($"  blast reached the monster: {sp.BlastsLanded == 1}, dealt {sp.PowerDamage:0.0} ({cfg.blastDamageFraction:P0} of {mh.maxHealth:0} = {mh.maxHealth * cfg.blastDamageFraction:0.0}), next attack in {cd0:0.0} -> {mon.SecondsUntilAttackReady:0.0} s, rings {sp.Fx.RingsPlayed}");
             float s1 = Time.time; bool staggered = false;
             while (Time.time - s1 < 4f && !staggered) { staggered = ai != null && ai.IsStaggered; yield return null; }
@@ -242,11 +250,15 @@ public static class SuperpowerHarness
         else if (sp.LevelPower == SuperpowerController.Power.UltimateFury)
         {
             log.AppendLine($"  fury {sp.FuryActive}, {sp.FuryRemaining:0.0} s left, burst allowance x{mon.burstAllowanceScale}");
-            yield return Seconds(1f);
+            float dFury = FlatDist(mon);
+            float roar0 = Time.time, staggerAt = -1f;
+            while (Time.time - roar0 < 1f) { if (staggerAt < 0f && ai.IsStaggered) staggerAt = Time.time - roar0; yield return null; }
+            log.AppendLine($"  roar: knockbacks {sp.Knockbacks}, distance {dFury:0.00} -> {FlatDist(mon):0.00} m, staggered {(staggerAt >= 0f ? "after " + staggerAt.ToString("0.00") + " s" : "not in the first second")}");
             Shot("power_fury", mon.transform.position + Vector3.up * 1.3f, 90f);
             int ph0 = sp.PoweredHits; float d0 = sp.PowerDamage;
             float w0 = Time.time;
             while (sp.FuryActive && Time.time - w0 < cfg.furySeconds + 2f) yield return null;
+            log.AppendLine($"  fury chains {sp.FuryChains} (every {cfg.furyChainEvery}), flashes {sp.Fx.FlashesPlayed}");
             log.AppendLine($"  fury ended after {Time.time - w0 + 1f:0.0} s: powered hits {sp.PoweredHits - ph0}, power damage {sp.PowerDamage - d0:0}, burst allowance back to x{mon.burstAllowanceScale}, meter locked {sp.Meter.Locked}");
         }
         CombatVerification.Stop();
@@ -284,6 +296,13 @@ public static class SuperpowerHarness
         rs.Go(-5); yield return RealSeconds(0.8f);
         log.AppendLine($"Go(-5) -> page {rs.Page + 1}, back arrow shown {prev != null && prev.gameObject.activeSelf}");
         log.AppendLine("combat verification log tail: " + Tail(CombatVerification.Status(), 3));
+    }
+
+    static float FlatDist(MonsterController m)
+    {
+        var head = EngagementHarness.Head();
+        if (m == null || head == null) return -1f;
+        Vector3 d = m.transform.position - head.position; d.y = 0f; return d.magnitude;
     }
 
     static string ReadText(string child)
