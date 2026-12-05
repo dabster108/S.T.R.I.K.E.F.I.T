@@ -4,6 +4,9 @@
 //            - Ring(): an expanding, fading energy ring (LineRenderer, pooled): the Power Strike impact, the Shockwave Blast wave, the
 //              Fury activation and each Fury hit;
 //            - Burst(): a spray of sparks (one pooled ParticleSystem, Emit only);
+//            - Flash(): a soft bright core at an impact (one big short particle: no realtime light, cheap on Quest);
+//            - GroundRing(): a ring flat on the floor round a point (the shock reaching the ground);
+//            - Ring(shrink: true): a ring closing in (a power gathering before it is released);
 //            - SetAura(): embers streaming off every held weapon while a power is armed or running (one emitter per weapon, built
 //              lazily, rate 0 when off).
 //          Everything is additive-looking colour on a transparent material, short-lived, and never covers the player's view: rings
@@ -19,7 +22,7 @@ public class SuperpowerFx : MonoBehaviour
     const int RingSegments = 72;
 
     Material mat;
-    ParticleSystem burst;
+    ParticleSystem burst, flash;
     readonly List<FxRing> rings = new List<FxRing>();
     readonly Dictionary<HitDetection, ParticleSystem> auras = new Dictionary<HitDetection, ParticleSystem>();
 
@@ -34,6 +37,13 @@ public class SuperpowerFx : MonoBehaviour
         var fx = go.AddComponent<SuperpowerFx>();
         fx.mat = material;
         fx.burst = fx.MakeEmitter("Burst", go.transform, 400, true);
+        fx.flash = fx.MakeEmitter("Flash", go.transform, 24, true);
+        var fm = fx.flash.main;
+        fm.gravityModifier = 0f;
+        fm.startSpeed = 0f;
+        var fs = fx.flash.shape; fs.enabled = false;
+        var fsz = fx.flash.sizeOverLifetime;
+        fsz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 0.55f, 1f, 1.25f));   // blooms out as it fades
         return fx;
     }
 
@@ -41,7 +51,7 @@ public class SuperpowerFx : MonoBehaviour
 
     /// <summary>A ring at <paramref name="centre"/> facing <paramref name="normal"/>, growing to <paramref name="radius"/> over
     /// <paramref name="seconds"/> while it fades. <paramref name="delay"/> holds it hidden first (a second ring behind the first).</summary>
-    public void Ring(Vector3 centre, Vector3 normal, float radius, float seconds, Color color, float width, float delay = 0f)
+    public void Ring(Vector3 centre, Vector3 normal, float radius, float seconds, Color color, float width, float delay = 0f, bool shrink = false)
     {
         FxRing r = null;
         for (int i = 0; i < rings.Count; i++) if (!rings[i].gameObject.activeSelf) { r = rings[i]; break; }
@@ -69,9 +79,33 @@ public class SuperpowerFx : MonoBehaviour
         }
         r.transform.position = centre;
         r.transform.rotation = Quaternion.LookRotation(normal.sqrMagnitude > 1e-6f ? normal.normalized : Vector3.forward);
-        r.Play(radius, seconds, color, width, delay);
+        r.Play(radius, seconds, color, width, delay, shrink);
         RingsPlayed++;
     }
+
+    /// <summary>A ring lying on the floor (at <paramref name="floorY"/>) round <paramref name="at"/>.</summary>
+    public void GroundRing(Vector3 at, float floorY, float radius, float seconds, Color color, float width, float delay = 0f)
+    {
+        at.y = floorY + 0.03f;
+        Ring(at, Vector3.up, radius, seconds, color, width, delay);
+    }
+
+    /// <summary>A soft bright core at <paramref name="at"/>, <paramref name="size"/> m across, gone in <paramref name="seconds"/>.</summary>
+    public void Flash(Vector3 at, Color color, float size, float seconds)
+    {
+        if (flash == null) return;
+        var ep = new ParticleSystem.EmitParams
+        {
+            position = at, applyShapeToPosition = false, velocity = Vector3.zero,
+            startSize = size, startLifetime = seconds, startColor = Color.Lerp(color, Color.white, 0.55f)
+        };
+        flash.Emit(ep, 1);
+        ep.startSize = size * 1.8f; ep.startLifetime = seconds * 1.4f; ep.startColor = new Color(color.r, color.g, color.b, 0.55f);
+        flash.Emit(ep, 1);
+        FlashesPlayed++;
+    }
+
+    public int FlashesPlayed { get; private set; }
 
     // ───────────────────────── bursts ─────────────────────────
 
@@ -158,11 +192,12 @@ public class SuperpowerFx : MonoBehaviour
     {
         public LineRenderer line;
         float radius, seconds, width, delay, t;
+        bool shrink;
         Color color;
 
-        public void Play(float r, float s, Color c, float w, float d)
+        public void Play(float r, float s, Color c, float w, float d, bool closing)
         {
-            radius = r; seconds = Mathf.Max(0.05f, s); color = c; width = w; delay = d; t = 0f;
+            radius = r; seconds = Mathf.Max(0.05f, s); color = c; width = w; delay = d; t = 0f; shrink = closing;
             transform.localScale = Vector3.one * 0.01f;
             line.widthMultiplier = 0f;
             gameObject.SetActive(true);
@@ -174,10 +209,21 @@ public class SuperpowerFx : MonoBehaviour
             float k = (t - delay) / seconds;
             if (k < 0f) { line.widthMultiplier = 0f; return; }
             if (k >= 1f) { gameObject.SetActive(false); return; }
+            var c = color;
+            if (shrink)
+            {
+                // closing in: accelerates toward the centre, fades in then out
+                float e2 = k * k;
+                transform.localScale = Vector3.one * Mathf.Lerp(radius, 0.05f, e2);
+                line.widthMultiplier = width * (0.4f + 0.6f * k);
+                c.a = color.a * Mathf.Sin(k * Mathf.PI);
+                line.startColor = line.endColor = c;
+                return;
+            }
             float e = 1f - (1f - k) * (1f - k) * (1f - k);
             transform.localScale = Vector3.one * Mathf.Lerp(0.05f, radius, e);
             line.widthMultiplier = width * (1f - 0.7f * k);
-            var c = color; c.a = color.a * (1f - k) * (1f - k * 0.3f);
+            c.a = color.a * (1f - k) * (1f - k * 0.3f);
             line.startColor = line.endColor = c;
         }
     }

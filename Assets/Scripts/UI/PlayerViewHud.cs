@@ -9,8 +9,14 @@
 //            centre   the superpower meter (ring + charge, READY prompt with the button, ARMED / FURY time while a power runs),
 //                     the combo above it, power announcements above that;
 //            left     your HP bar and number, stamina under it;
-//            right    the enemy HP bar and number (the guard meter attaches under it as before);
-//            bottom   score and time, small.
+//            right    score and time.
+//          The enemy's HP bar is not on this HUD: like most VR fighting games it floats in the world beside the monster, on its
+//          upper left as the player sees it, about face height (kept near eye level so the 2.7 m Level 3 boss does not make you look
+//          up), turned to face you and sized for its distance. It draws on top of everything, so a shoulder, horn or swing never
+//          hides it. Reading it means a glance next to the monster, not away from it.
+//          The phase marks and guard meter are children of that bar, so they come along unchanged.
+//          Both HP bars have a damage trail (as in most fighting games): a hit drops the bar at once, a pale chunk shows what was
+//          lost, holds a moment, then drains; the bar flashes white on the hit.
 //          Damage, XP, the estimated-kcal readout and the banners stay on the combat canvas (secondary). The HUD shows only while
 //          a fight runs and is not paused; the result screen and menus are untouched.
 // Dependencies: CombatUIController, BattleManager, SuperpowerController, GamePause, MenuUi
@@ -38,6 +44,36 @@ public class PlayerViewHud : MonoBehaviour
     public float unitScale = 0.0009f;
     public bool enabledInFights = true;
 
+    [Header("Enemy HP (beside the monster)")]
+    [Tooltip("Gap between the monster's shoulder and the bar's near edge (m).")]
+    public float enemyBarGap = 0.22f;
+    [Tooltip("The bar never sits more than this far left of the line to the monster (degrees), so a wide boss cannot push it out of view.")]
+    public float enemyBarMaxAngle = 22f;
+    [Tooltip("Height: this fraction of the monster's head height, then kept within enemyBarBelowEyes / enemyBarAboveEyes of the eyes.")]
+    public float enemyBarHeightOfHead = 0.95f;
+    public float enemyBarBelowEyes = 0.12f;
+    public float enemyBarAboveEyes = 0.3f;
+    [Tooltip("World size of one canvas unit at 1.6 m; it grows with distance so the bar keeps its size in view.")]
+    public float enemyUnitScale = 0.0014f;
+    [Header("Damage trail")]
+    public Color trailColor = new Color(1f, 0.93f, 0.72f, 0.9f);
+    [Tooltip("How long the lost chunk stays before it drains (s).")]
+    public float trailHold = 0.45f;
+    [Tooltip("How fast it drains (fraction of the bar per second).")]
+    public float trailDrain = 0.7f;
+
+    const float EW = 320f, EH = 74f;
+
+    // A pale chunk behind the fill showing what the last hits took, and a white flash on the fill.
+    class HpTrail
+    {
+        public Slider slider; public RectTransform trail; public Image fill; public Color fillColor;
+        public float shown = -1f, holdUntil, flash;
+    }
+    HpTrail playerTrail, enemyTrail;
+    int enemyBarChildren = -1;   // the guard meter / phase marks are added under the bar later: give them the overlay material too
+    static Material overlayMat;
+
     const float W = 520f, H = 230f;   // about 0.47 m at 1 m: narrow enough to sit between the hands in a guard
     static readonly Color Dim = new Color(1f, 1f, 1f, 0.7f);
     static readonly Color PlateColor = new Color(0.02f, 0.02f, 0.03f, 0.42f);
@@ -51,6 +87,12 @@ public class PlayerViewHud : MonoBehaviour
     Text ringValue, powerName, powerPrompt, combo, announce, enemyLabel;
     string shownAiTag;
     CanvasGroup announceGroup;
+    Canvas enemyCanvas;
+    CanvasGroup enemyGroup;
+    MonsterController measured;
+    float headHeight = 1.7f, shoulderHalf = 0.25f;
+    Vector3 enemyPos;
+    bool enemyPlaced;
     Quaternion follow;
     bool following, placed;
     float shownCharge = -1f;
@@ -64,6 +106,8 @@ public class PlayerViewHud : MonoBehaviour
     public float FollowError { get; private set; }
     public bool Following => following;
     public Transform HudTransform => canvas != null ? canvas.transform : null;
+    /// <summary>The enemy HP bar's canvas, beside the monster.</summary>
+    public Transform EnemyBarTransform => enemyCanvas != null ? enemyCanvas.transform : null;
 
     // ───────────────────────── install ─────────────────────────
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -131,18 +175,15 @@ public class PlayerViewHud : MonoBehaviour
         // left: you
         Small("YouLabel", "YOU", new Vector2(-X, 40f), BarW, TextAnchor.MiddleLeft, new Color(0.55f, 1f, 0.6f));
         Move(ui.playerHealthSlider, new Vector2(-X, 12f), new Vector2(BarW, 22f));
+        playerTrail = AddTrail(ui.playerHealthSlider);
         MoveText(ui.playerHealthText, new Vector2(-X, 40f), new Vector2(BarW, 30f), 22, TextAnchor.MiddleRight);
         Move(ui.staminaSlider, new Vector2(-X, -8f), new Vector2(BarW, 8f));
-        // right: the enemy
-        enemyLabel = Small("EnemyLabel", "ENEMY", new Vector2(X, 40f), BarW, TextAnchor.MiddleLeft, new Color(1f, 0.55f, 0.5f));
-        // Level 3 Expert: the tag gets its own label here instead of the end of the HP line (unreadable at this size)
-        ui.aiTagInHealthText = false;
-        ui.SetMonsterAiTag(ui.MonsterAiTag);
-        Move(ui.monsterHealthSlider, new Vector2(X, 12f), new Vector2(BarW, 22f));
-        MoveText(ui.monsterHealthText, new Vector2(X, -26f), new Vector2(BarW, 26f), 17, TextAnchor.MiddleRight);
-        // bottom row: score and time
-        MoveText(ui.scoreText, new Vector2(-X, -40f), new Vector2(BarW, 28f), 20, TextAnchor.MiddleLeft);
-        MoveText(ui.timerText, new Vector2(-X, -40f), new Vector2(BarW, 28f), 20, TextAnchor.MiddleRight);
+        MoveText(ui.timerText, new Vector2(-X, -34f), new Vector2(BarW, 28f), 20, TextAnchor.MiddleLeft);
+        // right: score
+        Small("ScoreLabel", "SCORE", new Vector2(X, 40f), BarW, TextAnchor.MiddleLeft, Dim);
+        MoveText(ui.scoreText, new Vector2(X, 4f), new Vector2(BarW, 44f), 34, TextAnchor.MiddleLeft);
+
+        BuildEnemyBar();
 
         // centre: the superpower meter, with the combo above it
         var meter = MenuUi.Centred(root, "PowerMeter", new Vector2(0f, 6f), new Vector2(112f, 112f));
@@ -178,6 +219,86 @@ public class PlayerViewHud : MonoBehaviour
         outline.effectDistance = new Vector2(2f, -2f);
     }
 
+    // The enemy's own small canvas: label, HP bar (with its phase marks / guard meter children) and the number.
+    void BuildEnemyBar()
+    {
+        var go = new GameObject("EnemyHpBar", typeof(RectTransform), typeof(Canvas), typeof(CanvasGroup));
+        enemyCanvas = go.GetComponent<Canvas>();
+        enemyCanvas.renderMode = RenderMode.WorldSpace;
+        enemyCanvas.worldCamera = Camera.main;
+        enemyCanvas.sortingOrder = 19;
+        enemyGroup = go.GetComponent<CanvasGroup>();
+        enemyGroup.alpha = 0f;
+        enemyGroup.interactable = false;
+        enemyGroup.blocksRaycasts = false;
+        var er = (RectTransform)go.transform;
+        er.sizeDelta = new Vector2(EW, EH);
+        er.localScale = Vector3.one * enemyUnitScale;
+        var plate = MenuUi.Panel(er, "Plate", Vector2.zero, new Vector2(EW, EH), PlateColor);
+        plate.raycastTarget = false;
+        const float BW = EW - 24f;
+        // top row: who (left) and the HP number (right); the bar under it; the guard meter hangs under the bar
+        enemyLabel = MenuUi.Label(er, "EnemyLabel", "ENEMY", 20, new Color(1f, 0.55f, 0.5f), TextAnchor.MiddleLeft, new Vector2(0f, 19f), new Vector2(BW, 28f), FontStyle.Bold);
+        // Level 3 Expert: the tag is part of the label; the number loses its "Enemy" prefix (the label says it)
+        ui.aiTagInHealthText = false;
+        ui.compactMonsterHealthText = true;
+        ui.SetMonsterAiTag(ui.MonsterAiTag);
+        MoveTo(ui.monsterHealthSlider, er, new Vector2(0f, -9f), new Vector2(BW, 24f));
+        MoveTextTo(ui.monsterHealthText, er, new Vector2(0f, 19f), new Vector2(BW, 28f), 20, TextAnchor.MiddleRight);
+        enemyTrail = AddTrail(ui.monsterHealthSlider);
+        // on top of the monster: no depth test (drawn in the overlay queue, so it simply covers a shoulder or a swing)
+        var mat = OverlayMaterial();
+        if (mat != null) foreach (var g in go.GetComponentsInChildren<Graphic>(true)) g.material = mat;
+    }
+
+    static Material OverlayMaterial()
+    {
+        if (overlayMat != null) return overlayMat;
+        overlayMat = Resources.Load<Material>("UI_NoDepth");   // StrikeFit/UI Overlay No Depth (ZTest Always)
+        return overlayMat;   // missing: null = the default UI material (depth-tested), still works
+    }
+
+    HpTrail AddTrail(Slider s)
+    {
+        if (s == null || s.fillRect == null) return null;
+        var fill = s.fillRect;
+        var go = new GameObject("DamageTrail", typeof(RectTransform), typeof(Image));
+        var rt = (RectTransform)go.transform;
+        rt.SetParent(fill.parent, false);
+        rt.SetSiblingIndex(fill.GetSiblingIndex());   // behind the fill
+        rt.anchorMin = fill.anchorMin; rt.anchorMax = fill.anchorMax;
+        rt.offsetMin = fill.offsetMin; rt.offsetMax = fill.offsetMax;
+        var img = go.GetComponent<Image>();
+        img.color = trailColor;
+        img.raycastTarget = false;
+        var fi = fill.GetComponent<Image>();
+        return new HpTrail { slider = s, trail = rt, fill = fi, fillColor = fi != null ? fi.color : Color.white };
+    }
+
+    void UpdateTrail(HpTrail t, float dt)
+    {
+        if (t == null || t.slider == null) return;
+        float range = t.slider.maxValue - t.slider.minValue;
+        float v = range > 0f ? Mathf.Clamp01((t.slider.value - t.slider.minValue) / range) : 0f;
+        float end = t.trail.anchorMax.x;
+        if (t.shown < 0f) end = v;                         // first frame
+        else if (v < t.shown - 1e-4f)                      // a hit: hold the chunk from where the bar was, flash the fill
+        {
+            end = Mathf.Max(end, t.shown);
+            t.holdUntil = Time.time + trailHold;
+            t.flash = 1f;
+        }
+        t.shown = v;
+        if (Time.time >= t.holdUntil) end = Mathf.MoveTowards(end, v, trailDrain * dt);
+        end = Mathf.Max(end, v);                           // a heal: the trail never shows below the bar
+        if (!Mathf.Approximately(end, t.trail.anchorMax.x)) { var a = t.trail.anchorMax; a.x = end; t.trail.anchorMax = a; }
+        if (t.fill != null && t.flash > 0f)
+        {
+            t.flash = Mathf.MoveTowards(t.flash, 0f, dt * 5f);
+            t.fill.color = Color.Lerp(t.fillColor, Color.white, t.flash * 0.85f);
+        }
+    }
+
     void Plate(Vector2 pos, Vector2 size)
     {
         var p = MenuUi.Panel(root, "Plate", pos, size, PlateColor);
@@ -189,11 +310,13 @@ public class PlayerViewHud : MonoBehaviour
         return MenuUi.Label(root, name, text, 18, color, align, pos, new Vector2(width, 26f), FontStyle.Bold);
     }
 
-    void Move(Slider s, Vector2 pos, Vector2 size)
+    void Move(Slider s, Vector2 pos, Vector2 size) { MoveTo(s, root, pos, size); }
+
+    void MoveTo(Slider s, RectTransform parent, Vector2 pos, Vector2 size)
     {
         if (s == null) return;
         var rt = (RectTransform)s.transform;
-        rt.SetParent(root, false);
+        rt.SetParent(parent, false);
         rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
         rt.anchoredPosition = pos;
         rt.sizeDelta = size;
@@ -204,11 +327,13 @@ public class PlayerViewHud : MonoBehaviour
         foreach (var g in s.GetComponentsInChildren<Graphic>(true)) g.raycastTarget = false;
     }
 
-    void MoveText(Text t, Vector2 pos, Vector2 size, int fontSize, TextAnchor align)
+    void MoveText(Text t, Vector2 pos, Vector2 size, int fontSize, TextAnchor align) { MoveTextTo(t, root, pos, size, fontSize, align); }
+
+    void MoveTextTo(Text t, RectTransform parent, Vector2 pos, Vector2 size, int fontSize, TextAnchor align)
     {
         if (t == null) return;
         var rt = (RectTransform)t.transform;
-        rt.SetParent(root, false);
+        rt.SetParent(parent, false);
         rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
         rt.anchoredPosition = pos;
         rt.sizeDelta = size;
@@ -270,12 +395,14 @@ public class PlayerViewHud : MonoBehaviour
         // Game time during a fight (the HUD hides while paused, when it would stop); unscaled only if time is frozen.
         float dt = Time.deltaTime > 0f ? Time.deltaTime : Time.unscaledDeltaTime;
         group.alpha = Mathf.MoveTowards(group.alpha, target, dt * 4f);
+        PlaceEnemyBar(fight, dt);
         if (group.alpha <= 0f) { placed = false; return; }
 
         Place(dt);
         UpdateAiTag();
         UpdatePower(dt);
         UpdateAnnounce(dt);
+        UpdateTrail(playerTrail, dt);
         if (combo != null)
         {
             int k = XPManager.Instance != null ? XPManager.Instance.CurrentCombo : 0;
@@ -307,6 +434,70 @@ public class PlayerViewHud : MonoBehaviour
         var t = canvas.transform;
         t.position = pos;
         t.rotation = Quaternion.LookRotation(pos - head.position, Vector3.up);
+    }
+
+    // Beside the monster, on its left as the player sees it: past its shoulder, about chest height, facing the eyes.
+    void PlaceEnemyBar(bool fight, float dt)
+    {
+        if (enemyCanvas == null) return;
+        var mon = bm != null ? bm.ActiveMonster : null;
+        var cam = Camera.main;
+        bool show = fight && mon != null && mon.isAlive && mon.gameObject.activeInHierarchy && cam != null;
+        enemyGroup.alpha = Mathf.MoveTowards(enemyGroup.alpha, show ? 1f : 0f, dt * 4f);
+        if (!show) { if (enemyGroup.alpha <= 0f) enemyPlaced = false; return; }
+        if (mon != measured) Measure(mon);
+        UpdateTrail(enemyTrail, dt);
+        var hpBar = ui.monsterHealthSlider != null ? ui.monsterHealthSlider.transform : null;
+        if (hpBar != null && hpBar.childCount != enemyBarChildren)
+        {
+            enemyBarChildren = hpBar.childCount;
+            var mat = OverlayMaterial();
+            if (mat != null) foreach (var g in hpBar.GetComponentsInChildren<Graphic>(true)) g.material = mat;
+        }
+
+        Vector3 eye = cam.transform.position, m = mon.transform.position;
+        Vector3 to = m - eye; to.y = 0f;
+        float dist = to.magnitude;
+        if (dist < 0.05f) return;
+        Vector3 dir = to / dist;
+        Vector3 left = new Vector3(-dir.z, 0f, dir.x);   // the player's left, looking at the monster
+        // past the shoulder and half the bar (0.45 m wide at 1.6 m), but never more than enemyBarMaxAngle off the line to the monster
+        float scale = enemyUnitScale * Mathf.Clamp(dist / 1.6f, 0.85f, 1.8f);
+        float halfBar = EW * 0.5f * scale;
+        float side = Mathf.Min(shoulderHalf + enemyBarGap + halfBar, dist * Mathf.Tan(enemyBarMaxAngle * Mathf.Deg2Rad));
+        Vector3 target = m + left * side - dir * 0.15f;   // a little in front of the body plane, so an arm passes behind it
+        target.y = Mathf.Clamp(m.y + headHeight * enemyBarHeightOfHead, eye.y - enemyBarBelowEyes, eye.y + enemyBarAboveEyes);
+        enemyPos = enemyPlaced ? Vector3.Lerp(enemyPos, target, 1f - Mathf.Exp(-8f * dt)) : target;   // smooth: steps and lunges do not jerk it
+        enemyPlaced = true;
+        var t = enemyCanvas.transform;
+        t.position = enemyPos;
+        Vector3 look = enemyPos - eye;
+        if (look.sqrMagnitude > 1e-4f) t.rotation = Quaternion.LookRotation(look, Vector3.up);
+        t.localScale = Vector3.one * scale;
+    }
+
+    // Head height and shoulder width of this monster (once per monster): from the humanoid rig, else its renderers.
+    void Measure(MonsterController mon)
+    {
+        measured = mon;
+        enemyPlaced = false;
+        var anim = mon.GetComponentInChildren<Animator>();
+        Vector3 root = mon.transform.position;
+        if (anim != null && anim.isHuman)
+        {
+            var head = anim.GetBoneTransform(HumanBodyBones.Head);
+            var la = anim.GetBoneTransform(HumanBodyBones.LeftUpperArm);
+            var ra = anim.GetBoneTransform(HumanBodyBones.RightUpperArm);
+            if (head != null) headHeight = Mathf.Max(0.5f, head.position.y - root.y);
+            if (la != null && ra != null) shoulderHalf = Mathf.Clamp(Vector3.Distance(la.position, ra.position) * 0.5f + 0.12f, 0.15f, 0.9f);
+            return;
+        }
+        var rs = mon.GetComponentsInChildren<Renderer>();
+        if (rs.Length == 0) return;
+        Bounds b = rs[0].bounds;
+        for (int i = 1; i < rs.Length; i++) b.Encapsulate(rs[i].bounds);
+        headHeight = Mathf.Max(0.5f, b.max.y - root.y - 0.15f);
+        shoulderHalf = Mathf.Clamp(Mathf.Min(b.extents.x, b.extents.z), 0.15f, 0.9f);
     }
 
     void UpdatePower(float dt)

@@ -98,14 +98,23 @@ public class WeaponPickup : MonoBehaviour
     }
 
     private bool clearedForBattle;
+    private Transform nameTag;
 
-    /// <summary>During the fight the staging is out of the way: crates gone, unchosen pairs gone (shown again after the fight).</summary>
+    /// <summary>During the fight the staging is out of the way: crates gone, unchosen pairs gone, the name labels and the "grab a
+    /// weapon pair" prompt hidden (the Katana label stands 0.95 m in front of the player at chest height, right where the fight HUD
+    /// and the monster are). All shown again after the fight.</summary>
     void ClearForBattle(bool battle)
     {
         if (battle == clearedForBattle) return;
         clearedForBattle = battle;
         if (decor != null) decor.SetActive(!battle);
         if (stagedProps != null) stagedProps.SetActive(!battle && !IsHeld);
+        // the scene's name tag is a child "Label" (the field is not always wired; it is not assigned here, Start would
+        // overwrite its two-line description with the bare name)
+        if (nameTag == null) nameTag = label != null ? label.transform : transform.Find("Label");
+        if (nameTag != null) nameTag.gameObject.SetActive(!battle);
+        var prompt = transform.parent != null ? transform.parent.Find("WeaponPrompt") : null;
+        if (prompt != null) prompt.gameObject.SetActive(!battle);
     }
 
     void UpdateMarker(bool waiting)
