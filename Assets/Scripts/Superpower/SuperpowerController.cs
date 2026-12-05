@@ -6,13 +6,19 @@
 //            Spend   A on the right controller or X on the left (SuperpowerConfig.button), read through ControllerInput (debounced,
 //                    the same path as every other button). Neither button does anything else during a fight.
 //            Level 1 POWER STRIKE    the weapons arm; the next landed hit deals strikeDamageMultiplier x damage, shatters a raised
-//                                    guard (MonsterDefense guard break) and staggers the monster, with a shockwave ring at the impact.
-//            Level 2 SHOCKWAVE BLAST an energy wave rolls out from the player; when it reaches the monster (inside blastRadius) it
-//                                    breaks its guard, deals blastDamageFraction of its max HP, staggers it and pushes back its next
-//                                    attack.
-//            Level 3 ULTIMATE FURY   furySeconds of power: every landed hit deals furyDamageMultiplier x damage with its own small
-//                                    shockwave, the weapons burn and stream embers; the Level 3 burst limit is raised by
-//                                    furyBurstAllowance so the extra damage is real (the phase-shift resistance still holds).
+//                                    guard (MonsterDefense guard break) and staggers the monster. The blow lands heavy: the monster
+//                                    freezes for a beat (hit-stop), a flash and shock rings at the impact and on the floor, and it is
+//                                    driven back strikeKnockback m.
+//            Level 2 SHOCKWAVE BLAST the power gathers (a ring closes in on the player, blastGatherSeconds), then an energy wave rolls
+//                                    out along the floor and at waist height; when it reaches the monster (inside blastRadius) it
+//                                    breaks its guard, deals blastDamageFraction of its max HP, throws it back blastKnockback m,
+//                                    staggers it and pushes back its next attack.
+//            Level 3 ULTIMATE FURY   a roar wave opens it (knocks the monster back and staggers it briefly: an opening), then
+//                                    furySeconds of power: every landed hit deals furyDamageMultiplier x damage with its own small
+//                                    shockwave, every furyChainEvery-th hit a bigger chain shock; the weapons burn and stream embers
+//                                    and flicker over the last furyWarnSeconds (with a tick each second). The Level 3 burst limit is
+//                                    raised by furyBurstAllowance so the extra damage is real (the phase-shift resistance still holds).
+//          Knockbacks go through MonsterAI.SafeStep, so walls and props stop them.
 //          A stagger never cuts a monster attack: it waits until the attack has finished (as the perfect-clash stagger does).
 //          Hits made with a power do not charge the meter, and nothing charges while a power runs.
 // Dependencies: SuperpowerMeter / ChargeRules (StrikeFit.Superpower), SuperpowerConfig, SuperpowerFx, BattleManager, HitDetection,
@@ -204,6 +210,7 @@ public class SuperpowerController : MonoBehaviour
 
         if (ButtonPressed()) TryActivate();
 
+        if (FuryActive) FuryWarn();
         if (FuryActive && Time.time >= furyEndsAt) EndFury(true);
         TryStagger();
     }
@@ -430,9 +437,35 @@ public class SuperpowerController : MonoBehaviour
         fx.Ring(floor, Vector3.up, 1.6f, 0.6f, c, 0.1f);
         fx.Ring(floor + Vector3.up * 0.9f, Vector3.up, 1.2f, 0.7f, Color.white, 0.05f, 0.1f);
         fx.Burst(headPos + HeadFwd * 0.5f - Vector3.up * 0.4f, c, 80, 3.5f);
+        fx.GroundRing(headPos, FloorUnder(headPos), 3.2f, 0.5f, c, 0.12f, 0.05f);
         Play(cfg.furyStartClip, 1f);
         if (feedback != null) feedback.PulseBoth(cfg.activateHaptic, 0.3f, 0.3f, 0.6f, 0.4f, "ultimate fury");
         PlayerViewHud.Announce("ULTIMATE FURY", c, 1.8f);
+        furyHits = 0;
+        furyTicked = Mathf.CeilToInt(cfg.furyWarnSeconds) + 1;
+        // the roar: an opening for the barrage
+        var m = furyMonster;
+        if (m != null && m.isAlive)
+        {
+            var ai = m.GetComponent<MonsterAI>();
+            Vector3 chest = m.transform.position + Vector3.up * 1.3f;
+            fx.Flash(chest, c, 0.6f, 0.16f);
+            fx.GroundRing(m.transform.position, m.transform.position.y, 1.3f, 0.45f, c, 0.08f, 0.12f);
+            if (cfg.furyOpeningKnockback > 0f) StartCoroutine(Knockback(m, cfg.furyOpeningKnockback, 0.1f));
+            if (ai != null && cfg.furyOpeningStagger > 0f) RequestStagger(ai, cfg.furyOpeningStagger);
+        }
+    }
+
+    // The last furyWarnSeconds: the weapons flicker and both controllers tick once a second.
+    void FuryWarn()
+    {
+        float left = furyEndsAt - Time.time;
+        if (left > cfg.furyWarnSeconds || left <= 0f) return;
+        int sec = Mathf.CeilToInt(left);
+        if (sec >= furyTicked) return;
+        if (furyTicked > Mathf.CeilToInt(cfg.furyWarnSeconds)) PlayerWeaponGlow.SetPower(cfg.furyColor, 2.2f, LayerCurve.Pulse, 5f);
+        furyTicked = sec;
+        if (feedback != null) feedback.PulseBoth(0.3f, 0.04f, "fury ending");
     }
 
     float FuryHit(HitDetection source, MonsterController monster, Vector3 point, float damage)
@@ -445,6 +478,18 @@ public class SuperpowerController : MonoBehaviour
         fx.Ring(point, -toMonster, 0.7f, 0.3f, c, 0.045f);
         fx.Burst(point, c, 26, 4f);
         Play(cfg.furyHitClip, 0.55f);
+        furyHits++;
+        if (cfg.furyChainEvery > 0 && furyHits % cfg.furyChainEvery == 0)
+        {
+            // chain shock: bigger ring, a flash, a floor ring and a stronger pulse (feel only, no extra damage)
+            FuryChains++;
+            fx.Flash(point, c, 0.5f, 0.14f);
+            fx.Ring(point, -toMonster, 1.3f, 0.4f, Color.white, 0.05f, 0.03f);
+            fx.GroundRing(monster.transform.position, monster.transform.position.y, 1.4f, 0.45f, c, 0.08f);
+            if (feedback != null) feedback.PulseBoth(cfg.impactHaptic * 0.8f, 0.1f, "fury chain");
+            if (CombatUIController.Instance != null)
+                CombatUIController.Instance.ShowCallout(point + Vector3.up * 0.6f, "FURY x" + furyHits, CombatUIController.DamageStyle.FullPower);
+        }
         return boosted;
     }
 
