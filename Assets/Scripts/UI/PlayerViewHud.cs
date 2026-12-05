@@ -9,8 +9,14 @@
 //            centre   the superpower meter (ring + charge, READY prompt with the button, ARMED / FURY time while a power runs),
 //                     the combo above it, power announcements above that;
 //            left     your HP bar and number, stamina under it;
-//            right    the enemy HP bar and number (the guard meter attaches under it as before);
-//            bottom   score and time, small.
+//            right    score and time.
+//          The enemy's HP bar is not on this HUD: like most VR fighting games it floats in the world beside the monster, on its
+//          upper left as the player sees it, about face height (kept near eye level so the 2.7 m Level 3 boss does not make you look
+//          up), turned to face you and sized for its distance. It draws on top of everything, so a shoulder, horn or swing never
+//          hides it. Reading it means a glance next to the monster, not away from it.
+//          The phase marks and guard meter are children of that bar, so they come along unchanged.
+//          Both HP bars have a damage trail (as in most fighting games): a hit drops the bar at once, a pale chunk shows what was
+//          lost, holds a moment, then drains; the bar flashes white on the hit.
 //          Damage, XP, the estimated-kcal readout and the banners stay on the combat canvas (secondary). The HUD shows only while
 //          a fight runs and is not paused; the result screen and menus are untouched.
 // Dependencies: CombatUIController, BattleManager, SuperpowerController, GamePause, MenuUi
@@ -214,6 +220,86 @@ public class PlayerViewHud : MonoBehaviour
         var outline = announce.gameObject.AddComponent<Outline>();
         outline.effectColor = new Color(0f, 0f, 0f, 0.75f);
         outline.effectDistance = new Vector2(2f, -2f);
+    }
+
+    // The enemy's own small canvas: label, HP bar (with its phase marks / guard meter children) and the number.
+    void BuildEnemyBar()
+    {
+        var go = new GameObject("EnemyHpBar", typeof(RectTransform), typeof(Canvas), typeof(CanvasGroup));
+        enemyCanvas = go.GetComponent<Canvas>();
+        enemyCanvas.renderMode = RenderMode.WorldSpace;
+        enemyCanvas.worldCamera = Camera.main;
+        enemyCanvas.sortingOrder = 19;
+        enemyGroup = go.GetComponent<CanvasGroup>();
+        enemyGroup.alpha = 0f;
+        enemyGroup.interactable = false;
+        enemyGroup.blocksRaycasts = false;
+        var er = (RectTransform)go.transform;
+        er.sizeDelta = new Vector2(EW, EH);
+        er.localScale = Vector3.one * enemyUnitScale;
+        var plate = MenuUi.Panel(er, "Plate", Vector2.zero, new Vector2(EW, EH), PlateColor);
+        plate.raycastTarget = false;
+        const float BW = EW - 24f;
+        // top row: who (left) and the HP number (right); the bar under it; the guard meter hangs under the bar
+        enemyLabel = MenuUi.Label(er, "EnemyLabel", "ENEMY", 20, new Color(1f, 0.55f, 0.5f), TextAnchor.MiddleLeft, new Vector2(0f, 19f), new Vector2(BW, 28f), FontStyle.Bold);
+        // Level 3 Expert: the tag is part of the label; the number loses its "Enemy" prefix (the label says it)
+        ui.aiTagInHealthText = false;
+        ui.compactMonsterHealthText = true;
+        ui.SetMonsterAiTag(ui.MonsterAiTag);
+        MoveTo(ui.monsterHealthSlider, er, new Vector2(0f, -9f), new Vector2(BW, 24f));
+        MoveTextTo(ui.monsterHealthText, er, new Vector2(0f, 19f), new Vector2(BW, 28f), 20, TextAnchor.MiddleRight);
+        enemyTrail = AddTrail(ui.monsterHealthSlider);
+        // on top of the monster: no depth test (drawn in the overlay queue, so it simply covers a shoulder or a swing)
+        var mat = OverlayMaterial();
+        if (mat != null) foreach (var g in go.GetComponentsInChildren<Graphic>(true)) g.material = mat;
+    }
+
+    static Material OverlayMaterial()
+    {
+        if (overlayMat != null) return overlayMat;
+        overlayMat = Resources.Load<Material>("UI_NoDepth");   // StrikeFit/UI Overlay No Depth (ZTest Always)
+        return overlayMat;   // missing: null = the default UI material (depth-tested), still works
+    }
+
+    HpTrail AddTrail(Slider s)
+    {
+        if (s == null || s.fillRect == null) return null;
+        var fill = s.fillRect;
+        var go = new GameObject("DamageTrail", typeof(RectTransform), typeof(Image));
+        var rt = (RectTransform)go.transform;
+        rt.SetParent(fill.parent, false);
+        rt.SetSiblingIndex(fill.GetSiblingIndex());   // behind the fill
+        rt.anchorMin = fill.anchorMin; rt.anchorMax = fill.anchorMax;
+        rt.offsetMin = fill.offsetMin; rt.offsetMax = fill.offsetMax;
+        var img = go.GetComponent<Image>();
+        img.color = trailColor;
+        img.raycastTarget = false;
+        var fi = fill.GetComponent<Image>();
+        return new HpTrail { slider = s, trail = rt, fill = fi, fillColor = fi != null ? fi.color : Color.white };
+    }
+
+    void UpdateTrail(HpTrail t, float dt)
+    {
+        if (t == null || t.slider == null) return;
+        float range = t.slider.maxValue - t.slider.minValue;
+        float v = range > 0f ? Mathf.Clamp01((t.slider.value - t.slider.minValue) / range) : 0f;
+        float end = t.trail.anchorMax.x;
+        if (t.shown < 0f) end = v;                         // first frame
+        else if (v < t.shown - 1e-4f)                      // a hit: hold the chunk from where the bar was, flash the fill
+        {
+            end = Mathf.Max(end, t.shown);
+            t.holdUntil = Time.time + trailHold;
+            t.flash = 1f;
+        }
+        t.shown = v;
+        if (Time.time >= t.holdUntil) end = Mathf.MoveTowards(end, v, trailDrain * dt);
+        end = Mathf.Max(end, v);                           // a heal: the trail never shows below the bar
+        if (!Mathf.Approximately(end, t.trail.anchorMax.x)) { var a = t.trail.anchorMax; a.x = end; t.trail.anchorMax = a; }
+        if (t.fill != null && t.flash > 0f)
+        {
+            t.flash = Mathf.MoveTowards(t.flash, 0f, dt * 5f);
+            t.fill.color = Color.Lerp(t.fillColor, Color.white, t.flash * 0.85f);
+        }
     }
 
     void Plate(Vector2 pos, Vector2 size)
