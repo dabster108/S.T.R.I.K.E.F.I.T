@@ -189,11 +189,13 @@ public class PlayerViewHud : MonoBehaviour
         return MenuUi.Label(root, name, text, 18, color, align, pos, new Vector2(width, 26f), FontStyle.Bold);
     }
 
-    void Move(Slider s, Vector2 pos, Vector2 size)
+    void Move(Slider s, Vector2 pos, Vector2 size) { MoveTo(s, root, pos, size); }
+
+    void MoveTo(Slider s, RectTransform parent, Vector2 pos, Vector2 size)
     {
         if (s == null) return;
         var rt = (RectTransform)s.transform;
-        rt.SetParent(root, false);
+        rt.SetParent(parent, false);
         rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
         rt.anchoredPosition = pos;
         rt.sizeDelta = size;
@@ -204,11 +206,13 @@ public class PlayerViewHud : MonoBehaviour
         foreach (var g in s.GetComponentsInChildren<Graphic>(true)) g.raycastTarget = false;
     }
 
-    void MoveText(Text t, Vector2 pos, Vector2 size, int fontSize, TextAnchor align)
+    void MoveText(Text t, Vector2 pos, Vector2 size, int fontSize, TextAnchor align) { MoveTextTo(t, root, pos, size, fontSize, align); }
+
+    void MoveTextTo(Text t, RectTransform parent, Vector2 pos, Vector2 size, int fontSize, TextAnchor align)
     {
         if (t == null) return;
         var rt = (RectTransform)t.transform;
-        rt.SetParent(root, false);
+        rt.SetParent(parent, false);
         rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
         rt.anchoredPosition = pos;
         rt.sizeDelta = size;
