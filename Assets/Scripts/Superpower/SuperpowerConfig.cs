@@ -65,6 +65,18 @@ public class SuperpowerConfig : ScriptableObject
              "extra damage is not shown as RESISTED. The phase-shift resistance and the single-hit cap still apply.")]
     public float furyBurstAllowance = 1.75f;
     public Color furyColor = new Color(1f, 0.23f, 0.11f);
+    [Tooltip("The roar that starts Fury staggers the monster (s), so the barrage has an opening. A knockback (m) is possible but " +
+             "off by default: it moves the monster out of reach just when the player wants to hit it most.")]
+    public float furyOpeningKnockback = 0f;
+    public float furyOpeningStagger = 0.8f;
+    [Tooltip("Every Nth hit during Fury sets off a chain shock (bigger ring, flash, a stronger pulse). Visual / feel only. 0 = off.")]
+    public int furyChainEvery = 4;
+    [Tooltip("The last seconds of Fury warn: the weapons flicker and a tick on both controllers each second.")]
+    public float furyWarnSeconds = 2f;
+
+    [Header("Shared impact")]
+    [Tooltip("How long a knockback takes (s), eased out.")]
+    public float knockbackSeconds = 0.28f;
 
     [Header("Audio (optional; a missing clip is simply skipped)")]
     [Tooltip("Played once when the meter fills. Empty = a short chime generated at runtime.")]
