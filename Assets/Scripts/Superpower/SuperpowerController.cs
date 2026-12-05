@@ -347,6 +347,22 @@ public class SuperpowerController : MonoBehaviour
         var c = cfg.blastColor;
         Vector3 headPos = HeadPos;
         Vector3 centre = headPos; centre.y = Mathf.Max(0.35f, headPos.y - 0.6f);   // waist height
+        float floorY = FloorUnder(headPos);
+        // gather: a ring closes in round the player, the controllers buzz up, then the wave goes out
+        if (cfg.blastGatherSeconds > 0.01f)
+        {
+            fx.Ring(centre, Vector3.up, 1.4f, cfg.blastGatherSeconds, c, 0.05f, 0f, true);
+            fx.Ring(centre + Vector3.up * 0.3f, Vector3.up, 1.1f, cfg.blastGatherSeconds * 0.9f, Color.white, 0.025f, 0.03f, true);
+            if (feedback != null) feedback.PulseBoth(cfg.activateHaptic * 0.45f, cfg.blastGatherSeconds, 0f, 0f, 0.3f, "blast gather");
+            PlayerWeaponGlow.SetPower(c, 1.8f, LayerCurve.Hold, 0f);
+            yield return new WaitForSeconds(cfg.blastGatherSeconds);
+            PlayerWeaponGlow.ClearPower();
+            headPos = HeadPos;
+            centre = headPos; centre.y = Mathf.Max(0.35f, headPos.y - 0.6f);
+        }
+        fx.Flash(centre + HeadFwd * 0.35f, c, 0.7f, 0.18f);
+        fx.GroundRing(headPos, floorY, cfg.blastRadius, cfg.blastExpandSeconds * 1.05f, c, 0.3f);
+        fx.GroundRing(headPos, floorY, cfg.blastRadius * 0.8f, cfg.blastExpandSeconds * 1.2f, Color.white, 0.12f, 0.07f);
         fx.Ring(centre, Vector3.up, cfg.blastRadius, cfg.blastExpandSeconds, c, 0.12f);
         fx.Ring(centre + Vector3.up * 0.25f, Vector3.up, cfg.blastRadius * 0.85f, cfg.blastExpandSeconds * 1.2f, Color.white, 0.05f, 0.08f);
         fx.Ring(centre - Vector3.up * 0.3f, Vector3.up, cfg.blastRadius * 0.95f, cfg.blastExpandSeconds * 1.1f, c, 0.07f, 0.16f);
@@ -388,9 +404,13 @@ public class SuperpowerController : MonoBehaviour
         BlastsLanded++;
         if (bm != null) bm.RegisterAbilityDamage(dealt);
         monster.HoldAttacksFor(cfg.blastDeferAttackSeconds);
+        if (ai != null) ai.HitStop(cfg.blastHitStop);
+        StartCoroutine(Knockback(monster, cfg.blastKnockback, cfg.blastHitStop));
         if (!broke && ai != null) RequestStagger(ai, cfg.blastStaggerSeconds);
-        fx.Burst(chest, c, 60, 4.5f);
+        fx.Flash(chest, c, 0.8f, 0.18f);
+        fx.Burst(chest, c, 80, 4.5f);
         fx.Ring(chest, chest - HeadPos, 1.1f, 0.4f, Color.white, 0.05f);
+        fx.GroundRing(monster.transform.position, monster.transform.position.y, 1.2f, 0.45f, c, 0.08f);
         if (CombatUIController.Instance != null)
             CombatUIController.Instance.ShowCallout(chest + Vector3.up * 0.6f, "SHOCKWAVE!", CombatUIController.DamageStyle.FullPower);
     }
