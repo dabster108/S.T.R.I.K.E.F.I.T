@@ -37,6 +37,10 @@ public class SuperpowerConfig : ScriptableObject
     [Tooltip("Shockwave ring radius at the impact (m, visual).")]
     public float strikeRingRadius = 1.4f;
     public Color strikeColor = new Color(1f, 0.74f, 0.2f);
+    [Tooltip("The blow drives the monster back this far (m, over knockbackSeconds; walls stop it).")]
+    public float strikeKnockback = 0.6f;
+    [Tooltip("The monster freezes this long on the blow (s, monster only: the head and hands never freeze).")]
+    public float strikeHitStop = 0.13f;
 
     [Header("Level 2 · Shockwave Blast: an energy wave from the player")]
     public float blastRadius = 4.5f;
@@ -48,6 +52,11 @@ public class SuperpowerConfig : ScriptableObject
     [Tooltip("How long the wave takes to reach its radius (s); the damage lands when it reaches the monster.")]
     public float blastExpandSeconds = 0.55f;
     public Color blastColor = new Color(0.3f, 0.85f, 1f);
+    [Tooltip("The power gathers in before it is released (s): a ring closes in on the player, then the wave goes out.")]
+    public float blastGatherSeconds = 0.3f;
+    [Tooltip("The wave throws the monster back this far (m; walls stop it).")]
+    public float blastKnockback = 1.2f;
+    public float blastHitStop = 0.1f;
 
     [Header("Level 3 · Ultimate Fury: a short powered-up state")]
     public float furySeconds = 8f;
