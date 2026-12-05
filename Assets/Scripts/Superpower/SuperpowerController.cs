@@ -64,6 +64,11 @@ public class SuperpowerController : MonoBehaviour
     HitDetection poweredSource;
     int poweredFrame = -1;
     MonsterController furyMonster;
+    int furyHits, furyTicked;
+    public int Knockbacks { get; private set; }
+    /// <summary>How far the last knockback actually moved the monster (m; less than asked when a wall stopped it).</summary>
+    public float LastKnockbackDistance { get; private set; }
+    public int FuryChains { get; private set; }
 
     // ───────────────────────── install ─────────────────────────
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -167,7 +172,7 @@ public class SuperpowerController : MonoBehaviour
         rules = cfg.charge;
         var lm = LevelManager.Instance;
         rules.scale = cfg.ScaleFor(lm != null ? lm.currentLevel : DifficultyLevel.Easy);
-        PoweredHits = 0; BlastsLanded = 0; PowerDamage = 0f; ReadyCount = 0;
+        PoweredHits = 0; BlastsLanded = 0; PowerDamage = 0f; ReadyCount = 0; Knockbacks = 0; FuryChains = 0;
         wasReady = false;
     }
 
@@ -452,6 +457,47 @@ public class SuperpowerController : MonoBehaviour
         if (ai.CurrentAttack != null || ai.IsStaggered) return;
         pendingStagger = null;
         ai.BeginStagger(pendingStaggerSeconds, 0.6f, ColorOf(LevelPower), 0.15f);
+    }
+
+    // Drive the monster straight away from the player by `metres`, eased out over knockbackSeconds, after `delay` (the hit-stop:
+    // it freezes, then flies). Each step goes through MonsterAI.SafeStep, so a wall or prop stops it.
+    IEnumerator Knockback(MonsterController monster, float metres, float delay)
+    {
+        if (monster == null || metres <= 0.01f) yield break;
+        var ai = monster.GetComponent<MonsterAI>();
+        if (delay > 0f) yield return new WaitForSecondsRealtime(delay);
+        if (monster == null || !monster.isAlive) yield break;
+        Vector3 dir = monster.transform.position - HeadPos; dir.y = 0f;
+        if (dir.sqrMagnitude < 1e-4f) dir = HeadFwd; dir.y = 0f;
+        dir.Normalize();
+        Knockbacks++;
+        Vector3 start = monster.transform.position;
+        float dur = Mathf.Max(0.05f, cfg.knockbackSeconds), t = 0f, done = 0f;
+        while (t < dur && monster != null && monster.isAlive && FightOn)
+        {
+            t = Mathf.Min(dur, t + Time.deltaTime);
+            float k = t / dur, e = 1f - (1f - k) * (1f - k);
+            Vector3 step = dir * (metres * e - done);
+            if (ai != null) step = ai.SafeStep(step);
+            if (step.sqrMagnitude < 1e-8f) break;   // against a wall
+            monster.transform.position += step;
+            done += Vector3.Dot(step, dir);
+            yield return null;
+        }
+        if (monster != null) { Vector3 d = monster.transform.position - start; d.y = 0f; LastKnockbackDistance = d.magnitude; }
+    }
+
+    // The floor height: the monster's feet (the fight arenas are flat), else a ray down past the player's own colliders.
+    float FloorUnder(Vector3 p)
+    {
+        var m = bm != null ? bm.ActiveMonster : null;
+        if (m != null) return m.transform.position.y;
+        var hits = Physics.RaycastAll(p, Vector3.down, 4f, ~0, QueryTriggerInteraction.Ignore);
+        float best = p.y - 1.6f, bestDist = float.MaxValue;
+        var player = PlayerHealth.Instance != null ? PlayerHealth.Instance.transform.root : null;
+        foreach (var h in hits)
+            if ((player == null || !h.collider.transform.IsChildOf(player)) && h.distance < bestDist) { bestDist = h.distance; best = h.point.y; }
+        return best;
     }
 
     static Transform Head()
