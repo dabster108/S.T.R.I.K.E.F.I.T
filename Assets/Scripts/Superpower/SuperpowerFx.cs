@@ -4,6 +4,9 @@
 //            - Ring(): an expanding, fading energy ring (LineRenderer, pooled): the Power Strike impact, the Shockwave Blast wave, the
 //              Fury activation and each Fury hit;
 //            - Burst(): a spray of sparks (one pooled ParticleSystem, Emit only);
+//            - Flash(): a soft bright core at an impact (one big short particle: no realtime light, cheap on Quest);
+//            - GroundRing(): a ring flat on the floor round a point (the shock reaching the ground);
+//            - Ring(shrink: true): a ring closing in (a power gathering before it is released);
 //            - SetAura(): embers streaming off every held weapon while a power is armed or running (one emitter per weapon, built
 //              lazily, rate 0 when off).
 //          Everything is additive-looking colour on a transparent material, short-lived, and never covers the player's view: rings
@@ -19,7 +22,7 @@ public class SuperpowerFx : MonoBehaviour
     const int RingSegments = 72;
 
     Material mat;
-    ParticleSystem burst;
+    ParticleSystem burst, flash;
     readonly List<FxRing> rings = new List<FxRing>();
     readonly Dictionary<HitDetection, ParticleSystem> auras = new Dictionary<HitDetection, ParticleSystem>();
 
@@ -34,6 +37,13 @@ public class SuperpowerFx : MonoBehaviour
         var fx = go.AddComponent<SuperpowerFx>();
         fx.mat = material;
         fx.burst = fx.MakeEmitter("Burst", go.transform, 400, true);
+        fx.flash = fx.MakeEmitter("Flash", go.transform, 24, true);
+        var fm = fx.flash.main;
+        fm.gravityModifier = 0f;
+        fm.startSpeed = 0f;
+        var fs = fx.flash.shape; fs.enabled = false;
+        var fsz = fx.flash.sizeOverLifetime;
+        fsz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 0.55f, 1f, 1.25f));   // blooms out as it fades
         return fx;
     }
 
@@ -72,6 +82,30 @@ public class SuperpowerFx : MonoBehaviour
         r.Play(radius, seconds, color, width, delay);
         RingsPlayed++;
     }
+
+    /// <summary>A ring lying on the floor (at <paramref name="floorY"/>) round <paramref name="at"/>.</summary>
+    public void GroundRing(Vector3 at, float floorY, float radius, float seconds, Color color, float width, float delay = 0f)
+    {
+        at.y = floorY + 0.03f;
+        Ring(at, Vector3.up, radius, seconds, color, width, delay);
+    }
+
+    /// <summary>A soft bright core at <paramref name="at"/>, <paramref name="size"/> m across, gone in <paramref name="seconds"/>.</summary>
+    public void Flash(Vector3 at, Color color, float size, float seconds)
+    {
+        if (flash == null) return;
+        var ep = new ParticleSystem.EmitParams
+        {
+            position = at, applyShapeToPosition = false, velocity = Vector3.zero,
+            startSize = size, startLifetime = seconds, startColor = Color.Lerp(color, Color.white, 0.55f)
+        };
+        flash.Emit(ep, 1);
+        ep.startSize = size * 1.8f; ep.startLifetime = seconds * 1.4f; ep.startColor = new Color(color.r, color.g, color.b, 0.55f);
+        flash.Emit(ep, 1);
+        FlashesPlayed++;
+    }
+
+    public int FlashesPlayed { get; private set; }
 
     // ───────────────────────── bursts ─────────────────────────
 
