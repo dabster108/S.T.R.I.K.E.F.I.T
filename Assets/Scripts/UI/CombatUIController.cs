@@ -271,8 +271,12 @@ public class CombatUIController : MonoBehaviour
         lastMonsterHp = current; lastMonsterMax = max;
         string phase = string.IsNullOrEmpty(monsterPhaseLabel) ? "" : $"  {monsterPhaseLabel}";
         string aiTag = !aiTagInHealthText || string.IsNullOrEmpty(monsterAiTag) ? "" : $"  [{monsterAiTag}]";
-        SetText(monsterHealthText, monsterHealthTMP, $"Enemy {Mathf.CeilToInt(current)}/{Mathf.CeilToInt(max)}{phase}{aiTag}");
+        string who = compactMonsterHealthText ? "" : "Enemy ";
+        SetText(monsterHealthText, monsterHealthTMP, $"{who}{Mathf.CeilToInt(current)}/{Mathf.CeilToInt(max)}{phase}{aiTag}");
     }
+
+    /// <summary>Leave "Enemy" off the HP line (PlayerViewHud's enemy bar has its own label).</summary>
+    [System.NonSerialized] public bool compactMonsterHealthText;
 
     string monsterAiTag = "";
     /// <summary>The Level 3 Expert tag now shown ("EXPERT AI", "AI offline - normal behaviour", or empty).</summary>
