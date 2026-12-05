@@ -40,6 +40,7 @@ public static class SuperpowerHarness
             case "all": job = AllJob(); break;
             case "chase": job = ChaseJob(); break;
             case "facing": job = FacingJob(); break;
+            case "hpbar": job = HpBarJob(); break;
             default: return "unknown job " + name;
         }
         EditorApplication.update -= Tick; EditorApplication.update += Tick;
@@ -121,7 +122,7 @@ public static class SuperpowerHarness
         var ui = CombatUIController.Instance;
         var hud = PlayerViewHud.Instance;
         log.AppendLine("HUD: " + (hud != null ? "built" : "MISSING") + "; player HP bar under it: " + (hud != null && ui.playerHealthSlider != null && ui.playerHealthSlider.transform.IsChildOf(hud.HudTransform)) +
-                       ", enemy HP: " + (hud != null && ui.monsterHealthSlider != null && ui.monsterHealthSlider.transform.IsChildOf(hud.HudTransform)) +
+                       ", enemy HP beside the monster: " + (hud != null && hud.EnemyBarTransform != null && ui.monsterHealthSlider != null && ui.monsterHealthSlider.transform.IsChildOf(hud.EnemyBarTransform)) +
                        ", combo label: " + (ui.comboText != null) + ", old canvas still has the score: " + (ui.scoreText != null && !ui.scoreText.transform.IsChildOf(hud.HudTransform)));
         var ts = TrackingSpace();
         Quaternion ts0 = ts != null ? ts.localRotation : Quaternion.identity;
@@ -479,6 +480,52 @@ public static class SuperpowerHarness
         log.AppendLine($"    ends at {ViewAngle(mon):+0;-0} deg in the view; attacks started {attacks}, worst facing error at an attack start {worstAtkFacing:0} deg, biggest per-frame move {maxJump:0.000} m");
     }
 
+    // The enemy HP bar beside the monster: where it sits in the view, whether the body covers it, and how it looks.
+    static IEnumerator HpBarJob()
+    {
+        var b = EngagementHarness.BeginFight(); while (b.MoveNext()) yield return b.Current;
+        log.Append(EngagementHarness.Status().Replace("RUNNING", "").Replace("IDLE", ""));
+        var mon = EngagementHarness.Monster;
+        var rig = Object.FindAnyObjectByType<OVRCameraRig>();
+        log.AppendLine($"{Scene}: AI mode {(MonsterAIModeSetting.ExpertThisFight ? "EXPERT" : "normal")}, label '{EnemyLabel()}'");
+        yield return Seconds(4f);
+        log.AppendLine("  start: " + BarReport(mon)); Shot("hpbar_start", mon.transform.position + Vector3.up * 1.4f, 90f);
+        yield return Seconds(4f);
+        log.AppendLine("  +4 s: " + BarReport(mon));
+        yield return Turn(rig, 40f);
+        yield return Seconds(6f);
+        log.AppendLine("  turned 40 right: " + BarReport(mon)); Shot("hpbar_turned", mon.transform.position + Vector3.up * 1.4f, 90f);
+        yield return Turn(rig, -40f);
+        var c = mon.GetComponent<MonsterHealth>();
+        if (c != null) c.TakeDamage(c.maxHealth * 0.4f, c.transform.position + Vector3.up);
+        yield return Seconds(0.25f);
+        var tr = PlayerViewHud.Instance.EnemyBarTransform.GetComponentsInChildren<RectTransform>(true);
+        foreach (var r in tr) if (r.name == "DamageTrail") log.AppendLine($"  0.25 s after a 40% hit: trail ends at {r.anchorMax.x:0.00}, bar at {CombatUIController.Instance.monsterHealthSlider.normalizedValue:0.00}");
+        Shot("hpbar_hit", mon.transform.position + Vector3.up * 1.4f, 90f);
+        yield return Seconds(2f);
+        foreach (var r in tr) if (r.name == "DamageTrail") log.AppendLine($"  2.25 s after: trail ends at {r.anchorMax.x:0.00}");
+        log.AppendLine("  after 40% damage: " + BarReport(mon) + $", slider {CombatUIController.Instance.monsterHealthSlider.value:0}/{CombatUIController.Instance.monsterHealthSlider.maxValue:0}");
+        Shot("hpbar_damaged", mon.transform.position + Vector3.up * 1.4f, 90f);
+        yield return Seconds(1f);
+    }
+
+    static string BarReport(MonsterController mon)
+    {
+        var hud = PlayerViewHud.Instance;
+        var head = EngagementHarness.Head();
+        if (hud == null || hud.EnemyBarTransform == null || head == null || mon == null) return "no bar";
+        var bar = hud.EnemyBarTransform;
+        Vector3 toBar = bar.position - head.position, toMon = mon.transform.position - head.position;
+        Vector3 hb = toBar; hb.y = 0f; Vector3 hm = toMon; hm.y = 0f;
+        float side = Vector3.SignedAngle(hm, hb, Vector3.up);   // - = left of the monster
+        float elev = Mathf.Atan2(toBar.y, hb.magnitude) * Mathf.Rad2Deg;
+        float inView = Vector3.SignedAngle(Vector3.ProjectOnPlane(head.forward, Vector3.up), hb, Vector3.up);
+        bool covered = Physics.Linecast(head.position, bar.position, out RaycastHit hit) && hit.transform.IsChildOf(mon.transform);
+        var g = bar.GetComponent<CanvasGroup>();
+        float widthDeg = 2f * Mathf.Atan2(((RectTransform)bar).sizeDelta.x * bar.lossyScale.x * 0.5f, toBar.magnitude) * Mathf.Rad2Deg;
+        return $"bar {side:+0;-0} deg from the monster (- = its left as seen), {inView:+0;-0} deg from the gaze, {elev:+0;-0} deg above the eyes, {toBar.magnitude:0.00} m, {widthDeg:0} deg wide, alpha {(g != null ? g.alpha : -1):0.00}, body in front of it {covered}, monster {hm.magnitude:0.00} m";
+    }
+
     static void ShotFromHead(string name)
     {
         var head = EngagementHarness.Head();
@@ -494,7 +541,7 @@ public static class SuperpowerHarness
     static string EnemyLabel()
     {
         var hud = PlayerViewHud.Instance;
-        var t = hud != null && hud.HudTransform != null ? hud.HudTransform.Find("EnemyLabel") : null;
+        var t = hud != null && hud.EnemyBarTransform != null ? hud.EnemyBarTransform.Find("EnemyLabel") : null;
         return t != null ? t.GetComponent<Text>().text : "?";
     }
 
