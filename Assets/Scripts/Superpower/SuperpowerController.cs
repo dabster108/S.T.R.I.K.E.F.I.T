@@ -321,13 +321,18 @@ public class SuperpowerController : MonoBehaviour
         PowerDamage += boosted;
         var c = cfg.strikeColor;
         Vector3 toMonster = monster.transform.position - HeadPos; toMonster.y = 0f;
+        float floorY = monster.transform.position.y;
+        fx.Flash(point, c, 0.55f, 0.16f);
         fx.Ring(point, -toMonster, cfg.strikeRingRadius, 0.45f, c, 0.06f);
         fx.Ring(point, -toMonster, cfg.strikeRingRadius * 0.6f, 0.35f, Color.white, 0.03f, 0.05f);
-        fx.Burst(point, c, 70, 5f);
+        fx.GroundRing(monster.transform.position, floorY, cfg.strikeRingRadius * 1.1f, 0.55f, c, 0.07f, 0.04f);
+        fx.Burst(point, c, 90, 5.5f);
         Play(cfg.strikeImpactClip, 1f);
         if (feedback != null) feedback.PulseBoth(cfg.impactHaptic, 0.14f, 0.4f, 0.35f, 0.5f, "power strike");
         if (CombatUIController.Instance != null)
-            CombatUIController.Instance.ShowCallout(point + Vector3.up * 0.75f, "POWER STRIKE!", CombatUIController.DamageStyle.FullPower);
+            CombatUIController.Instance.ShowCallout(point + Vector3.up * 0.75f, broke ? "GUARD SHATTERED!" : "POWER STRIKE!", CombatUIController.DamageStyle.FullPower);
+        if (ai != null) ai.HitStop(cfg.strikeHitStop);
+        StartCoroutine(Knockback(monster, cfg.strikeKnockback, cfg.strikeHitStop));
         if (!broke && ai != null) RequestStagger(ai, cfg.strikeStaggerSeconds);
         PlayerWeaponGlow.ClearPower();
         fx.SetAura(false, c, 0f);
