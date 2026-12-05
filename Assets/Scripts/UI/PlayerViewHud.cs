@@ -395,6 +395,7 @@ public class PlayerViewHud : MonoBehaviour
         // Game time during a fight (the HUD hides while paused, when it would stop); unscaled only if time is frozen.
         float dt = Time.deltaTime > 0f ? Time.deltaTime : Time.unscaledDeltaTime;
         group.alpha = Mathf.MoveTowards(group.alpha, target, dt * 4f);
+        PlaceEnemyBar(fight, dt);
         if (group.alpha <= 0f) { placed = false; return; }
 
         Place(dt);
@@ -433,6 +434,70 @@ public class PlayerViewHud : MonoBehaviour
         var t = canvas.transform;
         t.position = pos;
         t.rotation = Quaternion.LookRotation(pos - head.position, Vector3.up);
+    }
+
+    // Beside the monster, on its left as the player sees it: past its shoulder, about chest height, facing the eyes.
+    void PlaceEnemyBar(bool fight, float dt)
+    {
+        if (enemyCanvas == null) return;
+        var mon = bm != null ? bm.ActiveMonster : null;
+        var cam = Camera.main;
+        bool show = fight && mon != null && mon.isAlive && mon.gameObject.activeInHierarchy && cam != null;
+        enemyGroup.alpha = Mathf.MoveTowards(enemyGroup.alpha, show ? 1f : 0f, dt * 4f);
+        if (!show) { if (enemyGroup.alpha <= 0f) enemyPlaced = false; return; }
+        if (mon != measured) Measure(mon);
+        UpdateTrail(enemyTrail, dt);
+        var hpBar = ui.monsterHealthSlider != null ? ui.monsterHealthSlider.transform : null;
+        if (hpBar != null && hpBar.childCount != enemyBarChildren)
+        {
+            enemyBarChildren = hpBar.childCount;
+            var mat = OverlayMaterial();
+            if (mat != null) foreach (var g in hpBar.GetComponentsInChildren<Graphic>(true)) g.material = mat;
+        }
+
+        Vector3 eye = cam.transform.position, m = mon.transform.position;
+        Vector3 to = m - eye; to.y = 0f;
+        float dist = to.magnitude;
+        if (dist < 0.05f) return;
+        Vector3 dir = to / dist;
+        Vector3 left = new Vector3(-dir.z, 0f, dir.x);   // the player's left, looking at the monster
+        // past the shoulder and half the bar (0.45 m wide at 1.6 m), but never more than enemyBarMaxAngle off the line to the monster
+        float scale = enemyUnitScale * Mathf.Clamp(dist / 1.6f, 0.85f, 1.8f);
+        float halfBar = EW * 0.5f * scale;
+        float side = Mathf.Min(shoulderHalf + enemyBarGap + halfBar, dist * Mathf.Tan(enemyBarMaxAngle * Mathf.Deg2Rad));
+        Vector3 target = m + left * side - dir * 0.15f;   // a little in front of the body plane, so an arm passes behind it
+        target.y = Mathf.Clamp(m.y + headHeight * enemyBarHeightOfHead, eye.y - enemyBarBelowEyes, eye.y + enemyBarAboveEyes);
+        enemyPos = enemyPlaced ? Vector3.Lerp(enemyPos, target, 1f - Mathf.Exp(-8f * dt)) : target;   // smooth: steps and lunges do not jerk it
+        enemyPlaced = true;
+        var t = enemyCanvas.transform;
+        t.position = enemyPos;
+        Vector3 look = enemyPos - eye;
+        if (look.sqrMagnitude > 1e-4f) t.rotation = Quaternion.LookRotation(look, Vector3.up);
+        t.localScale = Vector3.one * scale;
+    }
+
+    // Head height and shoulder width of this monster (once per monster): from the humanoid rig, else its renderers.
+    void Measure(MonsterController mon)
+    {
+        measured = mon;
+        enemyPlaced = false;
+        var anim = mon.GetComponentInChildren<Animator>();
+        Vector3 root = mon.transform.position;
+        if (anim != null && anim.isHuman)
+        {
+            var head = anim.GetBoneTransform(HumanBodyBones.Head);
+            var la = anim.GetBoneTransform(HumanBodyBones.LeftUpperArm);
+            var ra = anim.GetBoneTransform(HumanBodyBones.RightUpperArm);
+            if (head != null) headHeight = Mathf.Max(0.5f, head.position.y - root.y);
+            if (la != null && ra != null) shoulderHalf = Mathf.Clamp(Vector3.Distance(la.position, ra.position) * 0.5f + 0.12f, 0.15f, 0.9f);
+            return;
+        }
+        var rs = mon.GetComponentsInChildren<Renderer>();
+        if (rs.Length == 0) return;
+        Bounds b = rs[0].bounds;
+        for (int i = 1; i < rs.Length; i++) b.Encapsulate(rs[i].bounds);
+        headHeight = Mathf.Max(0.5f, b.max.y - root.y - 0.15f);
+        shoulderHalf = Mathf.Clamp(Mathf.Min(b.extents.x, b.extents.z), 0.15f, 0.9f);
     }
 
     void UpdatePower(float dt)
