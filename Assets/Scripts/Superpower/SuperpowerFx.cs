@@ -51,7 +51,7 @@ public class SuperpowerFx : MonoBehaviour
 
     /// <summary>A ring at <paramref name="centre"/> facing <paramref name="normal"/>, growing to <paramref name="radius"/> over
     /// <paramref name="seconds"/> while it fades. <paramref name="delay"/> holds it hidden first (a second ring behind the first).</summary>
-    public void Ring(Vector3 centre, Vector3 normal, float radius, float seconds, Color color, float width, float delay = 0f)
+    public void Ring(Vector3 centre, Vector3 normal, float radius, float seconds, Color color, float width, float delay = 0f, bool shrink = false)
     {
         FxRing r = null;
         for (int i = 0; i < rings.Count; i++) if (!rings[i].gameObject.activeSelf) { r = rings[i]; break; }
@@ -79,7 +79,7 @@ public class SuperpowerFx : MonoBehaviour
         }
         r.transform.position = centre;
         r.transform.rotation = Quaternion.LookRotation(normal.sqrMagnitude > 1e-6f ? normal.normalized : Vector3.forward);
-        r.Play(radius, seconds, color, width, delay);
+        r.Play(radius, seconds, color, width, delay, shrink);
         RingsPlayed++;
     }
 
@@ -192,11 +192,12 @@ public class SuperpowerFx : MonoBehaviour
     {
         public LineRenderer line;
         float radius, seconds, width, delay, t;
+        bool shrink;
         Color color;
 
-        public void Play(float r, float s, Color c, float w, float d)
+        public void Play(float r, float s, Color c, float w, float d, bool closing)
         {
-            radius = r; seconds = Mathf.Max(0.05f, s); color = c; width = w; delay = d; t = 0f;
+            radius = r; seconds = Mathf.Max(0.05f, s); color = c; width = w; delay = d; t = 0f; shrink = closing;
             transform.localScale = Vector3.one * 0.01f;
             line.widthMultiplier = 0f;
             gameObject.SetActive(true);
@@ -208,10 +209,21 @@ public class SuperpowerFx : MonoBehaviour
             float k = (t - delay) / seconds;
             if (k < 0f) { line.widthMultiplier = 0f; return; }
             if (k >= 1f) { gameObject.SetActive(false); return; }
+            var c = color;
+            if (shrink)
+            {
+                // closing in: accelerates toward the centre, fades in then out
+                float e2 = k * k;
+                transform.localScale = Vector3.one * Mathf.Lerp(radius, 0.05f, e2);
+                line.widthMultiplier = width * (0.4f + 0.6f * k);
+                c.a = color.a * Mathf.Sin(k * Mathf.PI);
+                line.startColor = line.endColor = c;
+                return;
+            }
             float e = 1f - (1f - k) * (1f - k) * (1f - k);
             transform.localScale = Vector3.one * Mathf.Lerp(0.05f, radius, e);
             line.widthMultiplier = width * (1f - 0.7f * k);
-            var c = color; c.a = color.a * (1f - k) * (1f - k * 0.3f);
+            c.a = color.a * (1f - k) * (1f - k * 0.3f);
             line.startColor = line.endColor = c;
         }
     }
