@@ -34,16 +34,26 @@ MonoBehaviour:
   strikeStaggerSeconds: 1.1
   strikeRingRadius: 1.4
   strikeColor: {r: 1, g: 0.74, b: 0.2, a: 1}
+  strikeKnockback: 0.6
+  strikeHitStop: 0.13
   blastRadius: 4.5
   blastDamageFraction: 0.08
   blastStaggerSeconds: 1.4
   blastDeferAttackSeconds: 2.5
   blastExpandSeconds: 0.55
   blastColor: {r: 0.3, g: 0.85, b: 1, a: 1}
+  blastGatherSeconds: 0.3
+  blastKnockback: 1.2
+  blastHitStop: 0.1
   furySeconds: 8
   furyDamageMultiplier: 1.75
   furyBurstAllowance: 1.75
   furyColor: {r: 1, g: 0.23, b: 0.11, a: 1}
+  furyOpeningKnockback: 0
+  furyOpeningStagger: 0.8
+  furyChainEvery: 4
+  furyWarnSeconds: 2
+  knockbackSeconds: 0.28
   readyClip: {fileID: 0}
   strikeArmClip: {fileID: 8300000, guid: dd2135b44acba4afcaead797bb815061, type: 3}
   strikeImpactClip: {fileID: 8300000, guid: 74c677fd9a83e4f70b2ecf6f7710c3ea, type: 3}
