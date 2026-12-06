@@ -8,7 +8,7 @@
 // into the thesis; it is written here from memory.)
 //
 // The survey has no authentication: anyone who knows a player's name and session can rate it.
-// That is a known limitation (see Assets/Documentation/project_progress.md).
+// That is a known limitation.
 
 const RPE_MIN = 6;
 const RPE_MAX = 20;

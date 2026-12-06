@@ -75,7 +75,7 @@ function dailyRows(facts) {
 // tuning in progress, set from playtest data.
 // Star 1: win the level. Star 2: win it losing at most maxDamagePercent of your health. Star 3: win it within
 // clearWithinSec seconds OR with at least fullPowerRatio of the fight's tiered swings at full power.
-// Damage and time limits are the "silver" result-panel limits of each scene (project_progress.md, 2026-10-07: Level 1
+// Damage and time limits are the "silver" result-panel limits of each scene (2026-10-07: Level 1
 // 50 s / 40%, Level 2 55 s / 55%, Level 3 80 s / 50%), themselves development values from few victories (n = 8, 4, 2).
 // The full-power ratios have no source yet; they are starting values.
 const MASTERY = {
