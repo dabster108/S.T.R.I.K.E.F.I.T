@@ -1,7 +1,7 @@
 // DragonSetup.cs
 // Purpose: Puts the DragonHazard director into the Level 3 scene (idempotent). Everything is wired - flame material, an orange
 //          ground-zone indicator cloned from the boss's slam zone, existing audio clips - and the master switch is OFF with an empty
-//          prefab slot: the dragon model in _SourceDownloads is over the asset budget (see project_progress.md), so no dragon is
+//          prefab slot: the dragon model in _SourceDownloads is over the asset budget, so no dragon is
 //          shipped until a model within the budget is dropped into DragonHazard.dragonPrefab.
 // Menu: Tools > Level 3 > Set up Dragon Hazard (disabled until a model is provided)
 

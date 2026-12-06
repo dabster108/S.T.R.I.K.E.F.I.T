@@ -126,7 +126,7 @@ public static class CombatTuning
         if (GuardChancePerPhase[i] > 0f) d.guardChanceEnraged = GuardChance[i]; // the per-phase step replaces the old enraged bump
         // Counter after a guard that absorbed 2+ hits: L1 never, L2 20 %, L3 35 %; never under 0.45 s of telegraph.
         d.counterEnabled = CounterChance[i] > 0f; d.counterChance = CounterChance[i]; d.counterMinAbsorbed = 2; d.counterWithin = 0.5f; d.counterMinTelegraph = 0.45f;
-        // Dodge: no sidestep / backstep clips exist in the project (see project_progress.md for the Mixamo list).
+        // Dodge: no sidestep / backstep clips exist in the project.
         d.dodgeEnabled = false; d.sidestepTrigger = ""; d.backstepTrigger = ""; d.dodgeCooldown = 8f; d.dodgeChance = 0.12f;
 
         if (ai != null)
@@ -355,7 +355,7 @@ public static class CombatTuning
             string n = hd.transform.parent != null ? hd.transform.parent.name + "/" + hd.name : hd.name;
             if (n.Contains("Hammer"))
             {
-                hd.baseDamage = HammerBaseDamage; // was 12; the front-hit bonus now fires (see project_progress.md)
+                hd.baseDamage = HammerBaseDamage; // was 12; the front-hit bonus now fires
                 hd.hitVariants = Clips(Impact, Mace, Flail); hd.heavyHitVariants = Clips(Smash, Mace, Impact);
             }
             else if (n.Contains("Sword"))

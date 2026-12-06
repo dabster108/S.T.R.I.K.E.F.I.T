@@ -5,7 +5,7 @@
 //            Upper  = torso, head, both arms and the two-handed polearm-flail (pivots at the waist), with the
 //                     left forearm (the arm driving the weapon head) as its own submesh -> glowing weak point.
 //          Vertices are baked into a standing, +Z-facing, metre-scaled space: feet at y = 0, Upper relative to its
-//          waist pivot. Replace with a Mixamo-rigged version when available (see project_progress.md, Level 3).
+//          waist pivot. Replace with a Mixamo-rigged version when available.
 // Menu: Tools > Monster > Level 3 > Rebuild Executioner Parts
 
 using System.Collections.Generic;

@@ -18,7 +18,7 @@ public static class Level3Builder
     public const string WeaponPrefabDir = "Assets/Prefabs/Weapons/Level3";
     public const string MonsterPrefabPath = Level3DualAxeBuilder.PrefabPath;
 
-    // ---------- Weapon stats (one place; reported in project_progress.md) ----------
+    // ---------- Weapon stats (one place) ----------
     public struct WeaponStats
     {
         public float baseDamage, hitCooldown, minSwing, maxSwing, maxVelMul, damageMul, momentum, momentumSeconds, swingTrigger, swingInterval;
