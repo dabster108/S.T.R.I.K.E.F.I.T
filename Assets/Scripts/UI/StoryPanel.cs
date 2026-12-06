@@ -51,7 +51,7 @@ public class StoryPanel : MonoBehaviour
     public Graphic glow;
     public Light torchLight;
     public GameObject torches;
-    [Tooltip("Optional quiet bed while the story plays (none on disk fits: see project_progress.md).")]
+    [Tooltip("Optional quiet bed while the story plays (none on disk fits).")]
     public AudioSource ambient;
 
     public bool Playing { get; private set; }
