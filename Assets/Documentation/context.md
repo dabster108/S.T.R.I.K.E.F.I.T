@@ -1,6 +1,6 @@
 # Fitness Monster Battle (VR) — Project Context
 
-Last updated: **2026-10-17, Story Mode and Guardians (branch `story-mode`, last section); 2026-10-16, controller mapping and pause menu (branch `pause-menu`, last section); web engagement pass (challenges, calendar, mastery stars, challenge a friend, replay ghost, feed, cheers, tour, calm mode; see the last section and project_progress.md). Unity: unchanged since 2026-10-10 (main menu / SceneFlow, WeaponSurfaceProxy, Level 2 landing tremor, DragonHazard off, boss glow-ups and 3 new attacks).**
+Last updated: **2026-10-17, Story Mode and Guardians (branch `story-mode`, last section); 2026-10-16, controller mapping and pause menu (branch `pause-menu`, last section); web engagement pass (challenges, calendar, mastery stars, challenge a friend, replay ghost, feed, cheers, tour, calm mode; see the last section). Unity: unchanged since 2026-10-10 (main menu / SceneFlow, WeaponSurfaceProxy, Level 2 landing tremor, DragonHazard off, boss glow-ups and 3 new attacks).**
 
 ## Overview
 
@@ -84,7 +84,6 @@ All per-level combat numbers live in `Editor/CombatTuning.cs` (monster prefab va
 
 - `Documentation/SETUP_GUIDE.md`
 - `Documentation/MOVE_LIST.md`
-- `Documentation/project_progress.md`
 - Root `README.md`, `.gitignore`, `.gitattributes`
 
 ---
@@ -128,7 +127,7 @@ All per-level combat numbers live in `Editor/CombatTuning.cs` (monster prefab va
 - **Scenes / flow:** `MainMenu` (build 0) + three levels; `SceneFlow` (static, one load at a time, `PlayAgain` sets the retry flag, `QuitNow`), `OutcomeMenuButtons` on Victory / Defeat, `ExitConfirmPanel` flushes `SessionReporter` first. `Application.Quit` on Quest is untested.
 - **Visual only:** `WeaponSurfaceProxy` (on every player weapon with a `HitDetection`, added by `PlayerCombat.EnsureWeaponProxies`) moves only the drawn mesh; the logical weapon stays on the controller. Toggle `proxyEnabled`.
 - **Level 2 entrance:** `MonsterEntrance.Drop.cs` tremor (`Off / Light / Strong`), rumble, falling dust, torch dip, flame dimming.
-- **Level 3:** `DragonHazard` on `DragonDirector` in `Level3_Hard` (**disabled**, no model within budget, see project_progress.md); `BossPhaseController.PhaseShiftBegan / Ended`; `MonsterAI.mustDodgeGate`; `MonsterGlow` power-up / ripple / death collapse; `MonsterAxeFlames` charge flare / ember trail; three new rows (Twin Cyclone, Twin Overhead Chain, Lunge Strike) in `Level3DualAxeBuilder` (builder-driven: rebuild with Tools > Level 3 > Build Dual-Axe Monster, never hand-edit the prefab).
+- **Level 3:** `DragonHazard` on `DragonDirector` in `Level3_Hard` (**disabled**, no model within budget); `BossPhaseController.PhaseShiftBegan / Ended`; `MonsterAI.mustDodgeGate`; `MonsterGlow` power-up / ripple / death collapse; `MonsterAxeFlames` charge flare / ember trail; three new rows (Twin Cyclone, Twin Overhead Chain, Lunge Strike) in `Level3DualAxeBuilder` (builder-driven: rebuild with Tools > Level 3 > Build Dual-Axe Monster, never hand-edit the prefab).
 - **Harnesses (Editor, MCP-driven):** `WeaponSinkVerification`, `EntranceVerification`, `DragonVerification`, `Level3AttackVerification`, `PerfProfile`, `MenuVerification`.
 
 ---
@@ -143,7 +142,7 @@ All per-level combat numbers live in `Editor/CombatTuning.cs` (monster prefab va
 
 ---
 
-## Web engagement pass, 2026-10-16 (branch `web-engagement`, web only; details in project_progress.md)
+## Web engagement pass, 2026-10-16 (branch `web-engagement`, web only)
 
 - **Backend (`web/backend`)**: `challenges.js` (config array, deterministic date-seeded rotation in the Asia/Kathmandu constant, median-scaled targets with labelled fallbacks, safety caps `SAFETY_CAPS`), `engage.js` (session facts, `MASTERY` stars "tuning in progress", calendar grid, week summary, best-run pick, reaction token buckets), `engageStore.js` (SQL), `activityFeed.js`, table `challenge_completions` (`UNIQUE (player_name, challenge_key)`; bonus XP once). Routes: `/api/players/:name/{challenges,challenges/history,calendar,week,best}`, `/api/calendar`, `/api/activity`, `/api/challenge/:sessionId[/check]`, `/api/live/reactions`, `POST /api/live/react`; SSE `challenge_done`, `reaction`; env `REACTIONS_ENABLED`. New achievements fields: `challengeBonusXp`, `challengesCompleted`, `totalXpWithBonuses`, `levelWithBonuses`, `mastery`.
 - **Frontend (`web/frontend`)**: `components/engage/` (Challenges, Calendar, WeekCard, Mastery, ActivityFeed, ShareChallenge), `components/live/Reactions.jsx`, `components/onboarding/` (Tour, tourState), `views/ChallengeView.jsx` (`/challenge/:sessionId`), route `/watch`, Calm mode in `hooks/motion.js` + header Guide menu, `lib/engage.js` (+ tests).
@@ -151,7 +150,7 @@ All per-level combat numbers live in `Editor/CombatTuning.cs` (monster prefab va
 
 ---
 
-## Controller mapping and pause menu (2026-10-16, branch `pause-menu`; details and test evidence in project_progress.md)
+## Controller mapping and pause menu (2026-10-16, branch `pause-menu`)
 
 - **Settings:** one asset, `Assets/Resources/ControlSettings.asset` (`UI/ControlSettings.cs`), read by every scene: `mappingEnabled` (master), `defaultHand` (PlayerPrefs `StrikeFit.UiHand`, 0 right / 1 left, overrides it; no hand setting existed before), `leftLaser` (default off), `leftMenuButtonPauses` (default off), `debounceSeconds` 0.25, haptic tick values, and the pause toggles `pauseEnabled`, `autoPause`, `pauseMusicDuck`, `confirmDestructive`, `showPauseHint`, `panelDistance`, `logEvents`. With `mappingEnabled` off the menu behaves as before.
 - **Mapping (right-handed default):** the right controller shows the laser (a line that ends on the UI hit, plus a reticle) and clicks with its trigger; the left controller shows no laser and does not click. No laser in a running fight; it shows while any panel is open (menu, name picker, goal panel, Victory / Defeat, pause). Right B = pause / resume in a fight, back one panel elsewhere (`UI/UiBack.cs`; the top menu does nothing); right A = retry on the end panels (the stock virtual `Button.One` also fired on the left X). The right thumbstick no longer scrolls the UI. A hint "B: pause" shows for 5 s at the start of the first fight of each launch.
@@ -162,7 +161,7 @@ All per-level combat numbers live in `Editor/CombatTuning.cs` (monster prefab va
 
 ---
 
-## Story Mode and Guardians (2026-10-17, branch `story-mode`; details and evidence in project_progress.md)
+## Story Mode and Guardians (2026-10-17, branch `story-mode`)
 
 - **Shared content:** `content/story.json` (source of truth) now also holds `guardians` (level, id, name, weapon, lore, tips) and `interludes` (afterLevel1, afterLevel2, ending[], defeat); `node content/sync-story.js` validates it (3 guardians, ASCII only) and copies it plus `content/guardians/level{1,2,3}.png` to `Assets/Resources` and `web/frontend/src/content`. Unity reads it with `StoryContent` (+ `GuardianFor`), the web with `lib/story.js`.
 - **Menu:** Story Mode, Start Game (free play, unchanged), Guardians, Scoreboard, Change Name, Exit Game (two-column grid); `Tools > Story > Apply` rebuilds `MainMenu.unity` (portrait import + `MenuSceneBuilder`). Pages: `StoryModePanel` (Continue / New Story / Watch intro), `StoryPanel` (the 3-slide intro, now with an `onFinished` callback), `GuardiansPanel` (`lockUntilCleared`, default off).
@@ -171,7 +170,7 @@ All per-level combat numbers live in `Editor/CombatTuning.cs` (monster prefab va
 - **Logging:** `adb logcat -s Unity:I | grep StrikeFitStory`.
 
 
-## Website story polish (2026-10-17, branch `web-story-polish`; frontend only, details in project_progress.md)
+## Website story polish (2026-10-17, branch `web-story-polish`; frontend only)
 - `/story`, `/monsters` and the landing page read guardians, lore and tips from `content/story.json` (synced copy in `web/frontend/src/content`); landing has Story Mode, "How to play in 60 seconds" and FAQ; Overview has Highlights (`lib/highlights.js`); "?" opens the shortcuts overlay.
 - Performance structure to keep: react-select only through `ui/Select.jsx` (lazy); landing sections below the hero live in `views/LandingRest.jsx` (lazy, anchors need it mounted); `useTelemetry` exposes `eventsReady`. Landing mobile Lighthouse 99 / LCP 1.76 s on a local build.
 - Deploy: Vercel only. Unity and the APK are unaffected.

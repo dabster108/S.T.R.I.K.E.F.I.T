@@ -15,7 +15,6 @@ Scripts + docs already moved from Cursor (with `.meta` files preserved).
 | `Assets/VRSoundButton.cs` | `Assets/Scripts/Legacy/VRSoundButton.cs` |
 | `Assets/RoundManager.cs` | `Assets/Scripts/Manager/RoundManager.cs` |
 | `Assets/context.md` | `Assets/Documentation/context.md` |
-| `Assets/project_progress.md` | `Assets/Documentation/project_progress.md` |
 
 > After opening Unity: if any scene component shows **Missing Script**, re-assign the script from the new folder (GUID should usually survive).
 
