@@ -1,7 +1,7 @@
 # Credits
 
 Everything below is taken from what this repository already records: the main `README.md`'s
-Acknowledgements section, `Assets/Documentation/context.md` / `project_progress.md`, and the folder and
+Acknowledgements section, `Assets/Documentation/context.md`, and the folder and
 file names under `Assets/Models/` and `Assets/Audio/`. Nothing here is invented; anything the repo doesn't
 name is listed as a TODO instead of a guess. This file is linked from the website's footer Credits section.
 
@@ -18,9 +18,9 @@ name is listed as a TODO instead of a guess. This file is linked from the websit
   - Level 1: `Assets/Models/Monsters/Hip Hop Dancing.fbx` ("Warrok" character, its own Hip Hop Dancing clip).
   - Level 2: `Assets/Models/Monsters/Level2/Vampire A Lusth.fbx`.
   - Level 3: `Assets/Models/Monsters/Level3/Ch25_nonPBR.fbx` (also `ArmoredExecutioner.fbx`, unused in the
-    current build per `project_progress.md`).
+    current build).
   - All of the monster attack/idle/hit clips under `Assets/Animations/Monster/` (every one is literally
-    named `mixamo.com` inside its FBX; see `project_progress.md`'s PART 4D for the per-state mapping).
+    named `mixamo.com` inside its FBX).
 
 ## Weapons
 
@@ -32,8 +32,8 @@ credit beyond "used in this prototype":
 - `medieval-shield/` — imported, not currently equipped in any build.
 - `shattered-crystal-sword/` — the player's Level 1 crystal sword.
 - `Player/Level3/Mace/`, `Player/Level3/Flail/`, `Player/Level3/Katana/` — the three Level 3 pickup weapons.
-  `project_progress.md` (2026-10-02 entry) names the katana's source pack as
-  `free-mace-katana-axe-weapon-pack-sketch-mesh` (Sketchfab), imported as `MaceKatanaAxe_Pack.fbx`.
+  The katana's source pack is `free-mace-katana-axe-weapon-pack-sketch-mesh` (Sketchfab), imported as
+  `MaceKatanaAxe_Pack.fbx`.
 
 ## Sound
 
@@ -45,7 +45,7 @@ licence terms before any public release build.**
 - **dragon-studio** — hammer smash effect (382731), sword slice (393847), sword unsheathing (393851).
 - **freesound_community** — damage (40114), male hurt (48124).
 - **ribhavagrawal** — heavy breathing (294195; the basis for the current `breathing_heavy_v3.wav`, levelled
-  in-project, see `project_progress.md`'s 2026-10-10 breathing entry).
+  in-project).
 - **universfield** — dramatic death collapse (352720), male death scream (123078).
 - **wings_of_freedom** — riser impact (606984).
 - Every file prefixed `L2_` or `L3_` (for example `L2_Slam_Impact`, `L3_Roar_Enrage`) has no uploader name
