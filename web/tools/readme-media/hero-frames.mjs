@@ -1,4 +1,4 @@
-// Captures README hero.gif frames: preloader 0→100 → hero with the Quest turning → one stop per landing chapter
+// Captures README landing-tour.gif frames: preloader 0→100 → hero with the Quest turning → one stop per landing chapter
 // (weapon, impact, the guardian, the three arenas, live telemetry).
 //   node hero-frames.mjs --url http://localhost:5180 --out /tmp/hero-frames --fps 12
 import fs from "node:fs";

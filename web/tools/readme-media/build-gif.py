@@ -1,6 +1,6 @@
 """Builds the README hero GIF and a poster frame from the PNG frames written by hero-frames.mjs.
 
-  python3 build-gif.py --frames /tmp/hero-frames --out ../../../docs/images/hero.gif --poster ../../../docs/images/hero-poster.png --fps 13
+  python3 build-gif.py --frames /tmp/hero-frames --out ../../../docs/images/landing-tour.gif --poster ../../../docs/images/hero-poster.png --fps 13
 
 Needs Python 3 and Pillow only (no ffmpeg or gifski). One palette is built from frames sampled across the whole clip and
 every frame is mapped to it without dithering, so identical frames stay identical and Pillow stores only the changed

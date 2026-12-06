@@ -4,7 +4,7 @@ Local-only tools that produce the images in `docs/images/` used by the main READ
 
 | Script | Output | Needs |
 |---|---|---|
-| `hero-frames.mjs` + `build-gif.py` | `hero.gif` (preloader → hero with the Quest turning → one stop per landing chapter, loops) | a running site, Brave, Python 3 + Pillow |
+| `hero-frames.mjs` + `build-gif.py` | `landing-tour.gif` (preloader → hero with the Quest turning → one stop per landing chapter, loops) | a running site, Brave, Python 3 + Pillow |
 | `dashboard-shots.mjs` | `dashboard-overview.png`, `dashboard-live.png`, `dashboard-player.png`, `dashboard-scoreboard.png`, `dashboard-analytics.png`, `dashboard-compare.png`, `site-practice.png`, `site-story.png` (1440 px wide viewport) | a running site and a **local** backend, Brave |
 | `monsters-composite.py` | `monsters.jpg` (1600 px wide, three portraits, labelled) | Python 3 + Pillow |
 
@@ -25,12 +25,12 @@ cd web/frontend && BACKEND_URL=http://localhost:4010 npx vite --port 5180 --stri
 cd web/tools/readme-media
 node hero-frames.mjs --url 'http://localhost:5180' --out /tmp/hero-frames --fps 10
 # drop the blank frames before the preloader and every third frame, then encode for GitHub (about 3.8 MB)
-python3 build-gif.py --frames /tmp/hero-frames --out ../../../docs/images/hero.gif --fps 6.67 --colors 96 --width 800
+python3 build-gif.py --frames /tmp/hero-frames --out ../../../docs/images/landing-tour.gif --fps 6.67 --colors 96 --width 800
 node dashboard-shots.mjs --site http://localhost:5180 --api http://localhost:4010
 python3 monsters-composite.py
 ```
 
-`hero.gif` captures the preloader → hero Quest motion → the landing chapters (~4 MB). If it grows, lower `--colors` / `--width` or decimate frames. Images stay out of Git LFS via `docs/images/.gitattributes`.
+`landing-tour.gif` captures the preloader → hero Quest motion → the landing chapters (~4 MB). If it grows, lower `--colors` / `--width` or decimate frames. Images stay out of Git LFS via `docs/images/.gitattributes`.
 
 ## Not produced here
 

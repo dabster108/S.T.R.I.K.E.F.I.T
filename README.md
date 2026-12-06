@@ -13,7 +13,7 @@ A fitness game that only rewards you when you actually move like you mean it.
 </div>
 
 <p align="center">
-  <img src="docs/images/hero.gif" alt="The STRIKEFIT landing page: the preloader, the hero with a Meta Quest headset that turns as you scroll, then the chapters on the weapon, the impact, the Harbor Tyrant, the three arenas and live telemetry" width="860">
+  <img src="docs/images/landing-tour.gif" alt="The STRIKEFIT landing page: the preloader, the hero with a Meta Quest headset that turns as you scroll, then the chapters on the weapon, the impact, the Harbor Tyrant, the three arenas and live telemetry" width="860">
   <br>
   <sub>The landing page, top to bottom: the Quest turns with the scroll, then one chapter each for the weapon, the impact, the guardian, the three arenas and live telemetry. <a href="docs/images/landing-hero.png">Still</a> · <a href="https://strikefit.vercel.app">Live site</a>.</sub>
 </p>
