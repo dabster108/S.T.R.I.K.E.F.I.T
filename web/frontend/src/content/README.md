@@ -45,8 +45,8 @@ Check it with `npm run dev` and scroll to the section; each tab swaps the frame.
 Frame 02 ("Swing to hit") and the Level 2 card in the Levels section play one clip: `public/video/level2-demo.mp4` (H.264,
 720p), `level2-demo.webm` (VP9, offered first) and `level2-demo.jpg` (poster). It is scripted footage from the Unity Editor, and
 the page says so on the clip ("Scripted demo footage recorded in the Unity Editor (not a live player)", with the level and the
-guardian's name from `story.json`). How it was recorded and encoded, and how to swap in real Quest footage:
-`docs/demo-clip.md`.
+guardian's name from `story.json`). It is encoded by `web/tools/encode-demo-video.sh`; to swap in real Quest footage,
+re-encode the new recording with that script.
 
 - `webm` (optional): a VP9 copy, tried before the MP4.
 - `seconds` (optional): how long the walkthrough stays on that frame (the clip's length) instead of 6 s.

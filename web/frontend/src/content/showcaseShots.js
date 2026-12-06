@@ -18,7 +18,7 @@ import { LEVELS } from "../lib/game.js";
 //   credit   video only, optional: "demo" adds the demo clip's credit line (level, monster, how it was recorded) on the clip
 export const SHOT_TYPES = ["image", "video"];
 
-// The Level 2 demo clip (Unity Editor capture, see docs/demo-clip.md): encoded by web/tools/encode-demo-video.sh into
+// The Level 2 demo clip (Unity Editor capture): encoded by web/tools/encode-demo-video.sh into
 // public/video/. Used by the walkthrough below and the Level 2 card in the Levels section. To replace it with real Quest
 // footage, encode the new recording to the same three file names (or change the paths here) and update `note`.
 export const DEMO_CLIP = {
