@@ -1,4 +1,5 @@
-// Dashboard screenshots for the README at 1440 px wide: Overview, Live Arena, Player page, Scoreboard.
+// Dashboard screenshots for the README at 1440 px wide: Overview, Live Arena, Player page, Scoreboard, Analytics, Compare,
+// and two site pages (Practice, Story).
 //   node dashboard-shots.mjs --site http://localhost:5180 --api http://localhost:4010 --out ../../../docs/images
 // SAFETY: the Live Arena shot starts a simulated fight (scripts/simulate-live.js), which WRITES sessions. So --api must be a
 // local backend on a throwaway database (see README.md in this folder); the script refuses any other host.
@@ -39,6 +40,10 @@ async function page(route, ready, file, { settle = 1800, full = false, scrollTo 
 await page("/dashboard", text("Performance overview") + " || " + text("battles"), "dashboard-overview.png");
 await page("/dashboard/leaderboard", text("Leaderboard"), "dashboard-scoreboard.png");
 await page(`/dashboard/player/${encodeURIComponent(PLAYER)}`, text("challenge"), "dashboard-player.png", { scrollTo: "Challenges" });
+await page("/dashboard/analytics", "document.querySelectorAll('svg').length > 3", "dashboard-analytics.png", { settle: 2500 });
+await page(`/dashboard/compare?a=${encodeURIComponent(PLAYER)}&b=${encodeURIComponent("Player 2")}`, "document.querySelectorAll('svg').length > 2", "dashboard-compare.png", { settle: 2500 });
+await page("/practice", text("swing"), "site-practice.png", { settle: 2500 });
+await page("/story", text("chapter"), "site-story.png", { settle: 2500 });
 
 // Live Arena: a fight that stays in progress while the page is open (events posted the way the headset does), deleted after.
 const SID = "readme-demo-" + Date.now().toString(36);
@@ -50,11 +55,11 @@ const tick = () => {
   const tier = v >= 5 ? "full" : v >= 3 ? "medium" : "light";
   const ev = n === 0 ? "session_start" : "hit";
   n++;
-  return post("/api/events", { events: [{ type: ev, sessionId: SID, playerName: PLAYER, message: "Simulated hit (demo data)", payload: { level: "Easy", t: n * 1.5, swingSpeed: v, tier, damage: Math.round(v * 5), combo: Math.min(9, n), hits: n, xp: n * 38, score: n * 90, playerHp: 500 - n * 6, playerMaxHp: 500, monsterHp: 500 - n * 21, monsterMaxHp: 500 } }] });
+  return post("/api/events", { events: [{ type: ev, sessionId: SID, playerName: PLAYER, message: "Simulated hit (demo data)", payload: { level: "Easy", t: n * 1.5, swingSpeed: v, tier, damage: Math.round(v * 5), combo: Math.min(9, n), hits: n, xp: n * 38, score: n * 90, playerHp: Math.max(140, 500 - n * 6), playerMaxHp: 500, monsterHp: Math.max(90, 500 - n * 14), monsterMaxHp: 500 } }] });
 };
 for (let i = 0; i < 12; i++) await tick();
 const feeder = setInterval(tick, 1500);
-await page("/dashboard/live", text("1 live"), "dashboard-live.png", { settle: 3500 });
+await page("/dashboard/live", text("Now attacking"), "dashboard-live.png", { settle: 3500 });
 clearInterval(feeder);
 await fetch(API + "/api/sessions/" + SID, { method: "DELETE" });
 console.log(JSON.stringify({ errors: b.errors }));
