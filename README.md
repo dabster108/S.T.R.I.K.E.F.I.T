@@ -13,9 +13,9 @@ A fitness game that only rewards you when you actually move like you mean it.
 </div>
 
 <p align="center">
-  <img src="docs/images/hero.gif" alt="STRIKEFIT: loading 0→100, then the landing hero with the Meta Quest headset moving as you scroll" width="860">
+  <img src="docs/images/hero.gif" alt="The STRIKEFIT landing page: the preloader, the hero with a Meta Quest headset that turns as you scroll, then the chapters on the weapon, the impact, the Harbor Tyrant, the three arenas and live telemetry" width="860">
   <br>
-  <sub>From the preloader into the live hero — Quest moves with the scroll. <a href="docs/images/landing-hero.png">Still</a> · <a href="https://strikefit.vercel.app">Live site</a>.</sub>
+  <sub>The landing page, top to bottom: the Quest turns with the scroll, then one chapter each for the weapon, the impact, the guardian, the three arenas and live telemetry. <a href="docs/images/landing-hero.png">Still</a> · <a href="https://strikefit.vercel.app">Live site</a>.</sub>
 </p>
 
 ---
@@ -30,6 +30,7 @@ A fitness game that only rewards you when you actually move like you mean it.
 - [Controls](#controls)
 - [Monsters](#monsters)
 - [Levels](#levels)
+- [Superpowers](#superpowers)
 - [Story Mode](#story-mode)
 - [The monster's defence AI](#the-monsters-defence-ai)
 - [Expert mode (Level 3, optional)](#expert-mode-level-3-optional)
@@ -83,8 +84,8 @@ The monster chooses between different attacks based on its own remaining health.
 **4. Every hit gives immediate feedback.**
 Landing a hit on the monster's body, clashing weapon against weapon, taking a hit, and finishing the monster off all have their own distinct sound, layered against background music that's kept deliberately quiet so the combat effects stay clear. Swings themselves whoosh whether they land or not. A hit on the player triggers a brief screen flash and camera shake, so feedback lands through more than one sense at once.
 
-**5. The interface is built to sit in the room with the player, not float over their eyes.**
-Health, score, timer, and experience points are shown on a panel fixed in place a short distance in front of the player, rather than a flat overlay stuck to the camera that would either ignore head movement or swim uncomfortably as the player looks around.
+**5. The interface stays where the player is looking, without being glued to their face.**
+The player's health, stamina, score, timer and superpower meter sit on a small panel in the lower middle of the view, about a metre away. It follows the head only after the gaze has moved more than 10°, then catches up smoothly, so it is steady during normal head movement. The monster's health bar floats beside the monster, upper left of it as the player sees it, as in most VR fighting games, so checking it is a glance next to the enemy rather than away from it. Both health bars show a short damage trail after each hit.
 
 **6. Progress is scored on quality, not just contact.**
 Every landed hit earns experience points on a scale tied to how full the swing actually was, so scoring reinforces the same thing the damage system does: real effort, not just touching the target.
@@ -106,8 +107,8 @@ A lot of VR fitness titles fall into one of two patterns. Either they're closer 
 2. **Pick a name.** A "Who's playing?" panel offers Player 1, Player 2, Player 3 and Guest. The player points the laser at their name and pulls the trigger; if nobody picks within 10 seconds, the last name used is chosen. The name is locked for the whole fight, so every hit is recorded under the right person.
 3. **Start.** The Start button appears only after a name is chosen. The player points the laser at **Start** and clicks it, or presses **B** on the right controller.
 4. **Spawn.** The monster spawns a few metres in front of the player and the weapons appear in both hands. The laser is hidden so it can never be confused with a weapon.
-5. **Fight.** The monster walks in, telegraphs attacks, swings and defends. The player swings to deal damage and moves to avoid incoming hits.
-6. **Finish.** The fight only ends when someone dies. The monster's death plays a collapse animation and sound before the **Victory** panel appears. The player's death plays a death scream before the **Defeat** panel appears.
+5. **Fight.** The monster walks in, follows the player around the arena (walking, or running when far away) and squares up in front of them, then telegraphs attacks, swings and defends. The player swings to deal damage, moves to avoid incoming hits, and fills a superpower meter by landing hits.
+6. **Finish.** The fight only ends when someone dies. The monster's death plays a collapse animation and sound before the **Victory** panel appears. The player's death plays a death scream before the **Defeat** panel appears. The result screen has four pages: Overview, Combat, Fitness and Progress.
 7. **Replay.** Press **A** to reload the level from a clean state. The name picker comes back with the same name already selected.
 
 ---
@@ -119,8 +120,10 @@ A lot of VR fitness titles fall into one of two patterns. Either they're closer 
 | Swing either controller | Attack with the weapon in that hand (speed decides whether it counts and how much damage it does) |
 | Laser + trigger on a name | Choose who is playing (before the fight) |
 | Laser + trigger on **Start** | Start the battle |
-| **B** (right controller) | Start the battle once a name is chosen (same as clicking Start) |
+| **B** (right controller) | Start the battle once a name is chosen (same as clicking Start); during a fight, pause |
+| **A** or **X** (during a fight) | Use the level's superpower once the meter is full |
 | **A** (after Victory/Defeat) | Replay the level |
+| Arrows, or a left/right thumbstick flick (result screen) | Turn the result pages |
 | Step back / sidestep | Dodge out of the monster's range or swing arc |
 | **R** (editor only) | Replay the level while testing in the Unity Editor |
 
@@ -169,6 +172,26 @@ Level 2 also adds fire effects on the axe for its big attacks, a ground burst on
 ### Level 3: Hard
 
 The final fight, in the Old Sea Port dock arena. The player picks up a mace, war flail or katana in the arena. The monster fights with two axes, one per hand, and has 14 attacks: 11 melee, including an unblockable ground slam that has to be dodged, and 3 thrown from range. It moves through three phases, breaking at 66% and 33% health, and the last phase is enraged with faster attacks and shorter telegraphs. The lighting escalates with the fight.
+
+---
+
+## Superpowers
+
+<p align="center">
+  <img src="docs/images/fight-hud.jpg" alt="Level 1 fight seen from the headset: the monster in front, its health bar floating upper left of it, and the player's HUD in the lower middle with health, the round superpower meter and the score" width="80%">
+  <br>
+  <sub>Level 1 from the player's view: the enemy bar beside the monster, the player's HUD with the superpower ring in the lower middle (Editor capture).</sub>
+</p>
+
+Each level has one superpower. Landed hits fill the meter, harder swings fill it faster, and a parry made with a real swing adds a little (never more than half the meter). When it is full the controllers tap twice, the weapons pulse and the HUD says READY. **A** or **X** spends it:
+
+| Level | Power | What it does |
+|---|---|---|
+| 1 | **Power Strike** | The weapons arm; the next landed hit deals 2.5× damage, shatters a raised guard, freezes the monster for a beat and drives it back 0.6 m before it staggers. |
+| 2 | **Shockwave Blast** | The power gathers around the player for 0.3 s, then a wave rolls out along the floor. When it reaches the monster it breaks its guard, deals 8 % of its health, throws it back 1.2 m, staggers it and delays its next attack. |
+| 3 | **Ultimate Fury** | A roar staggers the monster, then for 8 s every landed hit deals 1.75× damage; every fourth hit sets off a chain shock. The weapons flicker and the controllers tick in the last 2 s. |
+
+A stagger never cuts a monster's attack in half: it waits until the swing has finished. Walls stop every knockback. Hits made with a power do not charge the next one.
 
 ---
 
@@ -223,14 +246,14 @@ Development builds include an on-device diagnostics panel (hold **both thumbstic
 ## Reasons to play again
 
 <p align="center">
-  <img src="docs/screenshots/engagement-2026-10-24/Level1_Easy_newbest_rankup_result.jpg" alt="Level 1 result screen: VICTORY, a NEW BEST sticker on the score, six stat tiles, the Brawler rank bar with +61 effort, the next goal and today's three goals, with a large Play Again button" width="80%">
+  <img src="docs/images/result-pages.jpg" alt="The first two of the four result pages after a Level 1 victory: Overview with a NEW BEST score of 961 and the Warrior rank bar, and Combat with hits landed, damage dealt, best combo, full-power share, damage taken and superpower use" width="100%">
   <br>
-  <sub>The result screen after a fight that beat the player's best and reached a new rank (Editor capture).</sub>
+  <sub>Result pages 1 (Overview) and 2 (Combat) of 4 after a Level 1 victory (Editor capture).</sub>
 </p>
 
 The headset gives players something to come back for, and every piece is logged so the thesis can measure it ([`Assets/Scripts/Engagement/`](Assets/Scripts/Engagement)):
 
-- **Result screen.** Score, best swing, full-power share, damage, XP and best combo, compared with the player's best on that level. Beating it shows **NEW BEST**. There is always one clear next goal ("Beat your best on Level 2: score 121 more points"), and Play Again is the biggest button.
+- **Result screen.** Four pages: **Overview** (score, NEW BEST when the player's best on that level was beaten, the highlight of the fight, rank), **Combat** (hits, damage, best combo, full-power share, damage taken, superpower use), **Fitness** (estimated energy, active minutes, peak swing) and **Progress** (XP, new records, the next goal and today's goals). Play Again stays the biggest button.
 - **Rank.** Rookie, Brawler (300), Warrior (1,200) and Guardian (3,500) effort points: counted swings + 2 per full-power swing + 40 per win (+60 more for a Level 3 win), the same formula as the website. The rank shows beside the name in the menu and on the HUD, with a **RANK UP** banner once per new rank.
 - **Today's goals.** Three goals a day: the website's daily challenges when the backend answers, otherwise three seeded local goals. A completed goal shows once and gives a small XP bonus.
 - **Perfect clash.** Meeting the monster's strike in the last 0.15 s before it lands gives bonus XP, a distinct flash, haptics and a short stagger once the attack is over. It never changes the monster's damage.
@@ -241,7 +264,7 @@ The headset gives players something to come back for, and every piece is logged 
 
 ## Combat system, real values
 
-These values were read from the live scenes and verified in Play mode when this section was written (README of 29 September 2026). They are development values: tuning has continued since, so treat the table as a snapshot and see [`project_progress.md`](Assets/Documentation/project_progress.md) for later changes. Player and monster health are left out because the web config and the running scene disagree for Level 2.
+These values were read from the live scenes and verified in Play mode when this section was written (README of 29 September 2026). They are development values: tuning has continued since, so treat the table as a snapshot. Player and monster health are left out because the web config and the running scene disagree for Level 2.
 
 | | Level 1 (Easy) | Level 2 (Medium) |
 |---|---|---|
@@ -280,7 +303,7 @@ The project follows an iterative build, verify, headset-test loop:
 2. **Build.** Implement in Unity using the shared combat scripts, adding only what the level genuinely needs. For example, the attack table and two-handed IK were built for Level 2 but in a way that leaves Level 1's behaviour untouched.
 3. **Verify in the editor.** Development used Cursor connected to a Unity MCP server, so scenes, components and values could be inspected directly in the live Unity Editor rather than assumed from code. Each change was then exercised in Play mode, for example by firing the real UI raycast at the Start button, calling the real hit detection at known swing speeds, sampling the Animator at each damage frame, and running 1,000-pick simulations of the attack selection.
 4. **Test on the headset.** Anything that depends on real hands, real swing speeds or real movement is confirmed on Quest 2.
-5. **Record honestly.** Findings, including earlier claims that turned out to be wrong, are logged in [`project_progress.md`](Assets/Documentation/project_progress.md) with what was actually true and how it was fixed.
+5. **Record honestly.** When a check showed that an earlier claim was wrong, the code and the documentation were corrected to what was actually measured.
 
 This process caught problems that code review alone would have missed. Examples include a Start button with no click listener, a UI canvas facing away from the player, a 40-second timer that declared Victory with the monster still at full health, animator transitions that could cancel attacks mid-swing, and a monster weapon collider that only existed on an unused scene copy, so weapon clashes could never happen.
 
@@ -336,6 +359,10 @@ Monster animation uses Humanoid-retargeted Mixamo clips (idle, several attack va
 | `Manager/LevelManager` | Per-level difficulty values and weapon loadouts |
 | `Manager/GameStateManager`, `RoundManager`, `XPManager` | Game state, round timer, experience points |
 | `UI/CombatUIController` | HUD bars, texts and Victory/Defeat panels |
+| `UI/PlayerViewHud` | The gaze-following HUD in the lower middle of the view and the enemy health bar beside the monster |
+| `Superpower/SuperpowerController`, `Superpower/Core/*` | The superpower meter, the A/X button and the three level powers |
+| `Engagement/ResultScreen` | The four-page result screen |
+| `Monster/MonsterGait`, `Monster/PlayerFacing` | Walking and running legs while the monster follows the player; which way the player faces, so the monster fights from the front |
 | `UI/PlayerNamePicker` | Pre-battle name choice (laser-clickable presets); Start stays hidden until a name is picked |
 | `Networking/SessionReporter` | Streams the session, live combat events and the final result to the web backend; failures are dropped silently so the game never waits on the network |
 
@@ -437,10 +464,27 @@ Monster animation uses Humanoid-retargeted Mixamo clips (idle, several attack va
 ## Web dashboard
 
 <p align="center">
-  <img src="docs/images/dashboard-overview.png" alt="STRIKEFIT dashboard overview in demo mode with mock battles, win rate, guardian breakdown and studio rail" width="860">
+  <img src="docs/images/dashboard-live.png" alt="The Live Arena page: Player 1 against the Gatekeeper, with both health bars, the score, the fight time and the monster's current attack updating live" width="860">
   <br>
-  <sub>Dashboard overview with mock demo data (<code>?demo=1</code>). <a href="docs/images/dashboard-live.png">Live Arena</a> · <a href="docs/images/dashboard-scoreboard.png">Leaderboard</a>.</sub>
+  <sub>The Live Arena during a fight: both health bars, score and fight time update as the headset reports each hit.</sub>
 </p>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/dashboard-overview.png" alt="Dashboard overview: number of battles, win rate and battles by level and outcome"><br><sub><b>Overview</b>: battles, win rate and outcomes per level.</sub></td>
+    <td width="50%"><img src="docs/images/dashboard-scoreboard.png" alt="Leaderboard with a podium of the three best players and the leader's best score"><br><sub><b>Leaderboard</b>: best score per player, by week, all time or level.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/dashboard-player.png" alt="A player's page: today's challenges, the weekly challenge, the next step and mastery stars per level"><br><sub><b>Player page</b>: daily and weekly challenges, next step and mastery stars.</sub></td>
+    <td><img src="docs/images/dashboard-analytics.png" alt="Analytics: measured hits, a swing-intensity heatmap through the round and the share of swing tiers"><br><sub><b>Analytics</b>: how hard people swing and whether it holds up through a fight.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/dashboard-compare.png" alt="Compare two players side by side: sessions, win rate, average swing and the best score per level"><br><sub><b>Compare</b>: two players, or two levels, side by side.</sub></td>
+    <td><img src="docs/images/site-practice.png" alt="Practice page: try the swing-to-damage rule with a mouse, touch or phone motion against the Gatekeeper"><br><sub><b>Practice</b>: try the swing-to-damage rule without a headset.</sub></td>
+  </tr>
+</table>
+
+<p align="center"><sub>Screenshots from a local copy of the site with simulated fights for the placeholder players Player 1, Player 2, Player 3 and Guest; the live site shows real sessions. <a href="docs/images/site-story.png">Story page</a>.</sub></p>
 
 What the dashboard does:
 
@@ -504,7 +548,7 @@ On this dataset the GRU is about a third more accurate than the best baseline. A
 
 **Game.** Unity **6000.5.11f1** with Android Build Support, and a Meta Quest 2 in developer mode (Link or Air Link works for editor testing).
 
-1. `git clone https://github.com/dabster108/vr-fitness-monster-battle.git`
+1. `git clone https://github.com/dabster108/S.T.R.I.K.E.F.I.T.git`
 2. Open the `VR-Gamification-Fitness` folder in Unity Hub. The first import takes a while.
 3. Open a scene under `Assets/Scenes/` (`MainMenu`, `Level1_Easy`, `Level2_Medium` or `Level3_Hard`) and press Play. Without a headset the weapons rest in front of the camera so a scene can still be inspected.
 4. To build for Quest, switch the platform to Android, put the scenes in the build list with `MainMenu` first, and choose Build And Run.
@@ -584,12 +628,12 @@ VR-Gamification-Fitness/
 │   ├── Prefabs/          Monsters and weapons
 │   ├── Models/           Monster and weapon models; ExpertAI/ holds the ONNX model, norm.json, golden_vector.json
 │   ├── Settings/Defense/ Defence profiles per level and the Level 3 Expert config
-│   ├── Tests/EditMode/   Defence and Expert AI tests
+│   ├── Tests/EditMode/   Defence, Expert AI, superpower and engagement tests
 │   ├── Animations/       Monster Animator Controllers and Mixamo clips
 │   ├── Materials/        URP materials per level
 │   ├── Audio/            Music and SFX
 │   ├── VFX/              Fire and impact effects
-│   └── Documentation/    Setup guide, move list, context, detailed progress log
+│   └── Documentation/    Setup guide, move list, project context
 ├── web/
 │   ├── backend/          Node + Express API, Postgres schema, live stream
 │   ├── frontend/         React + Vite dashboard and landing page
@@ -639,15 +683,12 @@ This project was built as an undergraduate thesis at **Softwarica College**, und
 - Evaluate whether the velocity-linked damage system measurably increases physical exertion and session engagement compared to a standard, binary hit-detection exergame, which is the central question this thesis sets out to answer.
 - Study long-term engagement: whether players return across multiple sessions, and what that suggests about the format's potential for sustained fitness habits.
 
-Known limitations and the detailed status of each level are kept in [`project_progress.md`](Assets/Documentation/project_progress.md).
-
 ---
 
 ## Documentation
 
 | Document | Contents |
 |---|---|
-| [`Assets/Documentation/project_progress.md`](Assets/Documentation/project_progress.md) | Detailed, verified progress log per level, including corrections, known limitations and the roadmap |
 | [`Assets/Documentation/context.md`](Assets/Documentation/context.md) | Project overview, levels, asset locations |
 | [`Assets/Documentation/SETUP_GUIDE.md`](Assets/Documentation/SETUP_GUIDE.md) | Level scenes and weapon setup |
 | [`web/README.md`](web/README.md) | Web backend and dashboard |
@@ -655,7 +696,6 @@ Known limitations and the detailed status of each level are kept in [`project_pr
 | [`docs/engagement-inventory.md`](docs/engagement-inventory.md) | The engagement features (web and headset), how the summary event is stored, and what was verified |
 | [`docs/performance-audit.md`](docs/performance-audit.md) | Quest 2 performance audit: measurements, the changes made and what only a headset can confirm |
 | [`docs/color-audit.md`](docs/color-audit.md) | The colour compositor: layers, priorities and per-level palettes |
-| [`docs/demo-clip.md`](docs/demo-clip.md) | How the Level 2 demo clip on the landing page was recorded and encoded |
 | [`docs/CREDITS.md`](docs/CREDITS.md) | Credits for models, animation, audio and environments |
 
 ---
@@ -663,7 +703,3 @@ Known limitations and the detailed status of each level are kept in [`project_pr
 ## Acknowledgements
 
 Softwarica College, for the resources and environment to build this project, and Manoj Shrestha, for supervision throughout its development. The motion forecaster is trained on the **Touché** dataset: J. Dehesa, A. Vidler, C. Lutteroth and J. Padget, "Touché: Data-Driven Interactive Sword Fighting in Virtual Reality", CHI 2020, licensed CC BY 4.0. Thanks also to Gridness Studios for the Elementary Dungeon Pack Lite, the creators of the Old Sea Port environment pack, Adobe Mixamo for characters and animation, and the Unity and Meta XR SDK communities whose documentation made a project of this scope possible for a single developer working toward a thesis deadline.
-
----
-
-Development notes and progress: [`Assets/Documentation/project_progress.md`](Assets/Documentation/project_progress.md)
