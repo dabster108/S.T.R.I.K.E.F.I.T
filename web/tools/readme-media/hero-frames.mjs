@@ -1,4 +1,5 @@
-// Captures README hero.gif frames: preloader 0→100 → heart/brand → hero with Quest motion → milestones.
+// Captures README hero.gif frames: preloader 0→100 → hero with the Quest turning → one stop per landing chapter
+// (weapon, impact, the guardian, the three arenas, live telemetry).
 //   node hero-frames.mjs --url http://localhost:5180 --out /tmp/hero-frames --fps 12
 import fs from "node:fs";
 import path from "node:path";
@@ -70,27 +71,27 @@ const moveScroll = async (from, to, sec) => {
 };
 
 const docH = await maxScroll();
-// Sweep through the hero so the headset slides and yaws (scrollLinked Quest).
-await holdFrames(Math.round(0.6 * FPS));
-await moveScroll(0, Math.min(520, docH * 0.12), 2.4);
-await holdFrames(Math.round(0.8 * FPS));
-await moveScroll(Math.min(520, docH * 0.12), Math.min(980, docH * 0.22), 1.8);
-
-// —— Monsters / milestones peek ——
-const sectionY = async (id, pad = 80) =>
+const sectionY = async (id, pad = 0) =>
   b.evaluate(`(() => {
     const el = document.getElementById(${JSON.stringify(id)});
     if (!el) return null;
     return Math.round(el.getBoundingClientRect().top + scrollY - ${pad});
   })()`);
 
-const monstersY = (await sectionY("ch-monsters", 40)) ?? Math.min(1600, docH * 0.35);
-const levelsY = (await sectionY("levels", 60)) ?? Math.min(2400, docH * 0.5);
-const cur = await b.evaluate("Math.round(scrollY)");
-await moveScroll(cur, monstersY, 2.2);
-await holdFrames(Math.round(1.2 * FPS));
-await moveScroll(monstersY, levelsY, 1.8);
-await holdFrames(Math.round(1.4 * FPS));
+// —— Hero: the Quest turns with the scroll, then one stop per landing chapter ——
+await holdFrames(Math.round(1.0 * FPS));
+await moveScroll(0, Math.min(260, docH * 0.04), 1.4);
+const stops = [];
+for (const [id, pad, hold] of [["ch-weapon", 0, 1.1], ["ch-impact", 0, 1.1], ["ch-monsters", 0, 1.3], ["levels", -720, 1.6], ["your-turn", 0, 1.3]]) {
+  const y = await sectionY(id, pad);
+  if (y != null) stops.push([id, Math.min(docH, y), hold]);
+}
+let at = await b.evaluate("Math.round(scrollY)");
+for (const [, y, hold] of stops) {
+  await moveScroll(at, y, 1.3);
+  await holdFrames(Math.round(hold * FPS));
+  at = y;
+}
 
 console.log(
   JSON.stringify({
@@ -98,8 +99,7 @@ console.log(
     fps: FPS,
     seconds: +(n / FPS).toFixed(1),
     sawLoader,
-    monstersY,
-    levelsY,
+    stops,
     errors: b.errors,
   })
 );
