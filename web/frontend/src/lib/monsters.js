@@ -9,7 +9,7 @@
 // is rendered in its bind pose ("T-pose"), cropped to a close bust shot so that reads as a portrait and not
 // as a stiffly off-model pose.
 //
-// Tips and facts: Assets/Documentation/context.md and project_progress.md (2026-10-02 / 2026-10-09 entries),
+// Tips and facts: Assets/Documentation/context.md and the scenes themselves,
 // as of 2026-10-11, tuning in progress — the same rule lib/game.js follows.
 
 export const MONSTER_IMAGES = {

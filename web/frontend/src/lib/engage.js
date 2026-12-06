@@ -24,8 +24,8 @@ export function shortName(raw, max = 24) {
 }
 
 // ---------------------------------------------------------------------------
-// "How to beat this score": design facts from Assets/Documentation/project_progress.md and context.md
-// (2026-10-02 to 2026-10-09 entries), not invented. Tuning is in progress, so they describe the game as built.
+// "How to beat this score": design facts from the game's scenes and Assets/Documentation/context.md
+// (as of 2026-10-09), not invented. Tuning is in progress, so they describe the game as built.
 // ---------------------------------------------------------------------------
 export const BEAT_TIPS = {
   common: [

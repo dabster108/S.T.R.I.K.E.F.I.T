@@ -32,8 +32,8 @@ export const LEVELS = {
     swing: { min: 1.2, cap: 8, maxMul: 2.2, base: 11, weaponMul: 1.0, tiers: { light: 1.4, medium: 2.8, full: 4.6 }, xpHit: 15, xpFull: 40 },
   },
   // Level 3 was still "planned" here from an earlier pass; it has since been built. Facts below are from
-  // Assets/Documentation/context.md line 14 and project_progress.md's 2026-10-02 / 2026-10-09 / 2026-10-10
-  // entries (as of 2026-10-11, tuning in progress). HP is the live value read from the running scene
+  // Assets/Documentation/context.md and the scenes themselves
+  // (as of 2026-10-11, tuning in progress). HP is the live value read from the running scene
   // (MonsterHealth on Monster_Hard_TwinAxeBrute), which overrides the older 1500 default still in
   // LevelManager.GetParams(Hard)'s code comment — the scene's own value is authoritative.
   Hard: {
