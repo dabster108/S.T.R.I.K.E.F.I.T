@@ -1,0 +1,3 @@
+model,fold,epochs_run,best_epoch,best_val_loss,final_train_loss,stopped_early,seconds,device
+gru,holdout,38,30,0.13453883175322995,0.10024700459503944,True,14.65169099997729,mps
+mlp,holdout,22,14,0.139047126496976,0.09881017954304648,True,2.4640234590042382,mps
