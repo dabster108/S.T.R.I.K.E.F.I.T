@@ -31,6 +31,7 @@ A fitness game that only rewards you when you actually move like you mean it.
 - [Monsters](#monsters)
 - [Levels](#levels)
 - [Superpowers](#superpowers)
+- [The chase](#the-chase)
 - [Story Mode](#story-mode)
 - [The monster's defence AI](#the-monsters-defence-ai)
 - [Expert mode (Level 3, optional)](#expert-mode-level-3-optional)
@@ -85,7 +86,7 @@ The monster chooses between different attacks based on its own remaining health.
 Landing a hit on the monster's body, clashing weapon against weapon, taking a hit, and finishing the monster off all have their own distinct sound, layered against background music that's kept deliberately quiet so the combat effects stay clear. Swings themselves whoosh whether they land or not. A hit on the player triggers a brief screen flash and camera shake, so feedback lands through more than one sense at once.
 
 **5. The interface stays where the player is looking, without being glued to their face.**
-The player's health, stamina, score, timer and superpower meter sit on a small panel in the lower middle of the view, about a metre away. It follows the head only after the gaze has moved more than 10°, then catches up smoothly, so it is steady during normal head movement. The monster's health bar floats beside the monster, upper left of it as the player sees it, as in most VR fighting games, so checking it is a glance next to the enemy rather than away from it. Both health bars show a short damage trail after each hit.
+The player's health, stamina, score, timer and superpower meter sit on a small panel in the lower middle of the view, about a metre away. It follows the head only after the gaze has moved more than 10°, then catches up smoothly, so it is steady during normal head movement. The monster's health bar floats beside the monster, upper left of it as the player sees it, as in most VR fighting games, so checking it is a glance next to the enemy rather than away from it. It is drawn on top so a shoulder never hides it, and for the same reason it fades to a faint outline whenever a weapon (the monster's or the player's own) passes behind or in front of it, so it never hides a swing. Both health bars show a short damage trail after each hit.
 
 **6. Progress is scored on quality, not just contact.**
 Every landed hit earns experience points on a scale tied to how full the swing actually was, so scoring reinforces the same thing the damage system does: real effort, not just touching the target.
@@ -107,7 +108,7 @@ A lot of VR fitness titles fall into one of two patterns. Either they're closer 
 2. **Pick a name.** A "Who's playing?" panel offers Player 1, Player 2, Player 3 and Guest. The player points the laser at their name and pulls the trigger; if nobody picks within 10 seconds, the last name used is chosen. The name is locked for the whole fight, so every hit is recorded under the right person.
 3. **Start.** The Start button appears only after a name is chosen. The player points the laser at **Start** and clicks it, or presses **B** on the right controller.
 4. **Spawn.** The monster spawns a few metres in front of the player and the weapons appear in both hands. The laser is hidden so it can never be confused with a weapon.
-5. **Fight.** The monster walks in, follows the player around the arena (walking, or running when far away) and squares up in front of them, then telegraphs attacks, swings and defends. The player swings to deal damage, moves to avoid incoming hits, and fills a superpower meter by landing hits.
+5. **Fight.** The monster walks in, follows the player around the arena at the player's own pace (it walks after a player who walks and runs after one who runs; see [The chase](#the-chase)) and squares up in front of them, then telegraphs attacks, swings and defends. The player swings to deal damage, moves to avoid incoming hits, and fills a superpower meter by landing hits.
 6. **Finish.** The fight only ends when someone dies. The monster's death plays a collapse animation and sound before the **Victory** panel appears. The player's death plays a death scream before the **Defeat** panel appears. The result screen has four pages: Overview, Combat, Fitness and Progress.
 7. **Replay.** Press **A** to reload the level from a clean state. The name picker comes back with the same name already selected.
 
@@ -145,7 +146,7 @@ There is no joystick locomotion. The player moves by physically stepping, which 
 | 2 | The Crimson Warden | Two-handed axe | Faster, with a twin-strike combo and a leaping cleave. Forced into its special attack once when it drops below 40% health. Its guard leans toward blocking an angle you repeat. |
 | 3 | The Harbor Tyrant (Twin-Axe Brute in the game files) | Two axes, one per hand | 14 attacks: 11 melee, including an unblockable ground slam that has to be dodged, and 3 thrown from range. Three phases, breaking at 66% and 33% health; the last is enraged. Its guard adapts to a repeated angle, and after three blocks in a row the next swing lands. |
 
-Names come from [`content/story.json`](content/story.json), weapons and habits from [`web/frontend/src/lib/monsters.js`](web/frontend/src/lib/monsters.js). Behaviour is as built today; tuning is in progress.
+Names come from [`content/story.json`](content/story.json), weapons and habits from [`web/frontend/src/lib/monsters.js`](web/frontend/src/lib/monsters.js).
 
 ---
 
@@ -183,7 +184,7 @@ The final fight, in the Old Sea Port dock arena. The player picks up a mace, war
   <sub>Level 1 from the player's view: the enemy bar beside the monster, the player's HUD with the superpower ring in the lower middle (Editor capture).</sub>
 </p>
 
-Each level has one superpower. Landed hits fill the meter, harder swings fill it faster, and a parry made with a real swing adds a little (never more than half the meter). When it is full the controllers tap twice, the weapons pulse and the HUD says READY. **A** or **X** spends it:
+Each level has one superpower. Landed hits fill the meter, harder swings fill it faster, and a parry made with a real swing adds a little (never more than half the meter). Under the ring the HUD shows what each hit added (for example **+7%** for a light swing, **+14% FULL POWER** for a full one), and **SWING HARDER** when a hit or a touch was too weak to count, so the player sees that effort is what charges it. At 75 % the controllers give one light tick and the ring starts to breathe. When it is full the controllers tap twice, the weapons pulse and the HUD says READY. **A** or **X** spends it:
 
 | Level | Power | What it does |
 |---|---|---|
@@ -191,9 +192,47 @@ Each level has one superpower. Landed hits fill the meter, harder swings fill it
 | 2 | **Shockwave Blast** | The power gathers around the player for 0.3 s, then a wave rolls out along the floor. When it reaches the monster it breaks its guard, deals 8 % of its health, throws it back 1.2 m, staggers it and delays its next attack. |
 | 3 | **Ultimate Fury** | A roar staggers the monster, then for 8 s every landed hit deals 1.75× damage; every fourth hit sets off a chain shock. The weapons flicker and the controllers tick in the last 2 s. |
 
-A stagger never cuts a monster's attack in half: it waits until the swing has finished. Walls stop every knockback. Hits made with a power do not charge the next one.
+A stagger never cuts a monster's attack in half: it waits until the swing has finished. Walls stop every knockback. Hits made with a power do not charge the next one. Pausing freezes the power where it is (the Fury clock, the Blast gather, an armed Strike, a knockback in mid-flight), and the button does nothing while paused, before the meter is full or during the 1 s lockout.
+
+**Every power is felt as well as seen.** Both controllers vibrate:
+
+| Moment | Vibration |
+|---|---|
+| Meter at 75 % | one light tick |
+| Meter full | two clear taps |
+| Power Strike armed | a strong pulse, then a soft heartbeat until the blow lands with full force |
+| Shockwave Blast | builds up in three steps, releases, then thumps when the wave hits the monster |
+| Ultimate Fury | a long pulse, a heartbeat while it runs, a strong pulse on every hit, a bigger one on every fourth, and a tick a second over the last 2 s |
+
+Nothing vibrates while the game is paused.
 
 ---
+
+## The chase
+
+The monster follows the player around the arena, and how fast it comes depends on how fast the player really moves. There is no
+joystick, so this is the player's own walking, running and side-stepping in the room ([`PlayerMotion.cs`](Assets/Scripts/Monster/PlayerMotion.cs),
+[`MonsterAI.cs`](Assets/Scripts/Monster/MonsterAI.cs)):
+
+- The headset's movement across the floor is smoothed (a 0.3 s average), anything under 0.2 m/s counts as standing (swaying and
+  swinging on the spot is not moving), and tracking jumps are thrown away, so the monster never twitches between walking and running.
+- The monster comes at the player's speed away from it, plus most of any side-step round it, times a per-level factor, so a moving
+  player is caught up with. Once the player moves faster than about 1 m/s it runs. When the player stops it eases off over about a
+  second instead of dropping straight back to a walk.
+- Fairness limits: a speed cap per level, and it always slows in time to stop at its reach, so it never runs through the player.
+  It still turns before it walks, stops at walls and props, and does not chase while it attacks, guards, staggers, enters or while
+  the game is paused. The procedural legs ([`MonsterGait.cs`](Assets/Scripts/Monster/MonsterGait.cs)) step at the real ground speed,
+  so the feet do not skate, and every foot strike makes a low thud that gets heavier when it runs.
+
+| | Level 1 | Level 2 | Level 3 |
+|---|---|---|---|
+| Walk speed | 0.35 m/s | 0.94 m/s | 1.08 m/s |
+| Matches the player's speed × | 1.05 | 1.15 | 1.2 |
+| Runs once the player moves faster than | 1.0 m/s | 1.0 m/s | 0.9 m/s |
+| Speed cap | 1.6 m/s (readable) | 2.1 m/s | 2.5 m/s (threatening) |
+
+The numbers live in [`Assets/Editor/CombatTuning.cs`](Assets/Editor/CombatTuning.cs) (`CombatTuning.ApplyChase()` writes them onto the
+three monster prefabs).
 
 ## Story Mode
 
@@ -264,7 +303,7 @@ The headset gives players something to come back for, and every piece is logged 
 
 ## Combat system, real values
 
-These values were read from the live scenes and verified in Play mode when this section was written (README of 29 September 2026). They are development values: tuning has continued since, so treat the table as a snapshot. Player and monster health are left out because the web config and the running scene disagree for Level 2.
+Typical values for Levels 1 and 2. The exact numbers are set per level in [`Assets/Editor/CombatTuning.cs`](Assets/Editor/CombatTuning.cs) and the level scenes.
 
 | | Level 1 (Easy) | Level 2 (Medium) |
 |---|---|---|
@@ -520,7 +559,7 @@ The backend stores sessions and events in Postgres and pushes every change to op
 
 ## Machine learning: the motion forecaster
 
-The full write-up is in [`ml-services/model.md`](ml-services/model.md); the code and how to run it are in [`ml-services/README.md`](ml-services/README.md).
+The full story (preprocessing, features, model comparison, accuracy) is in [`ml-services/ai-services.md`](ml-services/ai-services.md); how to run it is in [`ml-services/README.md`](ml-services/README.md).
 
 - **Task.** From the last 1.0 s of head and two-hand positions, predict where each of the three will be 0.25, 0.5, 0.75 and 1.0 s later (36 numbers).
 - **Data.** The public **Touché** sword-strike recordings (Dehesa, Vidler, Lutteroth, Padget, CHI 2020, CC BY 4.0): 8 recordings, 12.1 minutes of sword strikes in a lab (probably by very few people), resampled to 20 Hz and converted from centimetres to metres.
@@ -538,7 +577,12 @@ Mean error in cm on the test recordings (lower is better; 95 % bootstrap interva
 | MLP | 31.7 [29.9, 33.3] | 19.0 | 31.3 | 36.8 | 39.6 |
 | **GRU (used in the game)** | **31.0 [29.2, 32.7]** | **18.4** | **30.8** | **36.1** | **38.7** |
 
-On this dataset the GRU is about a third more accurate than the best baseline. A re-run of the whole pipeline on 23 October 2026 gave the same baseline and GRU numbers (the MLP moved by 0.08 cm overall).
+On this dataset the GRU is about a third more accurate than the best baseline. For the head position up to 0.75 s ahead, the only part the game uses, the GRU lands within 10 cm of the truth 67 % of the time and within 20 cm 93 % of the time (stays still: 48 % and 84 %).
+
+**Synthetic data, kept apart.** `uv run python -m strikefit_ml.pipeline --synthetic` runs the same nine steps on generated head
+and two-hand motion (idle, walk, dodge, sword strike, retreat, circle; 24 recordings at 20 Hz), written only to `ml-services/synthetic/`.
+It tests the code end to end, including the hold-out split that 8 real recordings never reach; it is never used for the results above
+or by Unity, and without the real recordings the normal run stops instead of falling back to it.
 
 **Export and use in Unity.** The GRU is exported to ONNX (opset 15, fixed shapes) with the GRU written out as plain matrix operations so Unity needs no special operator; PyTorch and ONNX agree to 1e-6. The model, `norm.json` (scaling) and `golden_vector.json` (one real input with its expected output) are copied to `Assets/Models/ExpertAI/` by `ml-services/scripts/sync_model_to_unity.sh`, which checks the SHA-256 of every copy. In the game, Unity's Inference Engine runs the model on the CPU, spread over several frames; an EditMode test checks that Unity's output matches the golden vector within 1e-4.
 
@@ -662,7 +706,6 @@ VR-Gamification-Fitness/
 - **No measurable gameplay difference yet.** In 60-second scripted fights Expert and Normal were about the same (21 against 20 monster attacks, 24 against 26 damaging hits on the player per minute). Whether Expert changes how a fight feels is open.
 - **No user study yet.** The playtest study (consent, questionnaires, exertion ratings) is built into the website but has not been run, so there are no results about exertion, engagement or enjoyment yet.
 - **Estimates, not measurements.** Calories are estimated from fight length and swing strength with an assumed body mass. There is no heart-rate input.
-- **Tuning is ongoing.** The values in [Combat system, real values](#combat-system-real-values) are a snapshot.
 
 ---
 
@@ -674,7 +717,7 @@ This project was built as an undergraduate thesis at **Softwarica College**, und
 
 ## Future prospects
 
-- Headset-test and balance Levels 2 and 3 with real players. Tuning is in progress.
+- Headset-test and balance Levels 2 and 3 with real players.
 - Measure Expert mode on a Quest 2 (inference time, frame time, fallbacks) with the diagnostics log, and check the axis mapping with real movement.
 - Record STRIKEFIT's own movement data and retrain the forecaster on it, then re-test whether hand predictions help.
 - Run the whole flow (menu, Level 1, Level 2, Level 3, results) on the headset as one build and confirm it end to end.
@@ -692,7 +735,8 @@ This project was built as an undergraduate thesis at **Softwarica College**, und
 | [`Assets/Documentation/context.md`](Assets/Documentation/context.md) | Project overview, levels, asset locations |
 | [`Assets/Documentation/SETUP_GUIDE.md`](Assets/Documentation/SETUP_GUIDE.md) | Level scenes and weapon setup |
 | [`web/README.md`](web/README.md) | Web backend and dashboard |
-| [`ml-services/README.md`](ml-services/README.md), [`ml-services/model.md`](ml-services/model.md) | The motion forecaster: how to run it, data, model, results and limits |
+| [`ml-services/ai-services.md`](ml-services/ai-services.md) | The AI in one page: data, preprocessing, features, model comparison, accuracy and limits |
+| [`ml-services/README.md`](ml-services/README.md), [`ml-services/model.md`](ml-services/model.md) | How to run the motion forecaster, and more technical detail |
 | [`docs/engagement-inventory.md`](docs/engagement-inventory.md) | The engagement features (web and headset), how the summary event is stored, and what was verified |
 | [`docs/performance-audit.md`](docs/performance-audit.md) | Quest 2 performance audit: measurements, the changes made and what only a headset can confirm |
 | [`docs/color-audit.md`](docs/color-audit.md) | The colour compositor: layers, priorities and per-level palettes |
