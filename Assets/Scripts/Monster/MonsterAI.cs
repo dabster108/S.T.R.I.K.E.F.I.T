@@ -1540,7 +1540,11 @@ public class MonsterAI : MonoBehaviour
             if (next != null)
             {
                 float gapEnd = AiTime + Random.Range(chainGap.x, chainGap.y);
-                while (AiTime < gapEnd && controller != null && controller.isAlive && !holdActions) yield return null;
+                while (AiTime < gapEnd && controller != null && controller.isAlive && !holdActions && !IsStaggered) yield return null;
+                // A stagger that began in the gap (a power, a perfect clash, a guard break) ends the chain: the next link must not
+                // start while it is staggered, and busy now belongs to the stagger (fixed 2026-12-24: seen as an attack running
+                // during a Fury roar stagger on Level 3).
+                if (IsStaggered) { chainLink = 0; yield break; }
                 if (controller != null && controller.isAlive && !holdActions)
                 {
                     chainLink++;
