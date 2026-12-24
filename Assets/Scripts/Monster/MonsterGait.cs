@@ -37,6 +37,11 @@ public class MonsterGait : MonoBehaviour
     public float blendRate = 6f;
     [Tooltip("Side step: how far the thighs swing out (degrees).")]
     public float sideSwing = 16f;
+    [Header("Footsteps")]
+    [Tooltip("A low thud at every foot strike (generated, 3D at the monster): soft when it walks, heavy when it runs at you.")]
+    public bool footsteps = true;
+    [Range(0f, 1f)] public float walkStepVolume = 0.32f;
+    [Range(0f, 1f)] public float runStepVolume = 0.85f;
 
     MonsterAI ai;
     MonsterController ctrl;
@@ -47,6 +52,11 @@ public class MonsterGait : MonoBehaviour
     Transform hips, spine, lThigh, rThigh, lShin, rShin, lFoot, rFoot;
     float legLength = 1f;
     float phase, weight, runBlend;
+    int lastStep = -1;
+    AudioSource stepSource;
+    static AudioClip stepClip;
+    /// <summary>Footsteps played this fight (tests).</summary>
+    public int StepsPlayed { get; private set; }
 
     public float Weight => weight;
     public float Phase => phase;
@@ -67,6 +77,13 @@ public class MonsterGait : MonoBehaviour
         rFoot = anim.GetBoneTransform(HumanBodyBones.RightFoot);
         if (hips == null || lThigh == null || rThigh == null || lShin == null || rShin == null) { enabled = false; return; }
         legLength = Mathf.Max(0.3f, Vector3.Distance(lThigh.position, lShin.position) + (lFoot != null ? Vector3.Distance(lShin.position, lFoot.position) : 0.4f));
+        if (footsteps)
+        {
+            stepSource = gameObject.AddComponent<AudioSource>();
+            stepSource.playOnAwake = false; stepSource.spatialBlend = 1f; stepSource.rolloffMode = AudioRolloffMode.Logarithmic;
+            stepSource.minDistance = 1.5f; stepSource.maxDistance = 18f; stepSource.dopplerLevel = 0f;
+            if (stepClip == null) stepClip = MakeStep();
+        }
     }
 
     void LateUpdate()
@@ -89,12 +106,25 @@ public class MonsterGait : MonoBehaviour
         float targetW = Mathf.Clamp01(speed / (walk * 0.6f));
         weight = Mathf.MoveTowards(weight, targetW, blendRate * dt);
         runBlend = Mathf.MoveTowards(runBlend, ai.LocomotionRunning ? 1f : 0f, 3f * dt);
-        if (weight <= 0.001f) { phase = 0f; return; }
+        if (weight <= 0.001f) { phase = 0f; lastStep = -1; return; }
 
         // one full cycle = two steps = two strides
         float stride = legLength * strideOfLeg * Mathf.Lerp(1f, runStrideScale, runBlend);
         phase += Mathf.PI * (speed / Mathf.Max(0.1f, stride)) * dt;
         if (phase > Mathf.PI * 2f) phase -= Mathf.PI * 2f;
+        // a foot strikes the ground twice per cycle (phase 0 and pi)
+        int step = phase < Mathf.PI ? 0 : 1;
+        if (step != lastStep)
+        {
+            if (lastStep >= 0 && weight > 0.6f && stepSource != null && stepClip != null)
+            {
+                float k = Mathf.Clamp01((speed - walk) / Mathf.Max(0.1f, walk * 1.5f));
+                stepSource.pitch = Mathf.Clamp(1.15f / Mathf.Sqrt(legLength), 0.7f, 1.3f) * Random.Range(0.93f, 1.06f);
+                stepSource.PlayOneShot(stepClip, Mathf.Lerp(walkStepVolume, runStepVolume, Mathf.Max(k, runBlend)) * weight);
+                StepsPlayed++;
+            }
+            lastStep = step;
+        }
 
         float forwardShare = 1f - sideBlend;
         float thigh = Mathf.Lerp(walkThighSwing, runThighSwing, runBlend) * weight * forwardShare;
@@ -118,6 +148,30 @@ public class MonsterGait : MonoBehaviour
         hips.position += Vector3.up * (bob + hipBob * legLength * 0.5f * weight);
         if (spine != null && runBlend > 0.01f)
             spine.rotation = Quaternion.AngleAxis(runLean * runBlend * weight, right) * spine.rotation;
+    }
+
+    // A short, low thud: a falling 70 -> 45 Hz body with a soft click on top (generated, so no asset is needed).
+    static AudioClip MakeStep()
+    {
+        const int rate = 44100;
+        int n = Mathf.RoundToInt(rate * 0.22f);
+        var data = new float[n];
+        var rng = new System.Random(7);
+        float ph = 0f, lp = 0f;
+        for (int i = 0; i < n; i++)
+        {
+            float t = i / (float)rate;
+            float f = Mathf.Lerp(70f, 45f, t / 0.22f);
+            ph += 2f * Mathf.PI * f / rate;
+            float body = Mathf.Sin(ph) * Mathf.Exp(-t * 22f) * Mathf.Min(1f, t / 0.003f);
+            float noise = (float)(rng.NextDouble() * 2.0 - 1.0);
+            lp += (noise - lp) * 0.08f;
+            float click = lp * Mathf.Exp(-t * 90f);
+            data[i] = 0.85f * body + 0.6f * click;
+        }
+        var clip = AudioClip.Create("MonsterStep", n, 1, rate, false);
+        clip.SetData(data, 0);
+        return clip;
     }
 
     // sin > 0: the leg swings forward (and the knee bends to clear the ground); sin < 0: it pushes back, nearly straight.
