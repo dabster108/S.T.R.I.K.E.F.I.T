@@ -140,6 +140,20 @@ public class MonsterAI : MonoBehaviour
     [Tooltip("Runs (walk speed x runMultiplier) while the player is more than this far beyond attackRange; walks closer in.")]
     public float runBeyondRange = 1.0f;
     public float runMultiplier = 1.8f;
+    [Tooltip("Match the player's own movement (PlayerMotion: the headset's smoothed floor speed). A player walking slowly away is " +
+             "followed at a walk; a player running or side-stepping fast makes the monster run after them. Per level in CombatTuning.")]
+    public bool matchPlayerSpeed = true;
+    [Tooltip("The chase speed is the player's speed (away from it, plus playerAcrossWeight of the side-step speed) times this: " +
+             "above 1 it closes the gap on a moving player.")]
+    public float playerSpeedMatch = 1.15f;
+    [Tooltip("How much a side-step round the monster counts toward the speed it matches (0..1).")]
+    [Range(0f, 1f)] public float playerAcrossWeight = 0.8f;
+    [Tooltip("From this player speed (m/s) the monster runs, whatever the distance.")]
+    public float playerRunSpeed = 1.0f;
+    [Tooltip("Fairness cap: the chase never goes faster than this (m/s). Level 1 stays readable, Level 3 stays threatening.")]
+    public float maxChaseSpeed = 2.0f;
+    [Tooltip("After the player stops, the matched speed fades by this much per second (m/s/s) while it still has ground to cover.")]
+    public float chaseMomentumDecay = 1.2f;
     [Tooltip("Speed change (m/s per second) when speeding up / slowing down: no instant starts or stops.")]
     public float chaseAcceleration = 2.2f;
     public float chaseDeceleration = 3.5f;
@@ -168,6 +182,9 @@ public class MonsterAI : MonoBehaviour
     /// <summary>Ground speed this frame (m/s) and whether it is running: MonsterGait drives the legs from it.</summary>
     public float LocomotionSpeed { get; private set; }
     public bool LocomotionRunning { get; private set; }
+    /// <summary>The speed the chase aimed for this frame (m/s) and the part of it that came from matching the player.</summary>
+    public float ChaseTargetSpeed { get; private set; }
+    public float ChaseMatchSpeed { get; private set; }
     /// <summary>Walking or running after the player (out of reach). MonsterDefense pauses its side-step recentring meanwhile.</summary>
     public bool IsChasing => walking && chaseSpeed > 0.01f;
     /// <summary>Diagnostics: the collider that last stopped the chase (null when clear) and the facing error (deg) to the player.</summary>
@@ -184,7 +201,7 @@ public class MonsterAI : MonoBehaviour
     float offFrontSince = -1f;
     /// <summary>Walk speed for this monster (m/s): the gait scales its stride against it.</summary>
     public float WalkSpeed => controller != null ? controller.moveSpeed * aggression : 0f;
-    float chaseSpeed;
+    float chaseSpeed, matchMemory;
     readonly RaycastHit[] obstacleHits = new RaycastHit[8];
 
     [Header("Attack Timing — Telegraph Window")]
@@ -635,6 +652,7 @@ public class MonsterAI : MonoBehaviour
     {
         if (GamePause.IsPaused) return;
         PlayerFacing.Tick();
+        PlayerMotion.Tick();
         if (playerTarget != null) { FacePoint = playerTarget.position; FrontAngle = PlayerFacing.Valid ? PlayerFacing.AngleFromFront(transform.position) : 0f; }
         bool free = controller != null && controller.isAlive && !busy && !holdActions && canMove && playerTarget != null &&
                     !controller.isAttacking && (BattleManager.Instance == null || BattleManager.Instance.IsBattleActive);
@@ -643,6 +661,7 @@ public class MonsterAI : MonoBehaviour
             // An attack, a guard, a stagger or the entrance owns the body: stop at once (it was not walking during those before).
             chaseSpeed = 0f; walking = false;
             LocomotionSpeed = 0f; LocomotionRunning = false;
+            ChaseTargetSpeed = ChaseMatchSpeed = 0f; matchMemory = 0f;
             return;
         }
 
@@ -663,7 +682,7 @@ public class MonsterAI : MonoBehaviour
         }
         Vector3 dir = goal - transform.position;
         dir.y = 0f;
-        float target = 0f;
+        float target = 0f, match = 0f;
         bool run = false;
         if (walk && dir.sqrMagnitude > 1e-6f)
         {
@@ -672,13 +691,34 @@ public class MonsterAI : MonoBehaviour
             target = WalkSpeed * (run ? runMultiplier : 1f);
             // arrive: slow over the last arriveDistance (never below a third, so it does reach its range)
             if (arriveDistance > 0f) target *= Mathf.Lerp(0.35f, 1f, Mathf.Clamp01(beyond / arriveDistance));
+            // match the player: moving away (or side-stepping round it) at speed v, it comes at v x playerSpeedMatch, running
+            // once the player runs; capped (maxChaseSpeed) and never faster than it can stop at its range (no overshoot into
+            // the player: closing speed <= sqrt(2 x deceleration x gap) on top of the player's own speed away).
+            if (matchPlayerSpeed)
+            {
+                PlayerMotion.Relative(transform.position, playerTarget.position, out float away, out float across);
+                float moving = Mathf.Max(0f, away) + across * playerAcrossWeight;
+                float raw = moving * playerSpeedMatch;
+                bool playerRuns = PlayerMotion.Speed >= playerRunSpeed && moving > 0.25f;
+                if (playerRuns) raw = Mathf.Max(raw, WalkSpeed * runMultiplier);
+                // momentum: once it is running after the player it eases off over a second or so when they stop, instead of dropping
+                // straight back to its walk / jog (still capped below, and still slowing in time to stop at its range)
+                matchMemory = Mathf.Max(raw, matchMemory - chaseMomentumDecay * Time.deltaTime);
+                float canStop = Mathf.Sqrt(2f * Mathf.Max(0.1f, chaseDeceleration) * Mathf.Max(0f, beyond)) + Mathf.Max(0f, away);
+                match = Mathf.Min(matchMemory, canStop, Mathf.Max(maxChaseSpeed, WalkSpeed));
+                if (playerRuns || match >= WalkSpeed * runMultiplier * 0.95f) run = true;
+                target = Mathf.Max(target, match);
+            }
             // only forward: turn first, never step sideways or backwards
             Vector3 fwd = transform.forward; fwd.y = 0f;
             float angle = Vector3.Angle(fwd, dir);
             ChaseFacingError = angle;
             target *= 1f - Mathf.Clamp01((angle - walkFullAngle) / Mathf.Max(1f, maxWalkAngle - walkFullAngle));
         }
-        float rate = target > chaseSpeed ? chaseAcceleration : chaseDeceleration;
+        if (!walk) matchMemory = 0f;   // in reach: the next chase starts from the player's speed then, not an old sprint
+        ChaseTargetSpeed = target; ChaseMatchSpeed = match;
+        // chasing a moving player it picks up speed half as fast again (a runner gets away otherwise); slowing down is unchanged
+        float rate = target > chaseSpeed ? chaseAcceleration * (match > WalkSpeed ? 1.5f : 1f) : chaseDeceleration;
         chaseSpeed = Mathf.MoveTowards(chaseSpeed, target, rate * Time.deltaTime);
 
         float moved = 0f;
