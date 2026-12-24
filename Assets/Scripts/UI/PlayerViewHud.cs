@@ -472,7 +472,7 @@ public class PlayerViewHud : MonoBehaviour
         var mon = bm != null ? bm.ActiveMonster : null;
         var cam = Camera.main;
         bool show = fight && mon != null && mon.isAlive && mon.gameObject.activeInHierarchy && cam != null;
-        enemyGroup.alpha = Mathf.MoveTowards(enemyGroup.alpha, show ? 1f : 0f, dt * 4f);
+        enemyGroup.alpha = Mathf.MoveTowards(enemyGroup.alpha, show ? enemyAlpha : 0f, dt * 4f);
         if (!show) { if (enemyGroup.alpha <= 0f) enemyPlaced = false; return; }
         if (mon != measured) Measure(mon);
         UpdateTrail(enemyTrail, dt);
@@ -503,6 +503,77 @@ public class PlayerViewHud : MonoBehaviour
         Vector3 look = enemyPos - eye;
         if (look.sqrMagnitude > 1e-4f) t.rotation = Quaternion.LookRotation(look, Vector3.up);
         t.localScale = Vector3.one * scale;
+
+        // A weapon in the bar's patch of the view (the monster's axe or sword on a wide swing, or the player's own weapon held up
+        // there): the bar drops to a faint outline so the weapon stays visible, and comes back when it has passed.
+        EnemyBarOverWeapon = WeaponUnderBar(eye, t);
+        float wantAlpha = EnemyBarOverWeapon ? 0.28f : 1f;
+        enemyAlpha = Mathf.MoveTowards(enemyAlpha, wantAlpha, dt * (EnemyBarOverWeapon ? 10f : 3f));
+        if (enemyGroup.alpha > enemyAlpha) enemyGroup.alpha = enemyAlpha;
+    }
+
+    bool WeaponUnderBar(Vector3 eye, Transform bar)
+    {
+        if (playerWeapons == null)
+        {
+            var pc = PlayerCombat.Instance;
+            var list = new System.Collections.Generic.List<Collider>();
+            if (pc != null)
+            {
+                if (pc.weaponTransform != null) list.AddRange(pc.weaponTransform.GetComponentsInChildren<Collider>(true));
+                if (pc.offhandWeaponTransform != null) list.AddRange(pc.offhandWeaponTransform.GetComponentsInChildren<Collider>(true));
+            }
+            playerWeapons = list.ToArray();
+        }
+        var mon = measured;
+        var mai = mon != null ? mon.GetComponent<MonsterAI>() : null;
+        bool monsterSwinging = mon != null && (mon.isAttacking || (mai != null && mai.CurrentAttack != null));
+        if (monsterSwinging && AnyUnder(monsterWeapons, eye, bar)) return true;
+        // the player's weapons only while they swing (resting in a guard under the bar is not worth hiding the enemy's HP for)
+        var player = PlayerCombat.Instance;
+        float dt = Time.deltaTime;
+        bool swinging = false;
+        if (player != null && dt > 0f)
+        {
+            swinging |= Fast(player.weaponTransform, ref lastMain, dt);
+            swinging |= Fast(player.offhandWeaponTransform, ref lastOff, dt);
+        }
+        return swinging && AnyUnder(playerWeapons, eye, bar);
+    }
+
+    Vector3 lastMain, lastOff;
+    static bool Fast(Transform t, ref Vector3 last, float dt)
+    {
+        if (t == null) return false;
+        Vector3 p = t.position;
+        bool fast = last != Vector3.zero && (p - last).sqrMagnitude > (1.5f * dt) * (1.5f * dt);   // over 1.5 m/s
+        last = p;
+        return fast;
+    }
+
+    // A collider's centre or either end of its box, seen from the eye, falls on the bar (with a margin).
+    static bool AnyUnder(Collider[] cols, Vector3 eye, Transform bar)
+    {
+        if (cols == null) return false;
+        Vector3 fwd = bar.forward, centre = bar.position;
+        float half = EW * 0.5f + 30f, halfH = EH * 0.5f + 24f;
+        for (int i = 0; i < cols.Length; i++)
+        {
+            var c = cols[i];
+            if (c == null || !c.enabled || !c.gameObject.activeInHierarchy) continue;
+            var b = c.bounds;
+            for (int k = 0; k < 3; k++)
+            {
+                Vector3 p = k == 0 ? b.center : k == 1 ? b.min : b.max;
+                Vector3 d = p - eye;
+                float den = Vector3.Dot(d, fwd);
+                if (den <= 1e-4f) continue;
+                float s = Vector3.Dot(centre - eye, fwd) / den;
+                Vector3 local = bar.InverseTransformPoint(eye + d * s);
+                if (Mathf.Abs(local.x) < half && Mathf.Abs(local.y) < halfH) return true;
+            }
+        }
+        return false;
     }
 
     // Head height and shoulder width of this monster (once per monster): from the humanoid rig, else its renderers.
@@ -510,6 +581,10 @@ public class PlayerViewHud : MonoBehaviour
     {
         measured = mon;
         enemyPlaced = false;
+        int weaponLayer = LayerMask.NameToLayer("MonsterWeapon");
+        var wl = new System.Collections.Generic.List<Collider>();
+        foreach (var c in mon.GetComponentsInChildren<Collider>(true)) if (c.gameObject.layer == weaponLayer) wl.Add(c);
+        monsterWeapons = wl.ToArray();
         var anim = mon.GetComponentInChildren<Animator>();
         Vector3 root = mon.transform.position;
         if (anim != null && anim.isHuman)
