@@ -75,6 +75,16 @@ public class SuperpowerController : MonoBehaviour
     /// <summary>How far the last knockback actually moved the monster (m; less than asked when a wall stopped it).</summary>
     public float LastKnockbackDistance { get; private set; }
     public int FuryChains { get; private set; }
+    /// <summary>The last charge a landed hit added (0..1), its swing tier and when (Time.time): the HUD shows it as +N %.</summary>
+    public float LastGain { get; private set; }
+    public SwingTier LastGainTier { get; private set; }
+    public float LastGainAt { get; private set; } = -99f;
+    /// <summary>The last charge came from a parry (a weapon clash with a real swing), not a landed hit.</summary>
+    public bool LastGainWasParry { get; private set; }
+    /// <summary>When a landed hit was too weak to charge anything (a tap): the HUD says SWING HARDER.</summary>
+    public float LastNoChargeAt { get; private set; } = -99f;
+    /// <summary>Times the meter crossed SuperpowerConfig.almostReadyAt this fight.</summary>
+    public int AlmostCount { get; private set; }
 
     // ───────────────────────── install ─────────────────────────
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -178,7 +188,8 @@ public class SuperpowerController : MonoBehaviour
         rules = cfg.charge;
         var lm = LevelManager.Instance;
         rules.scale = cfg.ScaleFor(lm != null ? lm.currentLevel : DifficultyLevel.Easy);
-        PoweredHits = 0; BlastsLanded = 0; PowerDamage = 0f; ReadyCount = 0; Knockbacks = 0; FuryChains = 0;
+        PoweredHits = 0; BlastsLanded = 0; PowerDamage = 0f; ReadyCount = 0; Knockbacks = 0; FuryChains = 0; AlmostCount = 0;
+        LastGainAt = LastNoChargeAt = -99f;
         wasReady = false;
     }
 
@@ -264,7 +275,19 @@ public class SuperpowerController : MonoBehaviour
         if (source == poweredSource && Time.frameCount == poweredFrame) return;   // the power's own hit does not pay for the next one
         var xp = XPManager.Instance;
         var tier = TierOf(xp != null ? xp.GetSwingTier(speed) : null, speed);
-        Meter.AddHit(rules, tier, defended, xp != null ? xp.CurrentCombo : 1, Time.time);
+        float before = Meter.Charge;
+        float got = Meter.AddHit(rules, tier, defended, xp != null ? xp.CurrentCombo : 1, Time.time);
+        if (got > 0f)
+        {
+            LastGain = got; LastGainTier = tier; LastGainWasParry = false; LastGainAt = Time.time;
+            // almost there: a light tick, so the last hits feel like they matter (the full double tap comes at READY)
+            if (before < cfg.almostReadyAt && Meter.Charge >= cfg.almostReadyAt && !Meter.Ready)
+            {
+                AlmostCount++;
+                if (feedback != null) feedback.PulseBoth(cfg.almostHaptic, 0.06f, "power almost ready");
+            }
+        }
+        else if (tier == SwingTier.Tap && !Meter.Locked && !Meter.Ready) LastNoChargeAt = Time.time;
     }
 
     // Meeting the monster's weapon with your own swing (a parry) is skill too: a small charge, rate-limited and capped by the meter
@@ -274,7 +297,8 @@ public class SuperpowerController : MonoBehaviour
         if (!FightOn) return;
         float min = PlayerCombat.Instance != null ? PlayerCombat.Instance.minSwingVelocity : 1.2f;
         if (speed < min) return;
-        Meter.AddClash(rules, Time.time);
+        float got = Meter.AddClash(rules, Time.time);
+        if (got > 0f) { LastGain = got; LastGainTier = SwingTier.Light; LastGainWasParry = true; LastGainAt = Time.time; }
     }
 
     static SwingTier TierOf(string name, float speed)
