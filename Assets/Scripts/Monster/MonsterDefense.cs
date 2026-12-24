@@ -411,6 +411,7 @@ public class MonsterDefense : MonoBehaviour
             fightStart = Time.time; nextTimedGuard = Time.time + TimedInterval(); PushMeter();
             if (ai.playerTarget != null) { centreDir = transform.position - ai.playerTarget.position; centreDir.y = 0f; centreDir.Normalize(); }
             PlayerFacing.Restart();   // the front is where the player faces as the fight starts, then follows their turns
+            PlayerMotion.Restart();   // the chase reads the player's speed from this fight only
         }
 
         // Uptime bookkeeping + guard end time (for the gap rule).
