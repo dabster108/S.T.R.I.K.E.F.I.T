@@ -89,10 +89,27 @@ public class SuperpowerConfig : ScriptableObject
     [Range(0f, 1f)] public float volume = 0.9f;
 
     [Header("Haptics (amplitude 0..1, seconds)")]
-    public float readyHaptic = 0.45f;
+    [Tooltip("Both controllers, twice, when the meter fills. Pulses under about 0.05 s or 0.2 amplitude are hard to feel on Quest controllers.")]
+    public float readyHaptic = 0.6f;
+    public float readyHapticSeconds = 0.08f;
     public float activateHaptic = 0.9f;
     public float activateHapticSeconds = 0.18f;
     public float impactHaptic = 1f;
+    [Tooltip("Heartbeat on both controllers while a power runs (Power Strike armed, Ultimate Fury): the player feels it is on. 0 = off.")]
+    public float heartbeatHaptic = 0.35f;
+    [Tooltip("Seconds between heartbeats (two soft beats each).")]
+    public float heartbeatEvery = 0.9f;
+    [Tooltip("Every landed hit during Ultimate Fury (both controllers).")]
+    public float furyHitHaptic = 1f;
+    [Tooltip("One tick a second over the last seconds of Fury.")]
+    public float furyWarnHaptic = 0.55f;
+
+    [Header("Feedback while charging (the meter must feel earned)")]
+    [Tooltip("The HUD shows what each landed hit added (+N %), bigger for a full swing, and SWING HARDER for a swing too weak to count.")]
+    public bool showChargeGain = true;
+    [Tooltip("Crossing this charge gives a light tick on both controllers and the ring starts to breathe: almost ready.")]
+    [Range(0.5f, 0.95f)] public float almostReadyAt = 0.75f;
+    public float almostHaptic = 0.32f;
 
     [Header("Effects")]
     [Tooltip("Particle material for the bursts and rings (vertex-coloured; the hit sparks material ships in the build).")]

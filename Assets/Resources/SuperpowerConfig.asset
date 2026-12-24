@@ -61,8 +61,16 @@ MonoBehaviour:
   furyStartClip: {fileID: 8300000, guid: 37f035f19f96147c5a8ee49476309659, type: 3}
   furyHitClip: {fileID: 8300000, guid: d4a6df351c6a24bf69655c4dbf7710ed, type: 3}
   volume: 0.9
-  readyHaptic: 0.45
+  readyHaptic: 0.6
+  readyHapticSeconds: 0.08
   activateHaptic: 0.9
   activateHapticSeconds: 0.18
   impactHaptic: 1
+  heartbeatHaptic: 0.35
+  heartbeatEvery: 0.9
+  furyHitHaptic: 1
+  furyWarnHaptic: 0.55
+  showChargeGain: 1
+  almostReadyAt: 0.75
+  almostHaptic: 0.32
   fxMaterial: {fileID: 2100000, guid: 26ad0f753a3634302a7821bfc535cbf1, type: 2}
