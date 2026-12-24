@@ -23,6 +23,17 @@ using UnityEngine.UI;
 public static class SuperpowerHarness
 {
     static IEnumerator job;
+    static readonly StringBuilder hapticTimeline = new StringBuilder();
+    // every power haptic, as it is called (left hand only: both hands get the same pulse)
+    static void OnHaptic(Hand hand, string kind, float amp, bool accepted)
+    {
+        if (hand != Hand.Left || kind == null) return;
+        if (!(kind.Contains("power") || kind.Contains("blast") || kind.Contains("fury") || kind.Contains("strike"))) return;
+        string e = kind + (accepted ? "" : " (refused)");
+        if (!hapticsSeen.Contains(e)) hapticsSeen.Add(e);
+        hapticTimeline.Append($"{Time.time:0.00}s {kind} {amp:0.00}; ");
+    }
+    static readonly System.Collections.Generic.List<string> hapticsSeen = new System.Collections.Generic.List<string>();
     static readonly StringBuilder log = new StringBuilder();
     static int lastFrame = -1;
     public static string Dir = "Captures/Superpower";
@@ -35,12 +46,18 @@ public static class SuperpowerHarness
         Directory.CreateDirectory(Dir);
         log.Length = 0;
         stack.Clear();
+        hapticsSeen.Clear(); hapticTimeline.Length = 0;
+        CombatDebugInfo.HapticNoted -= OnHaptic; CombatDebugInfo.HapticNoted += OnHaptic;
         switch (name)
         {
             case "all": job = AllJob(); break;
             case "chase": job = ChaseJob(); break;
             case "facing": job = FacingJob(); break;
             case "hpbar": job = HpBarJob(); break;
+            case "edge": job = EdgeJob(); break;
+            case "speed": job = SpeedJob(); break;
+            case "wall": job = WallJob(); break;
+            case "power": job = PowerJob(); break;
             default: return "unknown job " + name;
         }
         EditorApplication.update -= Tick; EditorApplication.update += Tick;
@@ -171,12 +188,13 @@ public static class SuperpowerHarness
             {
                 hitsSeen++;
                 if (hitsSeen <= 4 || sp.Meter.Ready)
-                    log.AppendLine($"  hit {xp.HitsLanded - hitsAtStart}: combo {xp.CurrentCombo}, meter {lastCharge:P0} -> {sp.Meter.Charge:P0}");
+                    log.AppendLine($"  hit {xp.HitsLanded - hitsAtStart}: combo {xp.CurrentCombo}, meter {lastCharge:P0} -> {sp.Meter.Charge:P0}, last gain {sp.LastGain:P0} ({sp.LastGainTier})");
+                if (hitsSeen == 3) { yield return Frames(2); log.AppendLine($"  HUD under the ring after that hit: '{hud.GainText}'"); Shot("hud_gain", null); }
                 lastCharge = sp.Meter.Charge;
             }
             yield return null;
         }
-        log.AppendLine($"meter full: {sp.Meter.Ready} after {xp.HitsLanded - hitsAtStart} landed hits ({hitsSeen} charged it) in {Time.time - t0:0} s; ready announced {sp.ReadyCount}");
+        log.AppendLine($"meter full: {sp.Meter.Ready} after {xp.HitsLanded - hitsAtStart} landed hits ({hitsSeen} charged it) in {Time.time - t0:0} s; ready announced {sp.ReadyCount}; almost-ready ticks {sp.AlmostCount}");
         if (!sp.Meter.Ready) { CombatVerification.Stop(); yield break; }
         yield return Frames(4);
         log.AppendLine($"  ready announced {sp.ReadyCount} time(s), HUD ring says '{ReadText("Value")}', prompt '{ReadText("Prompt")}'");
@@ -251,8 +269,14 @@ public static class SuperpowerHarness
         {
             log.AppendLine($"  fury {sp.FuryActive}, {sp.FuryRemaining:0.0} s left, burst allowance x{mon.burstAllowanceScale}");
             float dFury = FlatDist(mon);
-            float roar0 = Time.time, staggerAt = -1f;
-            while (Time.time - roar0 < 1f) { if (staggerAt < 0f && ai.IsStaggered) staggerAt = Time.time - roar0; yield return null; }
+            float roar0 = Time.time, staggerAt = -1f; var roarTrace = new StringBuilder();
+            while (Time.time - roar0 < 1f)
+            {
+                if (staggerAt < 0f && ai.IsStaggered) staggerAt = Time.time - roar0;
+                if (roarTrace.Length < 600) roarTrace.Append($"{FlatDist(mon):0.00}{(ai.CurrentAttack != null ? "*" + ai.CurrentAttack.name : "")}{(ai.IsStaggered ? "S" : "")} ");
+                yield return null;
+            }
+            log.AppendLine("  roar trace (distance, *attack, S staggered): " + roarTrace);
             log.AppendLine($"  roar: knockbacks {sp.Knockbacks}, distance {dFury:0.00} -> {FlatDist(mon):0.00} m, staggered {(staggerAt >= 0f ? "after " + staggerAt.ToString("0.00") + " s" : "not in the first second")}");
             Shot("power_fury", mon.transform.position + Vector3.up * 1.3f, 90f);
             int ph0 = sp.PoweredHits; float d0 = sp.PowerDamage;
@@ -263,6 +287,7 @@ public static class SuperpowerHarness
         }
         CombatVerification.Stop();
         yield return Frames(5);
+        log.AppendLine($"feedback: power sounds played {sp.SoundsPlayed} (last '{sp.LastSoundName}'), power haptics seen [{string.Join(", ", hapticsSeen)}], backend '{CombatDebugInfo.LastHapticBackend}'");
 
         // ── 6 win, then the result pages ──
         var h = mon.GetComponent<MonsterHealth>();
@@ -296,6 +321,505 @@ public static class SuperpowerHarness
         rs.Go(-5); yield return RealSeconds(0.8f);
         log.AppendLine($"Go(-5) -> page {rs.Page + 1}, back arrow shown {prev != null && prev.gameObject.activeSelf}");
         log.AppendLine("combat verification log tail: " + Tail(CombatVerification.Status(), 3));
+    }
+
+    // ───────────────────────── speed: the chase follows the player's own movement speed ─────────────────────────
+    // The player moves the way a player does in the room (the rig moves, so the headset moves): a slow walk away, a fast run away,
+    // a fast circle round the monster, and backing away at a steady pace. Attacks are held off so the chase itself is measured.
+    // Per scenario: the player's measured speed (PlayerMotion), the monster's speed (mean / peak), how much of the time it ran,
+    // seconds it stood still while the player moved away out of reach and it was free to move, the closest it came, the gap at
+    // the end and 2 s later, and the gait weight.
+    static IEnumerator SpeedJob()
+    {
+        var b = EngagementHarness.BeginFight(); while (b.MoveNext()) yield return b.Current;
+        var mon = EngagementHarness.Monster; var ai = mon.GetComponent<MonsterAI>(); var gait = mon.GetComponent<MonsterGait>();
+        var rig = Object.FindAnyObjectByType<OVRCameraRig>();
+        // hold attacks so the chase itself is measured: the table-driven monsters (L2, L3) rewrite attackCooldown from a private
+        // baseAttackCooldown every think (CinematicCapture holds them the same way)
+        float cd = mon.attackCooldown; mon.attackCooldown = 9999f;
+        var baseF = typeof(MonsterAI).GetField("baseAttackCooldown", BindingFlags.NonPublic | BindingFlags.Instance);
+        object baseCd = baseF != null ? baseF.GetValue(ai) : null;
+        if (baseF != null) baseF.SetValue(ai, 9999f);
+        log.AppendLine($"SPEED {Scene}: walk {ai.WalkSpeed:0.00} m/s, old fixed run {ai.WalkSpeed * ai.runMultiplier:0.00} m/s, match x{ai.playerSpeedMatch}, cap {ai.maxChaseSpeed} m/s, runs from player {ai.playerRunSpeed} m/s, range {mon.attackRange:0.00} m, matching {(ai.matchPlayerSpeed ? "on" : "OFF")}");
+        yield return Settle(ai, mon);
+        yield return Scenario("slow walk away 0.5 m/s", rig, ai, mon, gait, 0.5f, 2.0f, false);
+        yield return Settle(ai, mon);
+        yield return Scenario("run away 2.0 m/s", rig, ai, mon, gait, 2.0f, 3.2f, false);
+        yield return Settle(ai, mon);
+        yield return Scenario("back away 1.0 m/s", rig, ai, mon, gait, 1.0f, 2.5f, false);
+        yield return Settle(ai, mon);
+        yield return Scenario("circle round it 1.8 m/s", rig, ai, mon, gait, 1.8f, 7f, true);
+        yield return Settle(ai, mon);
+        ShotFrom("speed_end", mon.transform.position + mon.transform.right * 3.2f + Vector3.up * 1.2f, mon.transform.position + Vector3.up);
+        mon.attackCooldown = cd;
+        if (baseF != null) baseF.SetValue(ai, baseCd);
+    }
+
+    // Short: every sound and haptic of one charge -> ready -> power -> end, with times. Charged through the real hit handler, no
+    // sim swings, attacks held, so nothing else pulses over the ones being checked.
+    static IEnumerator PowerJob()
+    {
+        var b = EngagementHarness.BeginFight(); while (b.MoveNext()) yield return b.Current;
+        var sp = Sp; var mon = EngagementHarness.Monster; var ai = mon.GetComponent<MonsterAI>();
+        var baseF = typeof(MonsterAI).GetField("baseAttackCooldown", BindingFlags.NonPublic | BindingFlags.Instance);
+        mon.attackCooldown = 9999f; if (baseF != null) baseF.SetValue(ai, 9999f);
+        yield return WaitIdle(ai, mon);
+        var hd = Object.FindAnyObjectByType<HitDetection>();
+        var onHit = typeof(SuperpowerController).GetMethod("OnHit", BindingFlags.NonPublic | BindingFlags.Instance);
+        // the nudge: a brushed resting weapon says nothing, a weak swing does, a second one straight after does not repeat it
+        var slow = typeof(PlayerViewHud).GetMethod("OnTooSlow", BindingFlags.NonPublic | BindingFlags.Instance); var hudN = PlayerViewHud.Instance;
+        yield return Seconds(3f);
+        slow.Invoke(hudN, new object[] { hd, 0.1f, 1.2f }); yield return Frames(3); string n1 = hudN.GainText;
+        slow.Invoke(hudN, new object[] { hd, 0.9f, 1.2f }); yield return Frames(3); string n2 = hudN.GainText;
+        // the limit runs on game time (the harness steps it faster than real time): compare the accepted time, not the text
+        var atF = typeof(PlayerViewHud).GetField("tooSlowAt", BindingFlags.NonPublic | BindingFlags.Instance);
+        float a1 = (float)atF.GetValue(hudN); yield return Seconds(1f); slow.Invoke(hudN, new object[] { hd, 0.9f, 1.2f }); float a2 = (float)atF.GetValue(hudN);
+        yield return Seconds(2f); slow.Invoke(hudN, new object[] { hd, 0.9f, 1.2f }); float a3 = (float)atF.GetValue(hudN);
+        log.AppendLine($"nudge: contact at 0.1 m/s '{n1}' (expected empty), at 0.9 m/s '{n2}'; again after 1 s ignored {a2 == a1}, after 3 s shown again {a3 > a1}");
+        int hits = 0; float s0 = sp.SoundsPlayed;
+        while (!sp.Meter.Ready && hits < 60) { onHit.Invoke(sp, new object[] { hd, 7f, false }); hits++; yield return Seconds(0.3f); }
+        yield return Seconds(0.5f);
+        float t0 = Time.time; Press(); yield return Frames(3);
+        if (sp.FuryActive) for (int i = 0; i < 4; i++) { yield return Seconds(1.05f); HitDetection.OutgoingDamage(hd, mon, mon.transform.position + Vector3.up * 1.3f, 30f); }
+        if (sp.Running)
+        {
+            yield return Seconds(sp.BlastRunning ? 0f : 0.5f);
+            int before = hapticTimeline.Length; SetPause(true); yield return WatchReal(1.5f);
+            log.AppendLine($"paused 1.5 s while the power runs: vibration calls while paused {(hapticTimeline.Length == before ? "none" : "SOME")}");
+            SetPause(false); yield return Frames(2);
+        }
+        if (sp.StrikeArmed) { yield return Seconds(2f); HitDetection.OutgoingDamage(hd, mon, mon.transform.position + Vector3.up * 1.3f, 30f); }
+        while (sp.Running && Time.time - t0 < 12f) yield return null;
+        yield return Seconds(1f);
+        log.AppendLine($"POWER {Scene}: {hits} full hits to ready, almost ticks {sp.AlmostCount}, pressed at {t0:0.00} s, sounds {sp.SoundsPlayed - s0} (last '{sp.LastSoundName}')");
+        log.AppendLine("  haptics: " + hapticTimeline);
+    }
+
+    // Knockback into the wall behind the monster, traced frame by frame (the Level 2 edge run saw it end past the wall).
+    static IEnumerator WallJob()
+    {
+        var b = EngagementHarness.BeginFight(); while (b.MoveNext()) yield return b.Current;
+        var sp = Sp; var mon = EngagementHarness.Monster; var ai = mon.GetComponent<MonsterAI>();
+        var rig = Object.FindAnyObjectByType<OVRCameraRig>();
+        mon.attackCooldown = 9999f;
+        yield return Settle(ai, mon);
+        for (int trial = 0; trial < 3; trial++)
+        {
+            ai.holdActions = true;
+            var head = EngagementHarness.Head();
+            Vector3 away = mon.transform.position - head.position; away.y = 0f; away.Normalize();
+            if (trial > 0) away = Quaternion.Euler(0f, trial == 1 ? 35f : -35f, 0f) * away;   // also at an angle to the wall
+            if (!Physics.SphereCast(mon.transform.position + Vector3.up, ai.obstacleRadius, away, out RaycastHit wall, 30f, ai.obstacleLayers, QueryTriggerInteraction.Ignore))
+            { log.AppendLine($"trial {trial}: no wall"); continue; }
+            float shift = wall.distance - 0.25f;
+            // put the monster 0.25 m from the wall, the player behind it on the same line
+            Vector3 monPos = mon.transform.position + away * shift;
+            Vector3 headWant = monPos - away * 1.6f; headWant.y = head.position.y;
+            rig.transform.position += headWant - head.position; mon.transform.position = monPos;
+            yield return Frames(3);
+            log.AppendLine($"trial {trial}: wall '{wall.collider.name}' ({wall.collider.GetType().Name}, layer {LayerMask.LayerToName(wall.collider.gameObject.layer)}), normal {wall.normal}, push dir {away}, angle to normal {Vector3.Angle(-away, new Vector3(wall.normal.x, 0f, wall.normal.z)):0} deg");
+            Vector3 start = mon.transform.position;
+            yield return Knock(sp, mon, 1.2f, 0f);
+            var sb = new StringBuilder("   per frame (moved m, blocked by): ");
+            for (int f = 0; f < 14; f++)
+            {
+                yield return null;
+                Vector3 dd = mon.transform.position - start; dd.y = 0f;
+                sb.Append($"{dd.magnitude:0.00}/{(ai.ChaseBlockedBy != null ? ai.ChaseBlockedBy.name : "-")} ");
+            }
+            log.AppendLine(sb.ToString());
+            // which side of the wall is it on now? cast from the player toward the monster's chest
+            Vector3 chest = mon.transform.position + Vector3.up;
+            bool wallBetween = Physics.Linecast(head.position, chest, out RaycastHit lh, ai.obstacleLayers, QueryTriggerInteraction.Ignore) && lh.collider == wall.collider;
+            Vector3 toWall = wall.point - start; toWall.y = 0f;
+            Vector3 n = new Vector3(wall.normal.x, 0f, wall.normal.z).normalized;
+            float depthBefore = Vector3.Dot(start - wall.point, n), depthAfter = Vector3.Dot(mon.transform.position - wall.point, n);
+            log.AppendLine($"   moved {sp.LastKnockbackDistance:0.00} m; monster centre in front of the wall plane: before {depthBefore:0.00} m, after {depthAfter:0.00} m (negative = through); wall between player and monster now: {wallBetween}");
+            ai.holdActions = false;
+            yield return Settle(ai, mon);
+        }
+    }
+
+    static IEnumerator Settle(MonsterAI ai, MonsterController mon)
+    {
+        var head = EngagementHarness.Head();
+        float t0 = Time.time;
+        while (Time.time - t0 < 10f)
+        {
+            Vector3 d = head.position - mon.transform.position; d.y = 0f;
+            if (d.magnitude <= mon.attackRange + 0.15f && ai.LocomotionSpeed < 0.05f && Time.time - t0 > 1.5f) break;
+            yield return null;
+        }
+        yield return Seconds(0.5f);
+    }
+
+    // The direction with the most room (back, left, right, front) from the head, on the obstacle layers.
+    static Vector3 Roomiest(Vector3 from, MonsterController mon, MonsterAI ai, out float room)
+    {
+        Vector3 back = from - mon.transform.position; back.y = 0f; back.Normalize();
+        Vector3 side = Vector3.Cross(Vector3.up, back);
+        Vector3 best = back; room = 0f;
+        foreach (var d in new[] { back, side, -side, (back + side).normalized, (back - side).normalized })
+        {
+            float r = Physics.SphereCast(from, 0.3f, d, out RaycastHit h, 12f, ai.obstacleLayers, QueryTriggerInteraction.Ignore) ? h.distance : 12f;
+            if (r > room + 0.3f || d == back && r > 4f) { room = r; best = d; if (d == back && r > 4f) break; }
+        }
+        return best;
+    }
+
+    static IEnumerator Scenario(string label, OVRCameraRig rig, MonsterAI ai, MonsterController mon, MonsterGait gait, float speed, float metres, bool circle)
+    {
+        var head = EngagementHarness.Head();
+        Vector3 start = head.position;
+        Vector3 dir = Roomiest(start, mon, ai, out float room);
+        if (!circle) metres = Mathf.Min(metres, room - 0.8f);
+        float moveTime = metres / speed;
+        float t0 = Time.time, pSum = 0f, mSum = 0f, mMax = 0f, runT = 0f, idleT = 0f, minD = 99f, n = 0f;
+        var reasons = new System.Collections.Generic.Dictionary<string, float>();
+        Vector3 centre = mon.transform.position; float ang = 0f; float radius = 0f;
+        if (circle) { Vector3 r0 = head.position - centre; r0.y = 0f; radius = Mathf.Max(2.4f, r0.magnitude); ang = Mathf.Atan2(r0.z, r0.x); }
+        while (Time.time - t0 < moveTime)
+        {
+            float dt = Time.deltaTime;
+            if (circle)
+            {
+                ang += speed / radius * dt;
+                Vector3 want = centre + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * radius;
+                Vector3 step = want - head.position; step.y = 0f;
+                rig.transform.position += step;
+                // keep facing the monster while circling (turn the body about the head)
+                Vector3 look = mon.transform.position - head.position; look.y = 0f;
+                Vector3 hf = head.forward; hf.y = 0f;
+                if (look.sqrMagnitude > 1e-4f && hf.sqrMagnitude > 1e-4f) rig.transform.RotateAround(head.position, Vector3.up, Vector3.SignedAngle(hf, look, Vector3.up));
+            }
+            else rig.transform.position += dir * speed * dt;
+            Vector3 d = head.position - mon.transform.position; d.y = 0f;
+            minD = Mathf.Min(minD, d.magnitude);
+            if (Time.time - t0 > 0.6f)   // after the player's speed has had time to register
+            {
+                n++; pSum += PlayerMotion.Speed; mSum += ai.LocomotionSpeed; mMax = Mathf.Max(mMax, ai.LocomotionSpeed);
+                if (ai.LocomotionRunning) runT += dt;
+                bool free = !ai.IsBusy && !ai.holdActions && !mon.isAttacking && !ai.IsStaggered && !ai.IsDefending;
+                if (free && d.magnitude > mon.attackRange + 0.3f && ai.LocomotionSpeed < 0.05f) idleT += dt;
+                if (d.magnitude > mon.attackRange + 0.3f && ai.LocomotionSpeed < 0.05f)
+                {
+                    string why = ai.CurrentAttack != null ? "attack '" + ai.CurrentAttack.name + "'" : mon.isAttacking ? "attacking" : ai.IsStaggered ? "staggered" : ai.IsDefending ? "guarding" :
+                                 ai.holdActions ? "holdActions" : ai.IsBusy ? "busy" : ai.ChaseBlockedBy != null ? "blocked by " + ai.ChaseBlockedBy.name :
+                                 ai.ChaseFacingError > ai.maxWalkAngle ? "turning first" : !ai.IsChasing ? "not chasing" : "slow";
+                    reasons[why] = (reasons.TryGetValue(why, out float rt) ? rt : 0f) + dt;
+                }
+            }
+            yield return null;
+        }
+        Vector3 e = head.position - mon.transform.position; e.y = 0f;
+        float gapEnd = e.magnitude;
+        float g0 = Time.time, gw = 0f;
+        while (Time.time - g0 < 2f) { Vector3 d = head.position - mon.transform.position; d.y = 0f; minD = Mathf.Min(minD, d.magnitude); if (gait != null) gw = Mathf.Max(gw, gait.Weight); yield return null; }
+        Vector3 f = head.position - mon.transform.position; f.y = 0f;
+        log.AppendLine($"  [{label}] {(circle ? $"radius {radius:0.0} m" : $"{metres:0.0} m (room {room:0.0} m)")} in {moveTime:0.0} s: player measured {(n > 0 ? pSum / n : 0f):0.00} m/s (peak {PlayerMotion.PeakSpeed:0.00}); monster mean {(n > 0 ? mSum / n : 0f):0.00} m/s, peak {mMax:0.00} m/s, ran {runT:0.0} s of {moveTime - 0.6f:0.0} s, idle while free and out of reach {idleT:0.00} s; closest {minD:0.00} m; gap at the end {gapEnd:0.00} m, 2 s later {f.magnitude:0.00} m (reach {mon.attackRange:0.00}); gait weight {gw:0.00}");
+        if (reasons.Count > 0)
+        {
+            var rs = new StringBuilder("    still while out of reach: ");
+            foreach (var kv in reasons) rs.Append(kv.Key).Append(' ').Append(kv.Value.ToString("0.00")).Append(" s; ");
+            log.AppendLine(rs.ToString());
+        }
+        PlayerMotion.Restart();
+    }
+
+    // ───────────────────────── edge: the rules around the power, each checked on purpose ─────────────────────────
+    // a press with a full meter while paused; pause during the power (Fury clock, Blast gather, Strike armed); a knockback paused
+    // in its hit-stop; a stagger requested during a monster attack (must wait for the attack to end); a raised guard broken by the
+    // power; a knockback into a wall; power hits never charge the meter; Level 3: dense real swings in Fury (chain shocks), the
+    // burst limit raised by Fury, and the phase-shift resistance still applying under Fury. A frame monitor counts every frame
+    // where the monster is staggered while an attack is running (must stay 0).
+    static MonsterAI watchAi; static int staggerDuringAttack, watchFrames; static string watchStep = "", firstOverlap = "";
+    static IEnumerator Watch(float s)
+    {
+        float t0 = Time.time;
+        while (Time.time - t0 < s) { Sample(); yield return null; }
+    }
+    static IEnumerator WatchReal(float s)
+    {
+        float t0 = Time.unscaledTime;
+        while (Time.unscaledTime - t0 < s) { Sample(); yield return null; }
+    }
+    static void Sample()
+    {
+        if (watchAi == null) return;
+        watchFrames++;
+        if (watchAi.IsStaggered && watchAi.CurrentAttack != null)
+        {
+            staggerDuringAttack++;
+            if (firstOverlap.Length == 0)
+            {
+                var d = watchAi.GetComponent<MonsterDefense>(); var ph = watchAi.GetComponent<BossPhaseController>();
+                firstOverlap = $"step '{watchStep}', attack '{watchAi.CurrentAttack.name}', defense staggered {(d != null && d.IsStaggered)}, flinch {(d != null && d.InFlinch)}, guard breaks {(d != null ? d.GuardBreaks : 0)}, phase shift {(ph != null && ph.InPhaseShift)}, fury {(Sp != null && Sp.FuryActive)}, t {Time.time:0.00}";
+            }
+        }
+    }
+
+    static IEnumerator WaitIdle(MonsterAI ai, MonsterController mon, float max = 10f)
+    {
+        float t0 = Time.time;
+        while (Time.time - t0 < max && (ai.IsBusy || mon.isAttacking || ai.IsStaggered || ai.IsDefending || ai.CurrentAttack != null)) { Sample(); yield return null; }
+    }
+
+    static void Press(bool right = true) => ControllerInput.InjectDown(Pad.One, right ? OVRInput.Controller.RTouch : OVRInput.Controller.LTouch);
+
+    static void SetPause(bool on)
+    {
+        var pm = PauseMenu.Instance;
+        if (pm != null) { if (on) pm.Pause("harness"); else pm.Resume("harness"); return; }
+        typeof(GamePause).GetMethod("Set", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, new object[] { on });
+        Time.timeScale = on ? 0f : 1f;
+    }
+
+    static IEnumerator Knock(SuperpowerController sp, MonsterController mon, float metres, float delay)
+    {
+        var m = typeof(SuperpowerController).GetMethod("Knockback", BindingFlags.NonPublic | BindingFlags.Instance);
+        sp.StartCoroutine((IEnumerator)m.Invoke(sp, new object[] { mon, metres, delay }));
+        yield break;
+    }
+
+    static IEnumerator EdgeJob()
+    {
+        CombatVerification.ClearLog();
+        var b = EngagementHarness.BeginFight(); while (b.MoveNext()) yield return b.Current;
+        var sp = Sp; var cfg = SuperpowerConfig.Get();
+        var mon = EngagementHarness.Monster; var ai = mon.GetComponent<MonsterAI>(); var def = mon.GetComponent<MonsterDefense>();
+        var hp = mon.GetComponent<MonsterHealth>();
+        var rig = Object.FindAnyObjectByType<OVRCameraRig>();
+        watchAi = ai; staggerDuringAttack = 0; watchFrames = 0; watchStep = "1 pause+press"; firstOverlap = "";
+        var power = sp.LevelPower;
+        log.AppendLine($"EDGE {Scene}: {SuperpowerController.NameOf(power)}, pause menu {(PauseMenu.Instance != null ? "present" : "MISSING (flag fallback)")}");
+        mon.attackCooldown = Mathf.Max(mon.attackCooldown, 0.5f);
+
+        // ── 1 a full meter while paused: the button must do nothing; after the resume it works ──
+        yield return WaitIdle(ai, mon);
+        sp.Meter.Force(1f); yield return Frames(2);
+        SetPause(true); yield return WatchReal(0.3f);
+        int a0 = sp.Meter.Activations;
+        Press(); yield return WatchReal(0.3f); Press(false); yield return WatchReal(0.3f);
+        log.AppendLine($"[pause+press] paused {GamePause.IsPaused}, timeScale {Time.timeScale}, activations {a0} -> {sp.Meter.Activations} (expected no change), meter {sp.Meter.Charge:P0} (still full)");
+        SetPause(false); yield return Frames(3);
+
+        watchStep = "2 pause during the power";
+        // ── 2 pause during the power ──
+        if (power == SuperpowerController.Power.UltimateFury)
+        {
+            Press(); yield return Frames(3);
+            yield return Watch(2f);
+            float before = sp.FuryRemaining;
+            SetPause(true); yield return WatchReal(3f);
+            float during = sp.FuryRemaining;
+            SetPause(false); yield return Watch(1f);
+            log.AppendLine($"[pause in Fury] remaining {before:0.00} s -> after 3 s paused {during:0.00} s (expected the same) -> 1 s after resume {sp.FuryRemaining:0.00} s; fury still on {sp.FuryActive}");
+            float w = Time.time; while (sp.FuryActive && Time.time - w < 10f) { Sample(); yield return null; }
+            log.AppendLine($"  fury ended {Time.time - w:0.0} s later (game time), meter locked {sp.Meter.Locked}, charge {sp.Meter.Charge:P0} (power hits never charge)");
+        }
+        else if (power == SuperpowerController.Power.ShockwaveBlast)
+        {
+            int landed0 = sp.BlastsLanded; float hp0 = hp.currentHealth;
+            Press(); yield return Frames(2);   // the gather has started
+            SetPause(true); yield return WatchReal(2f);
+            log.AppendLine($"[pause in the Blast gather] after 2 s paused: blasts landed {sp.BlastsLanded - landed0} (expected 0), running {sp.BlastRunning}, HP {hp0:0} -> {hp.currentHealth:0}");
+            SetPause(false);
+            float w = Time.time; while (sp.BlastsLanded == landed0 && Time.time - w < 3f) { Sample(); yield return null; }
+            log.AppendLine($"  after the resume it landed {Time.time - w:0.00} s later: {sp.BlastsLanded - landed0} blast, HP -> {hp.currentHealth:0}");
+            yield return Watch(1.5f);
+        }
+        else
+        {
+            Press(); yield return Frames(3);
+            SetPause(true); yield return WatchReal(2f);
+            log.AppendLine($"[pause while armed] armed {sp.StrikeArmed} after 2 s paused (expected still armed), aura {sp.Fx.AuraOn}");
+            SetPause(false); yield return Frames(3);
+            // spend it with real swings
+            CombatVerification.simSeconds = 20f; CombatVerification.simKeepMonsterAlive = true; CombatVerification.swingInterval = 0.6f;
+            int ph0 = sp.PoweredHits; float chargeAfter = -1f;
+            System.Action<HitDetection, float, bool> onHit = (h, s, d) => { if (chargeAfter < 0f && sp.PoweredHits > ph0) chargeAfter = sp.Meter.Charge; };
+            HitDetection.HitLanded += onHit;
+            CombatVerification.Run("sim");
+            float w = Time.time; while (sp.StrikeArmed && Time.time - w < 20f) { Sample(); yield return null; }
+            HitDetection.HitLanded -= onHit;
+            CombatVerification.Stop();
+            log.AppendLine($"  armed blow landed after the pause: {!sp.StrikeArmed}, meter right after the powered hit {chargeAfter:P0} (expected 0)");
+            yield return Watch(2f);
+        }
+
+        watchStep = "3 knockback paused inside its hit-stop";
+        // ── 3 knockback paused inside its hit-stop (the bug fixed on 23 Dec: it used to stop at once) ──
+        yield return WaitIdle(ai, mon);
+        ai.holdActions = true;
+        Vector3 p0 = mon.transform.position;
+        yield return Knock(sp, mon, 0.6f, 0.05f);
+        SetPause(true); yield return WatchReal(1f);
+        Vector3 pPaused = mon.transform.position;
+        SetPause(false); yield return Watch(0.8f);
+        Vector3 d0 = pPaused - p0, d1 = mon.transform.position - p0; d0.y = d1.y = 0f;
+        log.AppendLine($"[knockback paused in its hit-stop] moved while paused {d0.magnitude:0.00} m, after the resume {d1.magnitude:0.00} m (asked 0.6, open floor), recorded {sp.LastKnockbackDistance:0.00} m");
+        ai.holdActions = false;
+
+        watchStep = "4 a raised guard broken by the power";
+        // ── 4 a raised guard broken by the power ──
+        yield return WaitIdle(ai, mon);
+        int breaks0 = def != null ? def.GuardBreaks : 0;
+        bool up = ai.BeginGuard(3f, false, "Defend", Color.cyan, 0.1f);
+        yield return Frames(3);
+        log.AppendLine($"[guard] raised for the test: {up}, defending {ai.IsDefending}");
+        if (power == SuperpowerController.Power.PowerStrike)
+        {
+            sp.Meter.Force(1f); yield return Frames(2); Press(); yield return Frames(3);
+            var hd = Object.FindAnyObjectByType<HitDetection>();
+            Vector3 chest = mon.transform.position + Vector3.up * 1.3f;
+            float dmg = HitDetection.OutgoingDamage(hd, mon, chest, 30f);   // the real hook HitDetection calls on contact
+            yield return Frames(2);
+            log.AppendLine($"  Power Strike into the guard: damage 30 -> {dmg:0.0}, guard breaks {breaks0} -> {def.GuardBreaks}, defending {ai.IsDefending}, staggered {ai.IsStaggered}");
+        }
+        else
+        {
+            sp.Meter.Force(1f); yield return Frames(2); Press();
+            float w = Time.time; while (Time.time - w < 2f && ai.IsDefending) { Sample(); yield return null; }
+            log.AppendLine($"  {SuperpowerController.NameOf(power)} into the guard: guard breaks {breaks0} -> {(def != null ? def.GuardBreaks : 0)}, defending {ai.IsDefending}, staggered {ai.IsStaggered}" +
+                           (power == SuperpowerController.Power.UltimateFury ? " (the roar stagger drops the guard)" : ""));
+            if (power == SuperpowerController.Power.UltimateFury) { float w2 = Time.time; while (sp.FuryActive && Time.time - w2 < 10f) { Sample(); yield return null; } }
+            else yield return Watch(1.5f);
+        }
+
+        watchStep = "5 a stagger requested during a monster a";
+        // ── 5 a stagger requested during a monster attack waits for the attack to end ──
+        yield return WaitIdle(ai, mon, 12f);
+        yield return Watch(Mathf.Max(0f, mon.SecondsUntilAttackReady) + 0.2f);
+        int sda0 = staggerDuringAttack;
+        bool forced = ai.DebugForceAttack(0);
+        float wA = Time.time; while (ai.CurrentAttack == null && Time.time - wA < 3f) { Sample(); yield return null; }
+        string atk = ai.CurrentAttack != null ? ai.CurrentAttack.name : "none";
+        float attackStart = Time.time, attackEnd = -1f, staggerAt = -1f;
+        var req = typeof(SuperpowerController).GetMethod("RequestStagger", BindingFlags.NonPublic | BindingFlags.Instance);
+        req.Invoke(sp, new object[] { ai, 1.0f });   // what every power does on impact
+        float wS = Time.time;
+        while (Time.time - wS < 8f && staggerAt < 0f)
+        {
+            Sample();
+            if (attackEnd < 0f && ai.CurrentAttack == null) attackEnd = Time.time;
+            if (ai.IsStaggered) staggerAt = Time.time;
+            yield return null;
+        }
+        log.AppendLine($"[stagger during an attack] forced '{atk}' ({forced}); stagger requested at once; attack ended {(attackEnd >= 0f ? (attackEnd - attackStart).ToString("0.00") + " s" : "?")} after, stagger began {(staggerAt >= 0f ? (staggerAt - attackStart).ToString("0.00") + " s" : "never")} after; frames staggered while attacking in this check {staggerDuringAttack - sda0}");
+        yield return Watch(1.5f);
+
+        // ── 5b Level 3 chains: a stagger requested in the gap between two chained attacks ends the chain (no attack while staggered)
+        if (ai.chainChanceByPhase.sqrMagnitude > 0f)
+        {
+            watchStep = "5b chain gap";
+            yield return WaitIdle(ai, mon, 12f);
+            yield return Settle(ai, mon);
+            Vector3 chain0 = ai.chainChanceByPhase; ai.chainChanceByPhase = Vector3.one;   // every attack chains, for this check only
+            int chained0 = ai.ChainedAttacks, over0 = staggerDuringAttack;
+            yield return Watch(Mathf.Max(0f, mon.SecondsUntilAttackReady) + 0.2f);
+            bool f2 = ai.DebugForceAttack(0);
+            float c0 = Time.time; bool sawAttack = false, inGap = false;
+            while (Time.time - c0 < 6f)
+            {
+                Sample();
+                if (ai.CurrentAttack != null) sawAttack = true;
+                if (sawAttack && ai.CurrentAttack == null && ai.IsBusy && !ai.IsStaggered) { inGap = true; break; }   // the gap
+                yield return null;
+            }
+            int chainedAtGap = ai.ChainedAttacks;
+            if (inGap) req.Invoke(sp, new object[] { ai, 1.0f });
+            bool stg = false; float g0 = Time.time;
+            while (Time.time - g0 < 3f) { Sample(); stg |= ai.IsStaggered; yield return null; }
+            ai.chainChanceByPhase = chain0;
+            log.AppendLine($"[chain gap] forced attack {f2}, reached the gap between links {inGap} (links before it {chainedAtGap - chained0}), stagger began {stg}, chained links started after the stagger {ai.ChainedAttacks - chainedAtGap}, frames attacking while staggered {staggerDuringAttack - over0} (expected 0)");
+            yield return Watch(1.5f);
+        }
+
+        watchStep = "6 walls stop the knockback";
+        // ── 6 walls stop the knockback ──
+        yield return WaitIdle(ai, mon);
+        ai.holdActions = true;
+        var head = EngagementHarness.Head();
+        Vector3 away = mon.transform.position - head.position; away.y = 0f; away.Normalize();
+        if (Physics.SphereCast(mon.transform.position + Vector3.up, ai.obstacleRadius, away, out RaycastHit wall, 30f, ai.obstacleLayers, QueryTriggerInteraction.Ignore))
+        {
+            float shift = wall.distance - 0.25f;
+            rig.transform.position += away * shift; mon.transform.position += away * shift;
+            yield return Frames(3);
+            Physics.SphereCast(mon.transform.position + Vector3.up, ai.obstacleRadius, away, out RaycastHit w0, 5f, ai.obstacleLayers, QueryTriggerInteraction.Ignore);
+            yield return Knock(sp, mon, 1.2f, 0f);
+            yield return Watch(0.6f);
+            bool clear = Physics.SphereCast(mon.transform.position + Vector3.up, ai.obstacleRadius * 0.9f, away, out RaycastHit w1, 5f, ai.obstacleLayers, QueryTriggerInteraction.Ignore);
+            log.AppendLine($"[wall] '{wall.collider.name}': gap before {w0.distance:0.00} m, knockback asked 1.2 m, moved {sp.LastKnockbackDistance:0.00} m, gap after {(clear ? w1.distance.ToString("0.00") : "none (inside?)")} m");
+            rig.transform.position -= away * shift; mon.transform.position -= away * shift;
+        }
+        else log.AppendLine("[wall] no wall behind the monster within 30 m");
+        ai.holdActions = false;
+
+        watchStep = "7 Level 3: dense real swings in Fury";
+        // ── 7 Level 3: dense real swings in Fury, burst limit, phase resistance ──
+        if (power == SuperpowerController.Power.UltimateFury)
+        {
+            yield return WaitIdle(ai, mon);
+            yield return Settle(ai, mon);
+            var phases = mon.GetComponent<BossPhaseController>();
+            int burst0 = mon.BurstLimitedHits, ph0 = sp.PoweredHits, ch0 = sp.FuryChains; float pd0 = sp.PowerDamage, cdFury = mon.attackCooldown;
+            sp.Meter.Force(1f); yield return Frames(2); Press(); yield return Frames(2);
+            CombatVerification.simSeconds = 9f; CombatVerification.simKeepMonsterAlive = true; CombatVerification.swingInterval = 0.45f;
+            bool noAtk = CombatVerification.simNoAttacks, forceAll = CombatVerification.simForceAllAttacks;
+            CombatVerification.simNoAttacks = true;   // the sim otherwise forces every attack in the table (its ranged tests pause the swings)
+            CombatVerification.Run("sim");
+            float w = Time.time; while (sp.FuryActive && Time.time - w < 10f) { Sample(); yield return null; }
+            CombatVerification.Stop();
+            CombatVerification.simNoAttacks = noAtk; CombatVerification.simForceAllAttacks = forceAll;
+            mon.attackCooldown = Mathf.Max(0.5f, cdFury);
+            log.AppendLine($"[fury, a swing every 0.45 s] powered hits {sp.PoweredHits - ph0}, chain shocks {sp.FuryChains - ch0} (every {cfg.furyChainEvery}), power damage {sp.PowerDamage - pd0:0}, burst-limited hits {mon.BurstLimitedHits - burst0}");
+
+            // deterministic burst check: 8 Fury hits of base 40 (x1.75 = 70) in 3.5 s, with and without the raised allowance
+            yield return WaitIdle(ai, mon);
+            var hd = Object.FindAnyObjectByType<HitDetection>();
+            float[] totals = new float[2]; int[] limitedN = new int[2];
+            for (int pass = 0; pass < 2; pass++)
+            {
+                yield return Watch(4.5f);   // empty the 4 s burst window
+                hp.currentHealth = hp.maxHealth * 0.95f;
+                sp.Meter.Force(1f); yield return Frames(2); Press(); yield return Frames(2);
+                if (pass == 1) mon.burstAllowanceScale = 1f;   // what Level 3 did before Fury raised it
+                int bl0 = mon.BurstLimitedHits, chains0 = sp.FuryChains; float tot = 0f;
+                for (int i = 0; i < 8; i++)
+                {
+                    float dmg = HitDetection.OutgoingDamage(hd, mon, mon.transform.position + Vector3.up * 1.3f, 40f);
+                    mon.OnTakeDamage(dmg, mon.transform.position + Vector3.up * 1.3f, 5f, false);
+                    tot += mon.LastDamageTaken;
+                    yield return Watch(0.45f);
+                }
+                totals[pass] = tot; limitedN[pass] = mon.BurstLimitedHits - bl0;
+                log.AppendLine($"  burst pass {pass}: chain shocks on 8 Fury hits {sp.FuryChains - chains0} (expected 2: hits 4 and 8)");
+                float wf = Time.time; while (sp.FuryActive && Time.time - wf < 10f) { Sample(); yield return null; }
+            }
+            float allowedBase = mon.maxDamagePerSecondFraction * hp.maxHealth * mon.burstWindow;
+            log.AppendLine($"[burst limit] 8 Fury hits of 40 x{cfg.furyDamageMultiplier} = 70 each (560) in 3.6 s: with Fury's allowance x{cfg.furyBurstAllowance} dealt {totals[0]:0} ({limitedN[0]} limited); with the normal limit dealt {totals[1]:0} ({limitedN[1]} limited); window allows {allowedBase:0} normally, {allowedBase * cfg.furyBurstAllowance:0} in Fury");
+
+            // phase-shift resistance under Fury
+            if (phases != null)
+            {
+                yield return WaitIdle(ai, mon);
+                yield return Watch(4.5f);
+                sp.Meter.Force(1f); yield return Frames(2); Press(); yield return Frames(2);
+                float thr = 0.66f;
+                hp.currentHealth = hp.maxHealth * (thr + 0.004f);
+                mon.OnTakeDamage(hp.maxHealth * 0.01f, mon.transform.position + Vector3.up, 5f, false);
+                yield return Frames(3);
+                float dmg = HitDetection.OutgoingDamage(hd, mon, mon.transform.position + Vector3.up * 1.3f, 40f);
+                mon.OnTakeDamage(dmg, mon.transform.position + Vector3.up * 1.3f, 5f, false);
+                log.AppendLine($"[phase shift under Fury] in phase shift {phases.InPhaseShift}, Fury hit 40 -> {dmg:0} -> dealt {mon.LastDamageTaken:0.0} (phase-shift x{phases.phaseShiftDamageMultiplier}: expected {dmg * phases.phaseShiftDamageMultiplier:0.0})");
+                float wf = Time.time; while ((sp.FuryActive || phases.InPhaseShift) && Time.time - wf < 12f) { Sample(); yield return null; }
+            }
+        }
+
+        log.AppendLine($"[monitor] {watchFrames} frames watched, frames where the monster was staggered while an attack ran: {staggerDuringAttack} (expected 0)" + (firstOverlap.Length > 0 ? "; first: " + firstOverlap : ""));
+        CombatVerification.swingInterval = 1.3f;
+        watchAi = null;
     }
 
     static float FlatDist(MonsterController m)
@@ -509,6 +1033,26 @@ public static class SuperpowerHarness
         log.AppendLine($"{Scene}: AI mode {(MonsterAIModeSetting.ExpertThisFight ? "EXPERT" : "normal")}, label '{EnemyLabel()}'");
         yield return Seconds(4f);
         log.AppendLine("  start: " + BarReport(mon)); Shot("hpbar_start", mon.transform.position + Vector3.up * 1.4f, 90f);
+        log.AppendLine("  " + HudVsMonster(mon, "looking ahead"));
+        ShotFromHead("hpbar_view_ahead");
+        // look at the monster's chest (what a player does in a fight): the HUD follows the gaze
+        var tsx = TrackingSpace();
+        if (tsx != null)
+        {
+            var anim0 = mon.GetComponentInChildren<Animator>();
+            var chestB = anim0 != null && anim0.isHuman ? anim0.GetBoneTransform(HumanBodyBones.Chest) : null;
+            Vector3 chestP = chestB != null ? chestB.position : mon.transform.position + Vector3.up * 1.3f;
+            var hh = EngagementHarness.Head();
+            Vector3 to = chestP - hh.position;
+            float pitch = Mathf.Atan2(to.y, new Vector2(to.x, to.z).magnitude) * Mathf.Rad2Deg;
+            Quaternion ts0 = tsx.localRotation;
+            tsx.localRotation = ts0 * Quaternion.Euler(-pitch, 0f, 0f);
+            yield return RealSeconds(2.5f);
+            log.AppendLine("  " + HudVsMonster(mon, $"looking at its chest ({pitch:+0;-0} deg)"));
+            ShotFromHead("hpbar_view_chest");
+            tsx.localRotation = ts0;
+            yield return RealSeconds(2f);
+        }
         yield return Seconds(4f);
         log.AppendLine("  +4 s: " + BarReport(mon));
         yield return Turn(rig, 40f);
@@ -526,6 +1070,56 @@ public static class SuperpowerHarness
         log.AppendLine("  after 40% damage: " + BarReport(mon) + $", slider {CombatUIController.Instance.monsterHealthSlider.value:0}/{CombatUIController.Instance.monsterHealthSlider.maxValue:0}");
         Shot("hpbar_damaged", mon.transform.position + Vector3.up * 1.4f, 90f);
         yield return Seconds(1f);
+
+        // during monster attacks: does the bar fade when the weapon passes under it, and come back after?
+        var ai = mon.GetComponent<MonsterAI>(); var hud = PlayerViewHud.Instance;
+        int framesAtk = 0, framesOver = 0; bool shot = false; float minAlpha = 1f;
+        for (int k = 0; k < 4; k++)
+        {
+            float w0 = Time.time;
+            while ((ai.IsBusy || mon.isAttacking || ai.CurrentAttack != null) && Time.time - w0 < 6f) yield return null;
+            yield return Seconds(Mathf.Max(0f, mon.SecondsUntilAttackReady) + 0.1f);
+            ai.DebugForceAttack(k % Mathf.Max(1, ai.attackTable != null ? ai.attackTable.Count : 1));
+            float a0 = Time.time;
+            while (Time.time - a0 < 3f)
+            {
+                if (ai.CurrentAttack != null) framesAtk++;
+                if (hud.EnemyBarOverWeapon)
+                {
+                    framesOver++;
+                    var g = hud.EnemyBarTransform.GetComponent<CanvasGroup>(); minAlpha = Mathf.Min(minAlpha, g.alpha);
+                    if (!shot && g.alpha < 0.5f) { shot = true; Shot("hpbar_weapon_under", mon.transform.position + Vector3.up * 1.4f, 90f); }
+                }
+                yield return null;
+            }
+        }
+        yield return Seconds(1.5f);
+        log.AppendLine($"  4 forced attacks: {framesAtk} attack frames, the bar was over a weapon in {framesOver} frames (lowest alpha {minAlpha:0.00}); 1.5 s later alpha {hud.EnemyBarTransform.GetComponent<CanvasGroup>().alpha:0.00}, over a weapon now {hud.EnemyBarOverWeapon}");
+        log.AppendLine("  after the attacks: " + BarReport(mon));
+        Shot("hpbar_after_attacks", mon.transform.position + Vector3.up * 1.4f, 90f);
+    }
+
+    // Where the player's HUD sits against the monster's body in the view: its top and bottom edges, and the monster's hips and
+    // shoulders, as degrees below the gaze. The HUD is clear of the torso when its top edge is below the hips.
+    static string HudVsMonster(MonsterController mon, string label)
+    {
+        var hud = PlayerViewHud.Instance; var head = EngagementHarness.Head();
+        if (hud == null || hud.HudTransform == null || head == null) return "no HUD";
+        var anim = mon.GetComponentInChildren<Animator>();
+        Transform hips = anim != null && anim.isHuman ? anim.GetBoneTransform(HumanBodyBones.Hips) : null;
+        Transform sh = anim != null && anim.isHuman ? anim.GetBoneTransform(HumanBodyBones.LeftUpperArm) : null;
+        float Below(Vector3 p)
+        {
+            Vector3 d = p - head.position;
+            Vector3 local = Quaternion.Inverse(Quaternion.LookRotation(head.forward, Vector3.up)) * d;
+            return Mathf.Atan2(-local.y, local.z) * Mathf.Rad2Deg;
+        }
+        var rt = (RectTransform)hud.HudTransform;
+        float halfH = rt.sizeDelta.y * rt.lossyScale.y * 0.5f;
+        float top = Below(hud.HudTransform.position + hud.HudTransform.up * halfH), bottom = Below(hud.HudTransform.position - hud.HudTransform.up * halfH);
+        float hipsA = hips != null ? Below(hips.position) : float.NaN, shA = sh != null ? Below(sh.position) : float.NaN;
+        Vector3 fd = mon.transform.position - head.position; fd.y = 0f;
+        return $"HUD vs monster ({label}, {fd.magnitude:0.00} m): HUD from {top:0.0} to {bottom:0.0} deg below the gaze; monster shoulders {shA:0.0}, hips {hipsA:0.0} deg; HUD clear of the torso: {top >= hipsA - 0.5f}";
     }
 
     static string BarReport(MonsterController mon)
