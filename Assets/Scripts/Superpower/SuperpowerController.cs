@@ -71,6 +71,8 @@ public class SuperpowerController : MonoBehaviour
     int poweredFrame = -1;
     MonsterController furyMonster;
     int furyHits, furyTicked;
+    float nextBeat;
+    bool secondBeat;
     public int Knockbacks { get; private set; }
     /// <summary>How far the last knockback actually moved the monster (m; less than asked when a wall stopped it).</summary>
     public float LastKnockbackDistance { get; private set; }
@@ -221,6 +223,7 @@ public class SuperpowerController : MonoBehaviour
 
         if (ButtonPressed()) TryActivate();
 
+        Heartbeat();
         if (FuryActive) FuryWarn();
         if (FuryActive && Time.time >= furyEndsAt) EndFury(true);
         TryStagger();
@@ -263,9 +266,9 @@ public class SuperpowerController : MonoBehaviour
 
     IEnumerator DoubleTap()
     {
-        feedback.PulseBoth(cfg.readyHaptic, 0.06f, "power ready");
-        yield return new WaitForSeconds(0.14f);
-        if (feedback != null) feedback.PulseBoth(cfg.readyHaptic, 0.06f, "power ready");
+        feedback.PulseBoth(cfg.readyHaptic, cfg.readyHapticSeconds, "power ready");
+        yield return new WaitForSeconds(cfg.readyHapticSeconds + 0.1f);
+        if (feedback != null) feedback.PulseBoth(cfg.readyHaptic, cfg.readyHapticSeconds, "power ready");
     }
 
     // ───────────────────────── charge ─────────────────────────
@@ -384,9 +387,13 @@ public class SuperpowerController : MonoBehaviour
         {
             fx.Ring(centre, Vector3.up, 1.4f, cfg.blastGatherSeconds, c, 0.05f, 0f, true);
             fx.Ring(centre + Vector3.up * 0.3f, Vector3.up, 1.1f, cfg.blastGatherSeconds * 0.9f, Color.white, 0.025f, 0.03f, true);
-            if (feedback != null) feedback.PulseBoth(cfg.activateHaptic * 0.45f, cfg.blastGatherSeconds, 0f, 0f, 0.3f, "blast gather");
             PlayerWeaponGlow.SetPower(c, 1.8f, LayerCurve.Hold, 0f);
-            yield return new WaitForSeconds(cfg.blastGatherSeconds);
+            // the vibration builds in three steps up to the release
+            for (int i = 1; i <= 3; i++)
+            {
+                if (feedback != null) feedback.PulseBoth(cfg.activateHaptic * (0.2f + 0.2f * i), cfg.blastGatherSeconds / 3f, "blast gather");
+                yield return new WaitForSeconds(cfg.blastGatherSeconds / 3f);
+            }
             PlayerWeaponGlow.ClearPower();
             headPos = HeadPos;
             centre = headPos; centre.y = Mathf.Max(0.35f, headPos.y - 0.6f);
@@ -438,6 +445,7 @@ public class SuperpowerController : MonoBehaviour
         if (ai != null) ai.HitStop(cfg.blastHitStop);
         StartCoroutine(Knockback(monster, cfg.blastKnockback, cfg.blastHitStop));
         if (!broke && ai != null) RequestStagger(ai, cfg.blastStaggerSeconds);
+        if (feedback != null) feedback.PulseBoth(cfg.impactHaptic, 0.12f, 0.4f, 0.2f, 0.5f, "blast impact");   // the wave hits the monster
         fx.Flash(chest, c, 0.8f, 0.18f);
         fx.Burst(chest, c, 80, 4.5f);
         fx.Ring(chest, chest - HeadPos, 1.1f, 0.4f, Color.white, 0.05f);
@@ -480,6 +488,18 @@ public class SuperpowerController : MonoBehaviour
         }
     }
 
+    // Lub-dub on both controllers while Power Strike is armed or Fury runs, so the power is felt the whole time it is on. Game time:
+    // it stops with a pause. In Fury's last seconds the ending ticks take over. Weaker than any hit, so it never replaces one.
+    void Heartbeat()
+    {
+        bool on = StrikeArmed || (FuryActive && furyEndsAt - Time.time > cfg.furyWarnSeconds);
+        if (!on || feedback == null || cfg.heartbeatHaptic <= 0f) { nextBeat = Time.time + cfg.heartbeatEvery; secondBeat = false; return; }
+        if (Time.time < nextBeat) return;
+        feedback.PulseBoth(secondBeat ? cfg.heartbeatHaptic * 0.75f : cfg.heartbeatHaptic, 0.07f, "power heartbeat");
+        nextBeat = Time.time + (secondBeat ? Mathf.Max(0.2f, cfg.heartbeatEvery - 0.2f) : 0.2f);
+        secondBeat = !secondBeat;
+    }
+
     // The last furyWarnSeconds: the weapons flicker and both controllers tick once a second.
     void FuryWarn()
     {
@@ -489,7 +509,7 @@ public class SuperpowerController : MonoBehaviour
         if (sec >= furyTicked) return;
         if (furyTicked > Mathf.CeilToInt(cfg.furyWarnSeconds)) PlayerWeaponGlow.SetPower(cfg.furyColor, 2.2f, LayerCurve.Pulse, 5f);
         furyTicked = sec;
-        if (feedback != null) feedback.PulseBoth(0.3f, 0.04f, "fury ending");
+        if (feedback != null) feedback.PulseBoth(cfg.furyWarnHaptic, 0.08f, "fury ending");
     }
 
     float FuryHit(HitDetection source, MonsterController monster, Vector3 point, float damage)
@@ -502,6 +522,7 @@ public class SuperpowerController : MonoBehaviour
         fx.Ring(point, -toMonster, 0.7f, 0.3f, c, 0.045f);
         fx.Burst(point, c, 26, 4f);
         Play(cfg.furyHitClip, 0.55f);
+        if (feedback != null) feedback.PulseBoth(cfg.furyHitHaptic, 0.08f, "fury hit");
         furyHits++;
         if (cfg.furyChainEvery > 0 && furyHits % cfg.furyChainEvery == 0)
         {
@@ -510,7 +531,7 @@ public class SuperpowerController : MonoBehaviour
             fx.Flash(point, c, 0.5f, 0.14f);
             fx.Ring(point, -toMonster, 1.3f, 0.4f, Color.white, 0.05f, 0.03f);
             fx.GroundRing(monster.transform.position, monster.transform.position.y, 1.4f, 0.45f, c, 0.08f);
-            if (feedback != null) feedback.PulseBoth(cfg.impactHaptic * 0.8f, 0.1f, "fury chain");
+            if (feedback != null) feedback.PulseBoth(cfg.impactHaptic, 0.16f, 0.45f, 0.2f, 0.5f, "fury chain");
             if (CombatUIController.Instance != null)
                 CombatUIController.Instance.ShowCallout(point + Vector3.up * 0.6f, "FURY x" + furyHits, CombatUIController.DamageStyle.FullPower);
         }
