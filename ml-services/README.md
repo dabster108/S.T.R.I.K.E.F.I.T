@@ -17,7 +17,21 @@ Mean error in cm over 8 recordings, tested with 5-fold cross-validation by recor
 
 The GRU beats the best baseline, but the dataset is tiny (8 recordings, 12 minutes). A full re-run on 23 October 2026 reproduced
 the baseline and GRU numbers exactly (the MLP moved by 0.08 cm overall; training on the GPU is not bit-for-bit repeatable). See [models/model_card.md](models/model_card.md) for details and limits.
-The full write-up (data, network, training, every metric and what it means) is in [model.md](model.md).
+**Start with [ai-services.md](ai-services.md)**: preprocessing, features, model comparison and accuracy in one page. More detail is in [model.md](model.md).
+
+## Real results and synthetic tests are kept apart
+
+| | real (Touché) | SYNTHETIC |
+|---|---|---|
+| what it is | 8 lab recordings of people doing sword strikes | generated head + two-hand motion (`strikefit_ml.synthetic`): idle, walk, dodge, sword strike, retreat, circle |
+| what it is for | the model's quality: every number in this README, `model.md` and the model card | testing that the code runs end to end when real files are missing or a code path needs more recordings |
+| where its files go | `models/`, `reports/` (the Unity copy comes only from `models/`) | `synthetic/` (raw, interim, models, reports); never `models/` or `reports/` |
+| split | 5-fold cross-validation by recording | one hold-out split by recording (24 recordings: 16 train, 4 validation, 4 test) |
+| command | `uv run python -m strikefit_ml.pipeline` | `uv run python -m strikefit_ml.pipeline --synthetic` |
+
+Without the real recordings the normal run **stops with a message** pointing at `--synthetic`; it never swaps in synthetic data on
+its own. Synthetic results (23 December 2026, 24 recordings, 30 minutes): stay still 35.9 cm, constant velocity 37.1 cm,
+MLP 20.6 cm, GRU 20.5 cm, PyTorch/ONNX difference 8e-7. They show the code works; they say nothing about real players.
 
 ## The pipeline
 
@@ -40,7 +54,9 @@ All code is in `src/strikefit_ml/`, and all settings are in `configs/motion_fore
 ```bash
 uv sync                                  # install the dependencies
 uv run python -m strikefit_ml.pipeline   # run all nine steps (about 30 seconds)
-uv run pytest                            # run the tests
+uv run python -m strikefit_ml.pipeline --synthetic   # the same nine steps on SYNTHETIC data, written to synthetic/
+uv run python -m strikefit_ml.synthetic  # only write the synthetic recordings (24 x 75 s at 20 Hz)
+uv run pytest                            # run the tests (none needs the real data)
 uv run jupyter lab                       # open the notebooks to see each step with plots
 scripts/sync_model_to_unity.sh           # copy the model files into Unity and check their SHA-256
 scripts/sync_model_to_unity.sh --check   # only check that the Unity copies are identical
@@ -57,8 +73,9 @@ The raw data is not committed. Put the Touché gesture-detection data in `data/r
 configs/     settings for the whole pipeline
 data/        raw recordings and the cleaned data (not committed)
 src/         the code, one module per step
-notebooks/   one notebook per step, with plots
-tests/       small tests that need no dataset
+notebooks/   one notebook per step, with plots; each ends with a SYNTHETIC check of the same step and its conclusions
+tests/       tests that need no dataset (pipeline pieces, the synthetic generator, a full synthetic run)
+synthetic/   SYNTHETIC recordings and the results of the synthetic run (pipeline tests only, never used by Unity)
 reports/     result tables and figures
 models/      the final model and everything needed to use it
 ```
@@ -105,6 +122,8 @@ compares the SHA-256 of every copy.
 - Positions only, recorded in 2017 with a different headset; the data has no rotations and the grip value never changes.
 - The hand predictions beat "stays still" on this dataset but not in the game, so the game does not use them.
 - The model has not been run on a Quest yet, and the Unity-to-dataset axis mapping was chosen with synthetic motion only.
+- The synthetic generator is a simple kinematic model written for testing. Its players move about the room much more than the
+  Touché players (notebook 01 compares the speeds), so a model trained on it would not suit real players either.
 
 ## Data
 

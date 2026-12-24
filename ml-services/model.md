@@ -192,13 +192,52 @@ also where the model gains the most over "stay still" (74.5 → 45.7 cm).
   so the game reads the head only.
 - **Not yet run on a Quest.** Inference time (1.4 ms on average in the Editor) and the axis mapping still need checking on the headset.
 
-## 9. Reproduce it
+## 9. Synthetic data: testing the pipeline, not the model
+
+The real dataset is small (8 recordings) and is not committed, so the pipeline also runs on **synthetic** motion
+([`synthetic.py`](src/strikefit_ml/synthetic.py)). It is clearly labelled everywhere: file names start with `SYNTHETIC_`, the run
+prints a warning, its model card opens with "SYNTHETIC PIPELINE TEST. Not a real result and not for Unity", and every file goes
+to `synthetic/`.
+
+- **What is generated:** 24 recordings of 75 s at 20 Hz in the Touché layout (centimetres, z up, quaternions w first, grip, a
+  gesture label), each a random sequence of six activities: idle, walk (0.9-1.4 m/s), dodge (0.35-0.6 m side step in 0.3-0.45 s,
+  minimum-jerk), sword strike (overhead, diagonal, horizontal or thrust), retreat (0.5-0.9 m/s) and circle (side-stepping round a
+  point). Each recording has its own body (eye height 1.55-1.85 m, arm length, speed and tracker noise), timestamps jitter by about
+  1.5 ms, and every third file starts with a time jump after row 0, like some real files.
+- **What it tests:** loading and validation, the audit, cutting and resampling, windows and features, the **hold-out split**
+  (24 recordings are enough for it; the 8 real ones never reach that branch), normalisation, training with early stopping,
+  evaluation with bootstrap intervals, model choice, the final refit and the ONNX export with the parity check.
+  `tests/test_synthetic.py` runs a small version of the whole pipeline on it in a few seconds.
+- **Result (23 December 2026, not comparable with section 6):**
+
+  | model | SYNTHETIC hold-out test error (cm) |
+  |---|---|
+  | stay still | 35.9 |
+  | constant velocity | 37.1 |
+  | MLP | 20.6 |
+  | GRU | 20.5 |
+
+  PyTorch and ONNX agree to 8 × 10⁻⁷. The ranking matches the real data (GRU ≈ MLP, both well ahead of the baselines), but
+  constant velocity is much closer to stay still here, because walking and circling are smooth while lab strikes stop sharply.
+  The two datasets measure different things; only section 6 describes the shipped model.
+- **Never a fallback:** without the real recordings `uv run python -m strikefit_ml.pipeline` stops and names `--synthetic`; it does
+  not switch by itself.
+
+## 10. Re-run on 23 December 2026
+
+All six notebooks were executed top to bottom (`jupyter nbconvert --execute`). The real results reproduced exactly:
+`reports/results_test.csv` and the training summary (apart from wall-clock seconds) are identical to the committed ones, and the
+exported `motion_forecaster.onnx` has the same SHA-256 (`cd484372…`), so the Unity copy is unchanged. Each notebook now ends with a
+synthetic check of its own step and a short conclusions cell.
+
+## 11. Reproduce it
 
 ```bash
 cd ml-services
 uv sync                                   # install the dependencies (Python ≥ 3.12)
 uv run python -m strikefit_ml.pipeline    # all nine steps, about 30 seconds
-uv run pytest                             # 12 tests that need no dataset
+uv run pytest                             # tests that need no dataset
+uv run python -m strikefit_ml.pipeline --synthetic   # the pipeline on SYNTHETIC data, written to synthetic/ only
 scripts/sync_model_to_unity.sh --check    # are the Unity copies identical to models/?
 uv run jupyter lab                        # notebooks 01–06, one per step, with plots
 ```

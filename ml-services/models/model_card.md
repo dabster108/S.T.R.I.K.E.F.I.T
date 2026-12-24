@@ -67,4 +67,4 @@ Mean displacement error in cm, over all test windows. The interval comes from a 
 - Only positions are used, not rotations. The model sees world-frame offsets and the players in the data all face about the same way, so a player facing another way is unfamiliar to it.
 - The data was recorded in 2017 with a room-scale headset and controllers. Quest 2 tracking differs in noise, delay and update rate.
 - The grip value is always 1 in this dataset, so it carries no information. It is kept so the model's inputs match the game's controllers.
-- The ONNX file has not been tested in Unity yet. Check that Unity's Inference Engine supports its operators.
+- The ONNX file runs in Unity's Inference Engine (an EditMode test compares it with the golden vector), but it has not been measured on a Quest.
