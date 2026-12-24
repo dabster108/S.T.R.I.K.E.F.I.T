@@ -629,10 +629,15 @@ public class SuperpowerController : MonoBehaviour
     Vector3 HeadPos { get { var h = Head(); return h != null ? h.position : transform.position + Vector3.up * 1.6f; } }
     Vector3 HeadFwd { get { var h = Head(); return h != null ? h.forward : Vector3.forward; } }
 
+    /// <summary>Power sounds started this fight and the last one's name (tests: a one-shot cannot be read back from the source).</summary>
+    public int SoundsPlayed { get; private set; }
+    public string LastSoundName { get; private set; } = "";
+
     void Play(AudioClip clip, float volume)
     {
         if (clip == null || sfx == null) return;
         sfx.PlayOneShot(clip, volume * cfg.volume);
+        SoundsPlayed++; LastSoundName = clip.name;
     }
 
     // A short two-note rising chime (generated, so it can never be mistaken for a monster sound already in the game).

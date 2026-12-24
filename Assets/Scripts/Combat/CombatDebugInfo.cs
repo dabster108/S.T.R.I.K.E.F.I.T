@@ -27,6 +27,8 @@ public static class CombatDebugInfo
     public static string LastHapticKind { get; private set; } = "-";
     public static string LastHapticBackend { get; private set; } = "-";
     public static bool LastHapticAccepted { get; private set; }
+    /// <summary>Every haptic call as it happens (hand, kind, amplitude, accepted): the Last* values keep only the newest one of a frame.</summary>
+    public static event System.Action<Hand, string, float, bool> HapticNoted;
 
     public static void NoteClash(Hand hand)
     {
@@ -42,6 +44,7 @@ public static class CombatDebugInfo
     {
         HapticCalls++; LastHapticHand = hand; LastHapticAmplitude = amplitude; LastHapticSeconds = seconds;
         LastHapticKind = kind; LastHapticBackend = backend; LastHapticAccepted = accepted; Version++;
+        HapticNoted?.Invoke(hand, kind, amplitude, accepted);
     }
 
     /// <summary>New battle: counts start from zero.</summary>
