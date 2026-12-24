@@ -127,3 +127,16 @@ def test_unrolled_gru_gives_the_same_result_as_the_gru():
     x = torch.randn(5, CFG["window_frames"], N_FEATURES)
     with torch.no_grad():
         assert torch.allclose(gru(x), unrolled(x), atol=1e-5)
+
+
+def test_accuracy_table_counts_hits_and_skill():
+    from strikefit_ml.evaluation import accuracy_table
+
+    true = np.zeros((2, 36), dtype=np.float32)
+    true[0, 0::3] = 0.08  # window 0: every point moves 8 cm, window 1: 40 cm
+    true[1, 0::3] = 0.40
+    table = accuracy_table({"stay still": np.zeros_like(true), "perfect": true.copy()}, true).set_index(["model", "entity"])
+    still, perfect = table.loc[("stay still", "all points")], table.loc[("perfect", "all points")]
+    assert still.within_5cm_pct == 0 and still.within_10cm_pct == 50 and still.within_20cm_pct == 50
+    assert abs(still.mean_cm - 24) < 1e-3 and still.skill_vs_still_pct == 0
+    assert perfect.within_5cm_pct == 100 and perfect.r2 == 1 and perfect.skill_vs_still_pct == 100

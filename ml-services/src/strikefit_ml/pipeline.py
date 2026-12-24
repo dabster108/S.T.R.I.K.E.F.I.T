@@ -26,11 +26,13 @@ import pandas as pd
 from .data_audit import run_checks
 from .datasets import build_windows, check_split, make_splits, norm_x, pooled_test_files, stack
 from .evaluation import (
+    accuracy_table,
     best_baseline,
     displacement_errors_cm,
     error_table,
     overall,
     pick_windows,
+    plot_accuracy,
     plot_error_by_horizon,
     plot_trajectories,
     predict_constant_velocity,
@@ -126,6 +128,9 @@ def run() -> None:
         print(f"{name}: {overall(table):.1f} cm")
     results = pd.concat([t.assign(model=n) for n, t in tables.items()])
     results[["model", "horizon_s", "entity", "mean_cm", "ci_low", "ci_high"]].to_csv(reports_dir / "results_test.csv", index=False)
+    accuracy = accuracy_table(offsets, true)
+    accuracy.to_csv(reports_dir / "accuracy.csv", index=False, float_format="%.4f")
+    plot_accuracy(accuracy, figures_dir / "accuracy.png")
     plot_error_by_horizon(tables, cfg, figures_dir / "test_error_by_horizon.png")
     picks = pick_windows(len(true), 6, cfg["seed"])
     plot_trajectories(raw, true, {"GRU": offsets["GRU"], "constant velocity": offsets["constant velocity"]}, picks, cfg, figures_dir / "trajectories.png")

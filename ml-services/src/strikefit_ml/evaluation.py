@@ -102,6 +102,31 @@ def error_table(err: np.ndarray, file_idx: np.ndarray, cfg: dict[str, Any], seed
     return pd.DataFrame(rows)
 
 
+def accuracy_table(preds: dict[str, np.ndarray], true: np.ndarray, within_cm: tuple[int, ...] = (5, 10, 20), n_horizons: int | None = None) -> pd.DataFrame:
+    """Other ways to read the same predictions, one row per model and tracked point (plus "all points").
+
+    The model predicts positions, not classes, so there is no single "accuracy". The closest thing is the share of predictions
+    that land within 5, 10 or 20 cm of the truth. Also given: the mean, median and root-mean-square error (cm), the skill
+    (how much smaller the mean error is than that of "stay still", in %; needs a "stay still" entry in ``preds``) and R2
+    (share of the variation in the true movement that is explained; 0 = no better than always guessing the average).
+    ``n_horizons`` keeps only the first horizons (the game uses the first three).
+    """
+    errors = {name: displacement_errors_cm(p, true)[:, :n_horizons] for name, p in preds.items()}
+    shape = (len(true), -1, 3, 3)
+    truth = true.reshape(shape)[:, :n_horizons]
+    rows = []
+    for name, err in errors.items():
+        guess = preds[name].reshape(shape)[:, :n_horizons]
+        for label, ids in [*((e, [i]) for i, e in enumerate(ENTITY_LABELS)), ("all points", [0, 1, 2])]:
+            e, t, g = err[:, :, ids], truth[:, :, ids], guess[:, :, ids]
+            row = {"model": name, "entity": label, "mean_cm": e.mean(), "median_cm": np.median(e), "rmse_cm": np.sqrt((e**2).mean())}
+            row.update({f"within_{c}cm_pct": (e <= c).mean() * 100 for c in within_cm})
+            row["skill_vs_still_pct"] = (1 - e.mean() / errors["stay still"][:, :, ids].mean()) * 100 if "stay still" in errors else np.nan
+            row["r2"] = 1 - ((t - g) ** 2).sum() / ((t - t.mean(axis=0)) ** 2).sum()
+            rows.append(row)
+    return pd.DataFrame(rows)
+
+
 def compare_tables(tables: dict[str, pd.DataFrame]) -> pd.DataFrame:
     """One row per (horizon, tracked point) and one column per model, each cell written as "mean [low, high]"."""
     first = next(iter(tables.values()))
@@ -211,6 +236,33 @@ def plot_trajectories(raw: np.ndarray, true: np.ndarray, pred: dict[str, np.ndar
     axes[0][1].legend(fontsize=7, title="filled markers = truth", title_fontsize=7)
     fig.tight_layout()
     fig.savefig(path, dpi=120)
+    plt.close(fig)
+
+
+def plot_accuracy(table: pd.DataFrame, path: str) -> None:
+    """Bars: share of predictions within 5, 10 and 20 cm, one panel for the head and one for all points."""
+    import matplotlib
+
+    matplotlib.use("Agg", force=False)
+    import matplotlib.pyplot as plt
+
+    colours = {"stay still": "tab:gray", "constant velocity": "tab:orange", "GRU": "tab:blue", "MLP": "tab:green"}
+    columns = [c for c in table.columns if c.startswith("within_")]
+    fig, axes = plt.subplots(1, 2, figsize=(11, 3.8), sharey=True)
+    for ax, entity in zip(axes, ("head", "all points")):
+        rows = table[table.entity == entity]
+        width = 0.8 / len(rows)
+        for k, (_, r) in enumerate(rows.iterrows()):
+            bars = ax.bar(np.arange(len(columns)) + (k - (len(rows) - 1) / 2) * width, [r[c] for c in columns], width, color=colours.get(r.model), label=r.model)
+            ax.bar_label(bars, fmt="%.0f", fontsize=7)
+        ax.set_xticks(range(len(columns)), [c.replace("within_", "within ").replace("cm_pct", " cm") for c in columns])
+        ax.set_title(entity)
+        ax.set_ylim(0, 100)
+        ax.grid(alpha=0.3, axis="y")
+    axes[0].set_ylabel("predictions (%)")
+    axes[0].legend(fontsize=7)
+    fig.tight_layout()
+    fig.savefig(path, dpi=130)
     plt.close(fig)
 
 
