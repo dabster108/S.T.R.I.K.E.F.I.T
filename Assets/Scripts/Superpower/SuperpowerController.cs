@@ -545,6 +545,9 @@ public class SuperpowerController : MonoBehaviour
         float dur = Mathf.Max(0.05f, cfg.knockbackSeconds), t = 0f, done = 0f;
         while (t < dur && monster != null && monster.isAlive && FightOn)
         {
+            // Paused (timeScale 0, deltaTime 0): hold where it is and carry on after the resume. A zero step here used to read as
+            // "against a wall" and ended the knockback early.
+            if (GamePause.IsPaused || Time.deltaTime <= 0f) { yield return null; continue; }
             t = Mathf.Min(dur, t + Time.deltaTime);
             float k = t / dur, e = 1f - (1f - k) * (1f - k);
             Vector3 step = dir * (metres * e - done);
