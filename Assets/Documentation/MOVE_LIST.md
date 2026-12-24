@@ -70,7 +70,6 @@ Hip Hop prefab after wiring:
 
 | Path | Why |
 |---|---|
-| `Assets/HotelRoom-Mavi3D/` | Unused for levels 1–3; do not delete |
 | `Assets/Oculus/`, `Assets/XR/` | Meta XR |
 | `Assets/TextMesh Pro/` | UI |
 
