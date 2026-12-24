@@ -698,30 +698,52 @@ public class MonsterAI : MonoBehaviour
     /// <summary>A step the monster may take this frame (MonsterDefense's recentring uses it too): walls and props stop or deflect it.</summary>
     public Vector3 SafeStep(Vector3 step) => AvoidObstacles(step);
 
-    // A wall or a prop ahead (static collider, not the player, not the monster itself): slide along it, or stop if it is straight ahead.
+    // A wall or a prop ahead (static collider, not the player, not the monster itself): move up to it (never into it), then slide
+    // the rest of the step along it, if that way is clear too; stop if it is straight ahead.
+    // Fixed 2026-12-23: the whole step used to slide along the contact normal, and on Level 2's mesh walls that normal can lean
+    // 16-50 deg off the face, so a knockback slid into the wall; once the sphere overlapped it the cast ignored the wall and the
+    // monster went through (traced: 0.4 m behind Wall_Front_1). It also took the first hit in the array, not the nearest.
+    const float ObstacleSkin = 0.03f;
+
     Vector3 AvoidObstacles(Vector3 step)
     {
         ChaseBlockedBy = null;
         float len = step.magnitude;
         if (len < 1e-6f || obstacleLayers.value == 0) return step;
         Vector3 origin = transform.position + Vector3.up * 1.0f;
-        int n = Physics.SphereCastNonAlloc(origin, obstacleRadius, step / len, obstacleHits, len + 0.05f, obstacleLayers, QueryTriggerInteraction.Ignore);
+        Vector3 dir = step / len;
+        if (!CastObstacle(origin, dir, len + ObstacleSkin, out RaycastHit h)) return step;
+        ChaseBlockedBy = h.collider;
+        Vector3 moved = dir * Mathf.Min(len, Mathf.Max(0f, h.distance - ObstacleSkin));   // up to the wall, not into it
+        Vector3 n2 = h.normal; n2.y = 0f;
+        if (n2.sqrMagnitude < 1e-6f) return moved;
+        n2.Normalize();
+        Vector3 rest = step - moved;
+        Vector3 slide = rest - Vector3.Dot(rest, n2) * n2;   // the rest of the step, along the wall
+        if (slide.magnitude < len * 0.2f) return moved;
+        float sl = slide.magnitude;
+        if (CastObstacle(origin + moved, slide / sl, sl + ObstacleSkin, out RaycastHit h2))   // a corner, a second wall, a leaning face
+            slide = slide / sl * Mathf.Max(0f, h2.distance - ObstacleSkin);
+        return moved + slide;
+    }
+
+    // The nearest blocking hit of the monster's sphere along dir: static colliders on obstacleLayers, not its own, not the player's,
+    // not loose props (physics pushes those). A collider the sphere already overlaps at the start is skipped, so it never locks.
+    bool CastObstacle(Vector3 origin, Vector3 dir, float dist, out RaycastHit best)
+    {
+        best = default;
+        float bestD = float.MaxValue;
+        int n = Physics.SphereCastNonAlloc(origin, obstacleRadius, dir, obstacleHits, dist, obstacleLayers, QueryTriggerInteraction.Ignore);
         for (int i = 0; i < n; i++)
         {
             var h = obstacleHits[i];
-            if (h.collider == null || h.distance <= 0f) continue;   // already overlapping at the start: do not lock in place
-            var root = h.collider.transform.root;
-            if (root == transform.root) continue;
+            if (h.collider == null || h.distance <= 0f || h.distance >= bestD) continue;
+            if (h.collider.transform.root == transform.root) continue;
             if (playerTarget != null && h.collider.transform.IsChildOf(playerTarget.root)) continue;
-            if (h.collider.attachedRigidbody != null && !h.collider.attachedRigidbody.isKinematic) continue;   // loose props get pushed by physics
-            ChaseBlockedBy = h.collider;
-            Vector3 n2 = h.normal; n2.y = 0f;
-            if (n2.sqrMagnitude < 1e-6f) return Vector3.zero;
-            n2.Normalize();
-            Vector3 slide = step - Vector3.Dot(step, n2) * n2;   // along the wall
-            return slide.magnitude < len * 0.2f ? Vector3.zero : slide;
+            if (h.collider.attachedRigidbody != null && !h.collider.attachedRigidbody.isKinematic) continue;
+            best = h; bestD = h.distance;
         }
-        return step;
+        return bestD < float.MaxValue;
     }
 
     /// <summary>
