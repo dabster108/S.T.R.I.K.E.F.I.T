@@ -85,7 +85,13 @@ public class PlayerViewHud : MonoBehaviour
     CanvasGroup group;
     RectTransform root;
     Image ringBg, ringFill, ringGlow;
-    Text ringValue, powerName, powerPrompt, combo, announce, enemyLabel;
+    Text ringValue, powerName, powerPrompt, combo, announce, enemyLabel, gainText;
+    CanvasGroup gainGroup;
+    float shownGainAt = -99f, shownNoChargeAt = -99f, gainUntil, ringPop = 1f, tooSlowAt = -99f, shownTooSlowAt = -99f;
+    // weapons the enemy bar must never hide: the monster's weapon colliders and the player's two weapons
+    Collider[] monsterWeapons = new Collider[0];
+    Collider[] playerWeapons;
+    float enemyAlpha = 1f;
     string shownAiTag;
     CanvasGroup announceGroup;
     Canvas enemyCanvas;
@@ -109,6 +115,10 @@ public class PlayerViewHud : MonoBehaviour
     public Transform HudTransform => canvas != null ? canvas.transform : null;
     /// <summary>The enemy HP bar's canvas, beside the monster.</summary>
     public Transform EnemyBarTransform => enemyCanvas != null ? enemyCanvas.transform : null;
+    /// <summary>A weapon (the monster's or the player's) is behind or in front of the enemy bar in the view: the bar fades.</summary>
+    public bool EnemyBarOverWeapon { get; private set; }
+    /// <summary>Text under the power ring right now (+N %, SWING HARDER), for tests.</summary>
+    public string GainText => gainText != null && gainGroup != null && gainGroup.alpha > 0.05f ? gainText.text : "";
 
     // ───────────────────────── install ─────────────────────────
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -150,6 +160,17 @@ public class PlayerViewHud : MonoBehaviour
     {
         if (!enabledInFights || ui == null) return;
         Build();
+    }
+
+    void OnEnable() { HitDetection.SwingTooSlow += OnTooSlow; }
+    void OnDisable() { HitDetection.SwingTooSlow -= OnTooSlow; }
+    // Only a real but weak swing: a weapon held still in a guard that the monster brushes against is not a lazy swing (it reads near
+    // 0 m/s), and the nudge comes at most once every tooSlowEvery seconds.
+    const float weakSwingFrom = 0.5f, tooSlowEvery = 2.5f;   // from half the counting speed
+    void OnTooSlow(HitDetection source, float speed, float min)
+    {
+        if (speed < min * weakSwingFrom || Time.time - tooSlowAt < tooSlowEvery) return;
+        tooSlowAt = Time.time;
     }
 
     // ───────────────────────── layout ─────────────────────────
@@ -204,6 +225,13 @@ public class PlayerViewHud : MonoBehaviour
         powerName = MenuUi.Label(meter, "Name", "", 12, Dim, TextAnchor.MiddleCenter, new Vector2(0f, -20f), new Vector2(84f, 18f), FontStyle.Bold);
         powerName.resizeTextForBestFit = true; powerName.resizeTextMinSize = 9; powerName.resizeTextMaxSize = 12;
         powerPrompt = MenuUi.Label(meter, "Prompt", "", 20, Color.white, TextAnchor.MiddleCenter, new Vector2(0f, -76f), new Vector2(200f, 28f), FontStyle.Bold);
+        // what the last hit added to the meter, in the prompt's place (the prompt is empty while charging)
+        gainText = MenuUi.Label(meter, "Gain", "", 22, Color.white, TextAnchor.MiddleCenter, new Vector2(0f, -76f), new Vector2(240f, 30f), FontStyle.Bold);
+        gainGroup = gainText.gameObject.AddComponent<CanvasGroup>();
+        gainGroup.alpha = 0f; gainGroup.blocksRaycasts = false;
+        var gainOutline = gainText.gameObject.AddComponent<Outline>();
+        gainOutline.effectColor = new Color(0f, 0f, 0f, 0.7f);
+        gainOutline.effectDistance = new Vector2(1.5f, -1.5f);
 
         if (ui.comboText == null)
             ui.comboText = MenuUi.Label(root, "Combo", "", 30, new Color(1f, 0.85f, 0.35f), TextAnchor.MiddleCenter, new Vector2(0f, 92f), new Vector2(260f, 38f), FontStyle.Bold);
@@ -550,10 +578,57 @@ public class PlayerViewHud : MonoBehaviour
         var g = col; g.a = hot ? 0.25f + 0.35f * wave : 0f;
         ringGlow.color = g;
         ringGlow.transform.localScale = Vector3.one * (hot ? 1f + 0.06f * wave : 1f);
+        // almost ready: the ring breathes (slowly, softly), so the last hits feel close
+        bool almost = !hot && state == 5 && sp.Meter.Charge >= SuperpowerConfig.Get().almostReadyAt;
+        if (almost)
+        {
+            pulse += dt * 3f;
+            float w = 0.5f + 0.5f * Mathf.Sin(pulse);
+            var ag = col; ag.a = 0.12f + 0.18f * w;
+            ringGlow.color = ag;
+        }
+        UpdateGain(sp, state, col, dt);
         ringValue.color = hot ? col : Color.white;
         powerPrompt.color = col;
         string name = SuperpowerController.NameOf(sp.LevelPower);
         if (powerName.text != name) powerName.text = name;
+    }
+
+    // +N % under the ring for every hit that charged the meter (a full swing shows bigger and brighter: harder swings fill it
+    // faster, and the player sees it); SWING HARDER when a hit or a contact was too weak to count. Strings only change on an event.
+    void UpdateGain(SuperpowerController sp, int state, Color col, float dt)
+    {
+        if (gainText == null) return;
+        var cfg = SuperpowerConfig.Get();
+        bool charging = state == 5 && cfg.showChargeGain;
+        if (charging && sp.LastGainAt != shownGainAt && sp.LastGainAt > 0f)
+        {
+            shownGainAt = sp.LastGainAt;
+            int pct = Mathf.Max(1, Mathf.RoundToInt(sp.LastGain * 100f));
+            bool full = sp.LastGainTier == StrikeFit.Superpower.SwingTier.Full;
+            gainText.text = sp.LastGainWasParry ? "+" + pct + "%  PARRY" : full ? "+" + pct + "%  FULL POWER" : "+" + pct + "%";
+            gainText.fontSize = full ? 24 : 21;
+            gainText.color = full ? Color.Lerp(col, Color.white, 0.35f) : sp.LastGainTier == StrikeFit.Superpower.SwingTier.Medium ? col : new Color(0.85f, 0.85f, 0.88f);
+            gainText.transform.localScale = Vector3.one * (full ? 1.3f : 1.15f);
+            gainUntil = Time.unscaledTime + 0.9f;
+            ringPop = full ? 1.12f : 1.06f;
+        }
+        else if (charging && (sp.LastNoChargeAt != shownNoChargeAt || tooSlowAt != shownTooSlowAt) && Time.unscaledTime > gainUntil - 0.3f)
+        {
+            bool tooSlow = tooSlowAt != shownTooSlowAt;
+            shownNoChargeAt = sp.LastNoChargeAt; shownTooSlowAt = tooSlowAt;
+            gainText.text = tooSlow ? "TOO SLOW  ·  SWING HARDER" : "SWING HARDER";
+            gainText.fontSize = 20;
+            gainText.color = new Color(1f, 0.72f, 0.45f);
+            gainText.transform.localScale = Vector3.one * 1.1f;
+            gainUntil = Time.unscaledTime + 1.1f;
+        }
+        else { shownGainAt = sp.LastGainAt; shownNoChargeAt = sp.LastNoChargeAt; shownTooSlowAt = tooSlowAt; }
+        float left = gainUntil - Time.unscaledTime;
+        gainGroup.alpha = charging && left > 0f ? Mathf.Clamp01(left / 0.3f) : 0f;
+        gainText.transform.localScale = Vector3.Lerp(gainText.transform.localScale, Vector3.one, 1f - Mathf.Exp(-12f * dt));
+        ringPop = Mathf.Lerp(ringPop, 1f, 1f - Mathf.Exp(-10f * dt));
+        ringFill.transform.parent.localScale = Vector3.one * ringPop;
     }
 
     // "ENEMY  ·  EXPERT AI" (Level 3 Expert), or "AI OFFLINE" after the model switched itself off; plain "ENEMY" otherwise.
