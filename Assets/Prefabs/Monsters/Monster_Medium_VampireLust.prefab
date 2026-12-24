@@ -8138,6 +8138,27 @@ MonoBehaviour:
   stopDistance: 1.3
   facePlayer: 1
   canMove: 1
+  runBeyondRange: 1
+  runMultiplier: 1.8
+  matchPlayerSpeed: 1
+  playerSpeedMatch: 1.15
+  playerAcrossWeight: 0.8
+  playerRunSpeed: 1
+  maxChaseSpeed: 2.1
+  chaseAcceleration: 2.2
+  chaseDeceleration: 3.5
+  arriveDistance: 0.4
+  maxWalkAngle: 60
+  walkFullAngle: 25
+  obstacleLayers:
+    serializedVersion: 2
+    m_Bits: 1
+  obstacleRadius: 0.35
+  frontChaseAngle: 35
+  frontStepDegrees: 60
+  attackFacingLimit: 30
+  attackFrontLimit: 30
+  maxFrontWait: 2.5
   attackHitDelay: 0.68
   attackRecoverDelay: 0.6
   minAttackCooldown: 2.05
@@ -8619,6 +8640,9 @@ MonoBehaviour:
   turnGain: 4
   turnAcceleration: 360
   recentre: 1
+  recentreFarAngle: 60
+  recentreFarSpeed: 0.7
+  recentreDeadAngle: 6
   recentreDeadZone: 0.04
   recentreSpeed: 0.35
   recentreGain: 2

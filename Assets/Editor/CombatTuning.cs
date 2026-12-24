@@ -48,6 +48,12 @@ public static class CombatTuning
     // in one frame).
     static readonly float[] ApproachBand = { 0.10f, 0.10f, 0.10f };
     static readonly float[] MaxPushSpeed = { 4f, 4f, 4f };
+    // Chase that matches the player's own movement speed (2026-12-23, MonsterAI.matchPlayerSpeed / PlayerMotion): the monster comes
+    // at the player's speed (away + 0.8 x side-step) x match, runs once the player moves faster than run speed, never faster than
+    // the cap. Level 1 just keeps pace and stays readable; Level 3 closes the gap on a running player.
+    static readonly float[] PlayerSpeedMatch = { 1.05f, 1.15f, 1.2f };
+    static readonly float[] MaxChaseSpeed = { 1.6f, 2.1f, 2.5f };       // m/s; walk speeds are 0.5 / 0.94 / 0.5, the old fixed run 0.9 / 1.7 / 0.9
+    static readonly float[] PlayerRunSpeed = { 1.0f, 1.0f, 0.9f };     // m/s of the player's own movement
     static readonly float[] CounterChance = { 0f, 0.20f, 0.35f };
     static readonly float[] StaggerSeconds = { 2.5f, 2.0f, 1.6f };
     // Hit clip time to its exit (s at speed 1): L1 1.60 x 0.70, L2 1.60 / 1.2 x 0.70, L3 1.05 x 0.95
@@ -149,6 +155,7 @@ public static class CombatTuning
         {
             bool l3 = level == 3;
             ai.approachHysteresis = ApproachBand[i];
+            ConfigureChase(ai, level);
             ai.chainChanceByPhase = l3 ? L3ChainChance : Vector3.zero;
             ai.chainMaxAttacks = 3; ai.chainGap = new Vector2(0.35f, 0.6f);
             ai.telegraphJitter = l3 ? L3TelegraphJitter : 0f;
@@ -170,6 +177,35 @@ public static class CombatTuning
             phases.phase2Tempo = L3Phase2Tempo; phases.phase2CooldownScale = L3Phase2CooldownScale;
             phases.enrageRoarSeconds = L3PhaseShiftSeconds;
         }
+    }
+
+    /// <summary>The chase numbers only (speed matching, cap, run threshold).</summary>
+    public static void ConfigureChase(MonsterAI ai, int level)
+    {
+        int i = Mathf.Clamp(level, 1, 3) - 1;
+        ai.matchPlayerSpeed = true;
+        ai.playerSpeedMatch = PlayerSpeedMatch[i];
+        ai.playerAcrossWeight = 0.8f;
+        ai.playerRunSpeed = PlayerRunSpeed[i];
+        ai.maxChaseSpeed = MaxChaseSpeed[i];
+    }
+
+    /// <summary>Write only the chase numbers onto the three monster prefabs (nothing else in them changes). Unity MCP:
+    /// CombatTuning.ApplyChase().</summary>
+    [MenuItem("StrikeFit/Combat Tuning/Apply Chase Speeds")]
+    public static string ApplyChase()
+    {
+        var sb = new System.Text.StringBuilder();
+        string[] prefabs = { L1Prefab, L2Prefab, L3Prefab };
+        for (int l = 1; l <= 3; l++)
+        {
+            var root = PrefabUtility.LoadPrefabContents(prefabs[l - 1]);
+            var ai = root.GetComponent<MonsterAI>();
+            if (ai != null) { ConfigureChase(ai, l); PrefabUtility.SaveAsPrefabAsset(root, prefabs[l - 1]); }
+            sb.AppendLine($"L{l} {root.name}: match x{ai?.playerSpeedMatch}, cap {ai?.maxChaseSpeed} m/s, run from {ai?.playerRunSpeed} m/s");
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+        return sb.ToString();
     }
 
     // ───────────── adaptive guard (swing classes, poses, memory, hand IK) ─────────────
