@@ -5,3 +5,7 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 .pytest_cache/
+
+# SYNTHETIC recordings: regenerable with `uv run python -m strikefit_ml.synthetic`
+synthetic/raw/
+synthetic/interim/

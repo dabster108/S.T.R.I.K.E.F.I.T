@@ -99,8 +99,10 @@ def frame_evidence(dfs: list[pd.DataFrame]) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def run_checks(dfs: dict[str, pd.DataFrame], n_files_needed_for_holdout: int, gap_s: float) -> pd.DataFrame:
-    """Check the facts the rest of the pipeline relies on. Returns a table with the columns check, holds and evidence."""
+def run_checks(dfs: dict[str, pd.DataFrame], n_files_needed_for_holdout: int, gap_s: float, step_ms: tuple[float, float] = (5, 20)) -> pd.DataFrame:
+    """Check the facts the rest of the pipeline relies on. Returns a table with the columns check, holds and evidence.
+
+    ``step_ms`` is the range a regular time step must fall in (Touché: 5-20 ms; the synthetic tracker: 40-60 ms)."""
     pooled = pd.concat(dfs.values(), ignore_index=True)
     head_z = pooled["Head_z"]
     steps = np.concatenate([np.diff(d["Time"].to_numpy(float)) for d in dfs.values()])
@@ -110,9 +112,9 @@ def run_checks(dfs: dict[str, pd.DataFrame], n_files_needed_for_holdout: int, ga
         ("positions are in centimetres", 100 < head_z.median() < 220, f"median head height is {head_z.median():.0f}"),
         ("z is the up axis", head_z.std() < 15, f"head height varies by only {head_z.std():.0f} (standard deviation)"),
         ("quaternions have length 1", quaternion_error < 1e-5, f"largest deviation {quaternion_error:.1e}"),
-        ("the time steps are regular", 5 <= np.median(steps) * 1e3 <= 20, f"median step {np.median(steps) * 1e3:.1f} ms, about {1 / np.median(steps):.0f} Hz"),
+        ("the time steps are regular", step_ms[0] <= np.median(steps) * 1e3 <= step_ms[1], f"median step {np.median(steps) * 1e3:.1f} ms, about {1 / np.median(steps):.0f} Hz"),
         (f"time jumps over {gap_s * 1e3:.0f} ms only happen after the first row", all(r == 0 for r in gap_rows), f"{len(gap_rows)} jumps found, at rows {sorted(set(gap_rows))}"),
         ("grip never changes", pooled["Grip"].nunique() == 1, f"values found: {sorted(pooled['Grip'].unique().tolist())}"),
-        (f"there are at least {n_files_needed_for_holdout} recordings (enough for one hold-out split)", len(dfs) >= n_files_needed_for_holdout, f"{len(dfs)} recordings, so cross-validation is used"),
+        (f"there are at least {n_files_needed_for_holdout} recordings (enough for one hold-out split)", len(dfs) >= n_files_needed_for_holdout, f"{len(dfs)} recordings, so " + ("one hold-out split is used" if len(dfs) >= n_files_needed_for_holdout else "cross-validation is used")),
     ]
     return pd.DataFrame([(c, bool(ok), e) for c, ok, e in rows], columns=["check", "holds", "evidence"])

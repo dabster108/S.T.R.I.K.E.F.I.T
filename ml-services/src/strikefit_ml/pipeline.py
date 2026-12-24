@@ -14,11 +14,19 @@ Steps (each one is a module of this package, and most have a notebook that shows
     9. Train the final model and export it       export.py           (notebook 06)
 
 All settings come from configs/motion_forecaster.yaml. The final model and its files are written to models/.
+
+    uv run python -m strikefit_ml.pipeline --synthetic
+
+runs the same nine steps on SYNTHETIC recordings (strikefit_ml.synthetic; written first if they are missing). Every path then
+points under synthetic/, so the real model, reports and figures are never touched. Synthetic results test the code, not the model.
+Without --synthetic and without the real recordings the run stops with a clear message: it never falls back to synthetic data.
 """
 
 from __future__ import annotations
 
+import argparse
 import time
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -60,8 +68,12 @@ def step(number: int, title: str) -> None:
     print(f"\nStep {number}/9: {title}")
 
 
-def run() -> None:
-    cfg = load_config()
+def run(cfg: dict[str, Any] | None = None) -> dict[str, float]:
+    """Run all nine steps. Returns the overall test error (cm) of every model."""
+    cfg = cfg or load_config()
+    synthetic = bool(cfg.get("synthetic"))
+    if synthetic:
+        print("SYNTHETIC RUN: generated motion, not real players. These numbers test the code only.")
     models_dir, reports_dir, figures_dir = resolve(cfg, "models_dir"), resolve(cfg, "reports_dir"), resolve(cfg, "figures_dir")
     for folder in (models_dir, reports_dir, figures_dir):
         folder.mkdir(parents=True, exist_ok=True)
@@ -70,12 +82,18 @@ def run() -> None:
     print(f"device: {device}")
 
     step(1, "load the recordings")
-    paths = list_recordings(resolve(cfg, "raw_dir"))
+    try:
+        paths = list_recordings(resolve(cfg, "raw_dir"))
+    except FileNotFoundError as e:
+        if synthetic:
+            raise
+        raise FileNotFoundError(f"{e}. The real Touché recordings are missing (see README). To test the pipeline without them, "
+                                "run `uv run python -m strikefit_ml.pipeline --synthetic` (its results are kept apart in synthetic/).") from None
     recordings = {recording_stem(p): load_recording(p) for p in paths}  # load_recording also checks every file
     print(f"{len(recordings)} recordings, {sum(len(d) for d in recordings.values()):,} rows")
 
     step(2, "check the data")
-    checks = run_checks(recordings, cfg["split"]["min_files_for_holdout"], cfg["data"]["max_gap_s"])
+    checks = run_checks(recordings, cfg["split"]["min_files_for_holdout"], cfg["data"]["max_gap_s"], tuple(cfg.get("audit", {}).get("step_ms", (5, 20))))
     print(checks.to_string(index=False))
 
     step(3, "clean and resample the data")
@@ -92,7 +110,10 @@ def run() -> None:
     splits = make_splits(files, cfg)
     for s in splits:
         check_split(s)
-    print(f"{len(files)} recordings -> {len(splits)} split(s); every recording is a test recording exactly once")
+    if len(splits) > 1:
+        print(f"{len(files)} recordings -> {len(splits)} cross-validation folds; every recording is a test recording exactly once")
+    else:
+        print(f"{len(files)} recordings -> one hold-out split: {len(splits[0].train)} train, {len(splits[0].val)} validation, {len(splits[0].test)} test recordings")
     test_files = pooled_test_files(splits)
     test = stack(windows, test_files)
 
@@ -107,7 +128,7 @@ def run() -> None:
     baseline_report = pd.concat([t.assign(model=n) for n, t in baseline_tables.items()])
     baseline_report[["model", "horizon_s", "entity", "mean_cm", "ci_low", "ci_high"]].to_csv(reports_dir / "baselines.csv", index=False)
 
-    step(7, "train the models (cross-validation)")
+    step(7, "train the models (cross-validation)" if len(splits) > 1 else "train the models (hold-out split)")
     folds_dir = models_dir / "cv_folds"
     histories = {}
     for kind in ("gru", "mlp"):
@@ -169,11 +190,33 @@ def run() -> None:
             "n_windows": int(len(all_windows["x"])),
             "fold_sizes": [len(s.test) for s in splits],
             "final_epochs": epochs,
+            "synthetic": synthetic,
+            "n_splits": len(splits),
         },
     )
     print(f"\nDone. The final model and its files are in {models_dir}")
     print(f"Best baseline: {best_baseline(tables)} ({overall(tables[best_baseline(tables)]):.1f} cm). Chosen model: {kind.upper()} ({overall(tables[kind.upper()]):.1f} cm).")
+    return {name: overall(table) for name, table in tables.items()}
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Run the motion-forecaster pipeline.")
+    ap.add_argument("--synthetic", action="store_true", help="run on SYNTHETIC recordings under synthetic/ (pipeline test only)")
+    ap.add_argument("--fast", action="store_true", help="with --synthetic: fewer epochs, for a quick check")
+    ap.add_argument("--regenerate", action="store_true", help="with --synthetic: write the synthetic recordings again")
+    a = ap.parse_args()
+    if not a.synthetic:
+        run()
+        return
+    from .synthetic import synthetic_config, write_recordings
+
+    cfg = synthetic_config(fast=a.fast)
+    raw = resolve(cfg, "raw_dir")
+    if a.regenerate or not any(raw.glob("*.csv")):
+        print(f"writing SYNTHETIC recordings to {raw}")
+        write_recordings(raw)
+    run(cfg)
 
 
 if __name__ == "__main__":
-    run()
+    main()

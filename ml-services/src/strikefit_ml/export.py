@@ -148,8 +148,27 @@ def write_model_card(path: str | Path, info: dict[str, Any]) -> None:
         f"| {name} | {v['overall']:.2f} [{v['low']:.2f}, {v['high']:.2f}] | " + " | ".join(f"{x:.2f}" for x in v["per_horizon"]) + " |"
         for name, v in results.items()
     )
-    text = f"""# Motion forecaster: model card
-
+    synthetic = bool(info.get("synthetic"))
+    if synthetic:
+        data_text = (f"**SYNTHETIC** recordings written by `strikefit_ml.synthetic` (idle, walk, dodge, sword strike, retreat, circle; no real person): "
+                     f"{info['n_files']} recordings, {info['minutes']:.1f} minutes, {info['n_windows']:,} windows (one every {cfg['stride_frames']} frames).")
+    else:
+        data_text = (f"Touché sword-strike recordings (gesture-detection set): {info['n_files']} recordings, {info['minutes']:.1f} minutes, "
+                     f"{info['n_windows']:,} windows (one every {cfg['stride_frames']} frames). Licence: CC BY 4.0.\n"
+                     "Source: Dehesa, Vidler, Lutteroth, Padget, \"Touché: Data-Driven Interactive Sword Fighting in Virtual Reality\", CHI 2020.")
+    data_text += f"\nAll recordings were resampled to {rate} Hz and converted from centimetres to metres."
+    if info.get("n_splits", 2) > 1:
+        test_text = (f"There are only {info['n_files']} recordings and no participant IDs, so the model was tested with {cfg['split']['cv_folds']}-fold cross-validation by recording.\n"
+                     f"Every recording was used as test data exactly once, by a model that had never seen it (test recordings per fold: {info['fold_sizes']}).\n"
+                     "One more recording per fold was used to decide when to stop training.")
+    else:
+        test_text = (f"{info['n_files']} recordings are enough for one hold-out split by recording: {info['fold_sizes'][0]} test recordings the model never saw, "
+                     "and a separate set of validation recordings to decide when to stop training.")
+    banner = ("> **SYNTHETIC PIPELINE TEST. Not a real result and not for Unity.** This model was trained and tested on generated motion. "
+              "It shows that every step of the pipeline runs; it says nothing about how well the model predicts real players. "
+              "The real model and its Touché results are in `ml-services/models/`.\n") if synthetic else ""
+    text = f"""# Motion forecaster: model card{" (SYNTHETIC)" if synthetic else ""}
+{banner}
 **Task.** From the last 1.0 s of head and two-hand positions, predict where each of the three tracked points will be {horizons} after the last input frame.
 
 **Model.** {info['exported_kind'].upper()} with {info['n_params']:,} parameters, saved as `{names['onnx_file']}` (ONNX opset {info['opset']}, fixed shapes).
@@ -166,14 +185,10 @@ def write_model_card(path: str | Path, info: dict[str, Any]) -> None:
 - `{names['golden_vector_file']}` has one real example with the expected output, for testing the Unity side.
 
 ## Training data
-Touché sword-strike recordings (gesture-detection set): {info['n_files']} recordings, {info['minutes']:.1f} minutes, {info['n_windows']:,} windows (one every {cfg['stride_frames']} frames). Licence: CC BY 4.0.
-Source: Dehesa, Vidler, Lutteroth, Padget, "Touché: Data-Driven Interactive Sword Fighting in Virtual Reality", CHI 2020.
-All recordings were resampled to {rate} Hz and converted from centimetres to metres.
+{data_text}
 
 ## How it was tested
-There are only {info['n_files']} recordings and no participant IDs, so the model was tested with {cfg['split']['cv_folds']}-fold cross-validation by recording.
-Every recording was used as test data exactly once, by a model that had never seen it (test recordings per fold: {info['fold_sizes']}).
-One more recording per fold was used to decide when to stop training.
+{test_text}
 
 The model in this folder was then trained again on all {info['n_files']} recordings for {info['final_epochs']} epochs (the median best epoch of the folds).
 It has no test data of its own, so the numbers below describe the cross-validation models, not this exact file.
@@ -193,7 +208,7 @@ Mean displacement error in cm, over all test windows. The interval comes from a 
 - Only positions are used, not rotations. The model sees world-frame offsets and the players in the data all face about the same way, so a player facing another way is unfamiliar to it.
 - The data was recorded in 2017 with a room-scale headset and controllers. Quest 2 tracking differs in noise, delay and update rate.
 - The grip value is always 1 in this dataset, so it carries no information. It is kept so the model's inputs match the game's controllers.
-- The ONNX file has not been tested in Unity yet. Check that Unity's Inference Engine supports its operators.
+- The ONNX file runs in Unity's Inference Engine (an EditMode test compares it with the golden vector), but it has not been measured on a Quest.
 """
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     Path(path).write_text(text, encoding="utf-8")
