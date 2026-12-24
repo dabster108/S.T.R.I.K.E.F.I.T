@@ -1,6 +1,6 @@
 # Fitness Monster Battle (VR) — Project Context
 
-Last updated: **2026-10-17, Story Mode and Guardians (branch `story-mode`, last section); 2026-10-16, controller mapping and pause menu (branch `pause-menu`, last section); web engagement pass (challenges, calendar, mastery stars, challenge a friend, replay ghost, feed, cheers, tour, calm mode; see the last section). Unity: unchanged since 2026-10-10 (main menu / SceneFlow, WeaponSurfaceProxy, Level 2 landing tremor, DragonHazard off, boss glow-ups and 3 new attacks).**
+Last updated: **2026-12-24, superpowers verified on all levels, speed-matched chase, enemy bar fade, ML synthetic data (last section); 2026-10-17, Story Mode and Guardians (branch `story-mode`, last section); 2026-10-16, controller mapping and pause menu (branch `pause-menu`, last section); web engagement pass (challenges, calendar, mastery stars, challenge a friend, replay ghost, feed, cheers, tour, calm mode; see the last section). Unity: unchanged since 2026-10-10 (main menu / SceneFlow, WeaponSurfaceProxy, Level 2 landing tremor, DragonHazard off, boss glow-ups and 3 new attacks).**
 
 ## Overview
 
@@ -74,7 +74,6 @@ Assets/Scripts/
 | L3 builders | `Editor/Level3DualAxeBuilder*.cs` (boss), `Editor/HumanoidClipBaker.cs`, `Editor/Level3Builder.cs`, `Editor/Level3SceneBuilder.cs`, `Editor/Level3EngagementBuilder.cs` (arena mood, low-HP FX, victory hold) |
 | Lite Dungeon | `Assets/Gridness Studios/Elementary Dungeon Pack Lite/` (do not move) |
 | Old Sea Port | `Assets/Old Sea Port/` (do not move) |
-| HotelRoom | `Assets/HotelRoom-Mavi3D/` (unused) |
 
 ## Fight tuning (2026-10-05)
 
@@ -174,3 +173,20 @@ All per-level combat numbers live in `Editor/CombatTuning.cs` (monster prefab va
 - `/story`, `/monsters` and the landing page read guardians, lore and tips from `content/story.json` (synced copy in `web/frontend/src/content`); landing has Story Mode, "How to play in 60 seconds" and FAQ; Overview has Highlights (`lib/highlights.js`); "?" opens the shortcuts overlay.
 - Performance structure to keep: react-select only through `ui/Select.jsx` (lazy); landing sections below the hero live in `views/LandingRest.jsx` (lazy, anchors need it mounted); `useTelemetry` exposes `eventsReady`. Landing mobile Lighthouse 99 / LCP 1.76 s on a local build.
 - Deploy: Vercel only. Unity and the APK are unaffected.
+
+
+## Superpowers verified, speed-matched chase, HUD, ML synthetic data (2026-12-23/24, uncommitted)
+Full results: `docs/superpower-chase-hud-test-log-2026-12-23.md`. Harness: `Editor/SuperpowerHarness.cs` `Run("all"|"edge"|"speed"|"hpbar"|"wall")`.
+- **Superpowers** (L1 Power Strike, L2 Shockwave Blast, L3 Ultimate Fury) pass every rule in Play mode on all three levels. Fixes: knockback no longer
+  stops when paused (`SuperpowerController.Knockback`); `MonsterAI.AvoidObstacles` moves up to a wall minus a 3 cm skin and slides only the rest (L2
+  mesh walls let a knockback through); a stagger that starts in the gap of a L3 attack chain now ends the chain (`TableAttackRoutine`).
+  New: `LastGain` / `LastGainTier` / `LastGainWasParry` / `LastNoChargeAt` / `AlmostCount` / `SoundsPlayed`; `SuperpowerConfig.showChargeGain`, `almostReadyAt` 0.75.
+- **Chase** follows the player's real speed: `Scripts/Monster/PlayerMotion.cs` (head floor speed, 0.3 s smoothing, 0.2 m/s dead zone); `MonsterAI`
+  `matchPlayerSpeed`, `playerSpeedMatch`, `playerAcrossWeight`, `playerRunSpeed`, `maxChaseSpeed`, `chaseMomentumDecay`; stop-in-time limit
+  (`sqrt(2 a gap) + away speed`). Per level in `CombatTuning` (`ApplyChase()`, written to the 3 prefabs): x1.05 / 1.15 / 1.2, cap 1.6 / 2.1 / 2.5 m/s.
+- **HUD**: `PlayerViewHud.belowGazeDegrees` 21 -> 30 (clears the monster's hips); +N % / PARRY / SWING HARDER under the ring; enemy bar fades to 0.28
+  over a weapon in action (`EnemyBarOverWeapon`). `MonsterGait` plays generated footsteps.
+- **ML**: `ml-services/src/strikefit_ml/synthetic.py`, `pipeline --synthetic` (only `ml-services/synthetic/`), `tests/test_synthetic.py`; notebooks end with
+  a synthetic check + conclusions. Real results and the ONNX are unchanged.
+- Harness traps: L2/L3 rewrite `attackCooldown` from private `baseAttackCooldown` each think (hold both); the sim forces every attack (`simNoAttacks` for
+  dense swings); never edit scripts while the editor plays.
