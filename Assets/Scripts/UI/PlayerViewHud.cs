@@ -34,8 +34,9 @@ public class PlayerViewHud : MonoBehaviour
     [Header("Placement")]
     [Tooltip("Distance from the eyes (m). Comfortable reading distance on Quest is about 0.75 to 1.5 m.")]
     public float distance = 1.0f;
-    [Tooltip("How far under the gaze the HUD sits (degrees): the lower-middle of the view.")]
-    public float belowGazeDegrees = 21f;
+    [Tooltip("How far under the gaze the HUD sits (degrees): the lower-middle of the view. 30 (was 21, 2026-12-23): at 21 the panel " +
+             "covered the monster's hips and belly at fighting range; at 30 its top edge (about 24 deg) stays under the monster's hips (L1 22.8, L3 23.3 deg looking ahead).")]
+    public float belowGazeDegrees = 30f;
     [Tooltip("The HUD does not move until the gaze has left it by this much (degrees).")]
     public float deadZoneDegrees = 10f;
     [Tooltip("How fast it catches up once it moves (1/s).")]
