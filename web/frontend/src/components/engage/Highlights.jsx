@@ -21,7 +21,7 @@ function Tile({ icon, label, children, hint, onClick }) {
       <span className="mt-1 block truncate text-xs font-semibold text-[var(--muted)]">{hint}</span>
     </>
   );
-  const cls = "block w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-5 py-4 text-left shadow-[var(--shadow-card)]";
+  const cls = "block w-full sf-panel px-5 py-4 text-left";
   return onClick ? (
     <button type="button" onClick={onClick} className={`press ${cls} hover:border-[var(--border-strong)] hover:bg-[var(--surface-muted)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]`}>
       {body}

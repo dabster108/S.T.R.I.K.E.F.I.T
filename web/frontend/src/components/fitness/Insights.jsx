@@ -68,7 +68,7 @@ export function InsightsCard({ name }) {
                 <Icon name={ICONS[i.id] || "info"} className="h-4 w-4" />
               </span>
               <div className="min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">{TITLES[i.id] || i.id}</p>
+                <p className="text-xs font-semibold text-[var(--muted)]">{TITLES[i.id] || i.id}</p>
                 <p className="mt-0.5 text-sm font-bold leading-relaxed text-[var(--ink)]">{i.text}</p>
                 <p className="mt-1 text-xs font-medium text-[var(--muted)]">
                   Based on {basis(i)}. Minimum: {i.minimum}.

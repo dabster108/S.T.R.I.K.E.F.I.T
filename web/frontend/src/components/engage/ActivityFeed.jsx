@@ -60,7 +60,7 @@ export default function ActivityFeed({ className = "", limit = 20, title = "Acti
             return (
               <li key={r.id}>
                 {(i === 0 || dayLabel(items[i - 1].at) !== day) && (
-                  <p className="sticky top-0 z-[1] border-b border-[var(--border)] bg-[var(--surface-muted)] px-5 py-1.5 text-[0.68rem] font-extrabold uppercase tracking-wider text-[var(--muted)]">{day}</p>
+                  <p className="sticky top-0 z-[1] border-b border-[var(--border)] bg-[var(--surface-muted)] px-5 py-1.5 text-xs font-semibold text-[var(--muted)]">{day}</p>
                 )}
                 <div className="flex items-center gap-3 border-b border-[var(--border)] px-5 py-2.5 last:border-0 hover:bg-[var(--surface-muted)]">
                   <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${t.tone}`} aria-hidden>

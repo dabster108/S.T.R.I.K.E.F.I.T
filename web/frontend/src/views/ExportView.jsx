@@ -43,12 +43,13 @@ function Field({ label, children }) {
 function Step({ n, title, subtitle, children, className = "" }) {
   return (
     <section className={className}>
-      <div className="flex items-center gap-3">
-        <span className="t-index">{String(n).padStart(2, "0")}</span>
-        <h2 className="t-kicker text-[var(--ink-secondary)]">{title}</h2>
-        <span className="h-px flex-1 bg-[var(--border)]" aria-hidden />
-      </div>
-      {subtitle && <p className="measure mt-2 text-xs font-medium text-[var(--muted)]">{subtitle}</p>}
+      <h2 className="flex items-baseline gap-3">
+        <span className="t-figure-md text-[var(--strike)]" aria-hidden>
+          {n}
+        </span>
+        <span className="t-h3">{title}</span>
+      </h2>
+      {subtitle && <p className="measure mt-2 text-sm text-[var(--ink-2)]">{subtitle}</p>}
       <div className="mt-4">{children}</div>
     </section>
   );
@@ -67,7 +68,7 @@ function Columns({ cols }) {
         ))}
       </ul>
       {cols.length > 8 && (
-        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="press mt-2 rounded text-xs font-semibold text-[var(--accent)] hover:underline">
+        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="text-link mt-3 !text-sm">
           {open ? "Show fewer columns" : `Show all ${cols.length} columns`}
         </button>
       )}
@@ -97,7 +98,7 @@ function Status({ status }) {
 
 function Dataset({ title, file, description, cols, busy, disabled, onDownload, status, children }) {
   return (
-    <Card className="lift flex flex-col p-5 sm:p-6">
+    <Card className="flex flex-col p-5 sm:p-6">
       <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
         <div className="min-w-0">
           <p className="t-kicker">{file}</p>
@@ -169,7 +170,7 @@ export default function ExportView() {
 
   return (
     <div className="space-y-8 sf-dash">
-      <PageHeader eyebrow="11 — Tools · Export" title="Export" description="Download raw sessions and events as CSV for thesis analysis in a spreadsheet, R or Python." />
+      <PageHeader title="Export" description="Download raw sessions and events as CSV for thesis analysis in a spreadsheet, R or Python." />
 
       <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
         <Step n={1} title="Choose what to include" subtitle="Dates filter on when a session started; both days are included." className="lg:sticky lg:top-20 lg:col-span-4 lg:self-start">
@@ -192,7 +193,7 @@ export default function ExportView() {
               <Icon name="filter" className="h-3.5 w-3.5 text-[var(--muted)]" />
               {active.length ? (
                 active.map((f) => (
-                  <span key={f} className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[var(--accent-strong)] ring-1 ring-inset ring-[var(--accent-ring)]">
+                  <span key={f} className="rounded-sm bg-[var(--accent-soft)] px-2 py-0.5 text-[var(--accent-strong)] ring-1 ring-inset ring-[var(--accent-ring)]">
                     {f}
                   </span>
                 ))

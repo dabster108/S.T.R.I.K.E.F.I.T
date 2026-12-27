@@ -13,7 +13,7 @@ export default function PbBanner({ records, fireKey, className = "" }) {
     <section className={`relative rounded-2xl border border-[var(--accent-ring)] bg-[var(--accent-soft)] px-5 py-4 ${className}`} role="status" aria-label={recordsHeadline(rows)} data-testid="pb-banner">
       <Confetti fire={fireKey} pieces={PB_CONFETTI.pieces} ms={PB_CONFETTI.ms} />
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-3 py-1 text-sm font-extrabold text-white shadow-[var(--shadow-lift)]">
+        <span className="inline-flex items-center gap-1.5 rounded-sm bg-[var(--accent)] px-3 py-1 text-sm font-extrabold text-[var(--on-accent)] shadow-[var(--shadow-lift)]">
           <Icon name="sparkles" className="h-4 w-4" strokeWidth={2.4} /> New PB
         </span>
         <p className="text-sm font-bold text-[var(--accent-strong)]">{recordsHeadline(rows)} on this level</p>

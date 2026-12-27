@@ -100,7 +100,7 @@ const TERMS = [
 const KEYS = [
   [[MOD, "K"], "Open the command palette: jump to any page or player"],
   [["↑", "↓", "Enter"], "Move through palette results and open one"],
-  [["←", "→"], "Move between options in a pill switch (time range, filters)"],
+  [["←", "→"], "Move between options in a switch (time range, filters)"],
   [["Esc"], "Close the palette or the mobile menu"],
 ];
 
@@ -114,14 +114,10 @@ const HELP = [
 
 function Kbd({ children }) {
   return (
-    <kbd className="inline-flex min-w-[1.6rem] items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 font-sans text-xs font-bold text-[var(--ink-secondary)] shadow-sm">
+    <kbd className="inline-flex min-w-[1.6rem] items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 font-sans text-xs font-semibold text-[var(--ink-secondary)]">
       {children}
     </kbd>
   );
-}
-
-function StepNo({ n }) {
-  return <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-xs font-extrabold text-[var(--accent-strong)] ring-1 ring-inset ring-[var(--accent-ring)]">{n}</span>;
 }
 
 function TierTable() {
@@ -145,7 +141,7 @@ function TierTable() {
             </th>
             {keys.map((k) => (
               <th key={k} scope="col" className="px-5 py-3">
-                <span className="flex items-center gap-2 text-xs font-bold text-[var(--ink)]">
+                <span className="flex items-center gap-2 text-xs font-semibold text-[var(--ink)]">
                   {LEVELS[k].name} <LevelBadge level={k} />
                 </span>
               </th>
@@ -184,16 +180,15 @@ function TierTable() {
 export default function GuideView() {
   return (
     <div>
-      <PageHeader eyebrow="Help" title="User guide" description="What each page shows, how to read the numbers, and what to do when something looks off." />
+      <PageHeader title="User guide" description="What each page shows, how to read the numbers, and what to do when something looks off." />
 
       <div className="mt-8 grid gap-8 lg:grid-cols-12">
         <nav aria-label="On this page" className="lg:sticky lg:top-20 lg:col-span-3 lg:self-start">
           <Card className="p-2">
             <ul className="flex gap-1 overflow-x-auto lg:flex-col">
-              {SECTIONS.map(([id, label], i) => (
+              {SECTIONS.map(([id, label]) => (
                 <li key={id} className="shrink-0">
                   <a href={`#guide-${id}`} className="press flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold text-[var(--ink-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--ink)]">
-                    <span className="t-index">{String(i + 1).padStart(2, "0")}</span>
                     {label}
                   </a>
                 </li>
@@ -204,54 +199,43 @@ export default function GuideView() {
 
         <div className="min-w-0 space-y-12 lg:col-span-9">
           <section aria-labelledby="guide-start" className="scroll-mt-20">
-            <SectionRule index="01" id="guide-start" title="Quick start" aside={<Link to="/dashboard/connection" className={link}>Connection</Link>} />
-            <ol className="stagger mt-4 grid gap-4 md:grid-cols-3">
+            <SectionRule id="guide-start" title="Quick start" aside={<Link to="/dashboard/connection" className={link}>Connection</Link>} />
+            <ol className="stagger mt-5 grid gap-x-8 gap-y-6 md:grid-cols-3">
               {STEPS.map(([title, body], i) => (
                 <li key={title}>
-                  <Card className="h-full p-5">
-                    <div className="flex items-center gap-3">
-                      <StepNo n={i + 1} />
-                      <h3 className="text-[0.95rem] font-bold tracking-tight text-[var(--ink)]">{title}</h3>
-                    </div>
-                    <p className="mt-3 text-sm font-medium leading-relaxed text-[var(--ink-secondary)]">{body}</p>
-                  </Card>
+                  <h3 className="flex items-baseline gap-3">
+                    <span className="t-figure-md text-[var(--strike)]" aria-hidden>
+                      {i + 1}
+                    </span>
+                    <span className="t-h3 text-[var(--ink)]">{title}</span>
+                  </h3>
+                  <p className="mt-2 text-[0.95rem] leading-relaxed text-[var(--ink-2)]">{body}</p>
                 </li>
               ))}
             </ol>
           </section>
 
           <section aria-labelledby="guide-pages" className="scroll-mt-20">
-            <SectionRule index="02" id="guide-pages" title="Pages" />
-            <ul className="stagger mt-4 grid gap-4 md:grid-cols-2">
+            <SectionRule id="guide-pages" title="Pages" />
+            <ul className="stagger mt-4 divide-y divide-[var(--border)] border-y border-[var(--border)]">
               {PAGES.map((p) => (
-                <li key={p.to}>
-                  <Card className="lift flex h-full flex-col p-5 hover:border-[var(--accent-ring)]">
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="flex items-center gap-3">
-                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-                          <Icon name={p.icon} className="h-4 w-4" />
-                        </span>
-                        <h3 className="text-[0.95rem] font-bold tracking-tight text-[var(--ink)]">{p.title}</h3>
-                      </span>
-                      <Link to={p.to} className={`${link} inline-flex items-center gap-1`} aria-label={`Open ${p.title}`}>
-                        Open <Icon name="arrowRight" className="h-3 w-3" strokeWidth={2.4} />
-                      </Link>
-                    </div>
-                    <p className="mt-3 text-sm font-medium leading-relaxed text-[var(--ink-secondary)]">{p.what}</p>
-                    <div className="mt-auto pt-3">
-                      <p className="border-t border-[var(--border)] pt-3 text-xs font-semibold leading-relaxed text-[var(--muted)]">
-                        <span className="t-kicker mr-1.5 text-[var(--accent-strong)]">How</span>
-                        {p.how}
-                      </p>
-                    </div>
-                  </Card>
+                <li key={p.to} className="grid gap-x-8 gap-y-2 py-5 md:grid-cols-[11rem_minmax(0,1fr)]">
+                  <h3>
+                    <Link to={p.to} className="t-h3 press inline-flex items-center gap-2.5 text-[var(--ink)] hover:text-[var(--strike-hot)]">
+                      <Icon name={p.icon} className="h-4 w-4 text-[var(--ink-3)]" /> {p.title}
+                    </Link>
+                  </h3>
+                  <div className="max-w-[70ch] text-[0.95rem] leading-relaxed">
+                    <p className="text-[var(--ink)]">{p.what}</p>
+                    <p className="mt-1.5 text-[var(--ink-2)]">{p.how}</p>
+                  </div>
                 </li>
               ))}
             </ul>
           </section>
 
           <section aria-labelledby="guide-numbers" className="scroll-mt-20">
-            <SectionRule index="03" id="guide-numbers" title="Reading the numbers" />
+            <SectionRule id="guide-numbers" title="Reading the numbers" />
             <div className="mt-4 grid gap-6 xl:grid-cols-12">
               <Card className="overflow-hidden xl:col-span-7">
                 <CardHeader title="Swing tiers" subtitle="How the game grades each hit by swing speed. Damage rises with speed; medium and full-power hits also earn bonus XP." />
@@ -272,7 +256,7 @@ export default function GuideView() {
           </section>
 
           <section aria-labelledby="guide-keys" className="scroll-mt-20">
-            <SectionRule index="04" id="guide-keys" title="Shortcuts" />
+            <SectionRule id="guide-keys" title="Shortcuts" />
             <Card className="mt-4 overflow-hidden">
               <ul className="divide-y divide-[var(--border)]">
                 {KEYS.map(([keys, what]) => (
@@ -291,15 +275,15 @@ export default function GuideView() {
           </section>
 
           <section aria-labelledby="guide-help" className="scroll-mt-20">
-            <SectionRule index="05" id="guide-help" title="Troubleshooting" />
-            <div className="mt-4 space-y-3">
+            <SectionRule id="guide-help" title="Troubleshooting" />
+            <div className="mt-4 divide-y divide-[var(--border)] border-y border-[var(--border)]">
               {HELP.map(([q, a]) => (
-                <details key={q} className="group rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-card)] open:border-[var(--accent-ring)]">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm font-bold text-[var(--ink)] [&::-webkit-details-marker]:hidden">
+                <details key={q} className="group">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-base font-semibold text-[var(--ink)] [&::-webkit-details-marker]:hidden">
                     {q}
                     <Icon name="chevronDown" className="h-4 w-4 shrink-0 text-[var(--muted)] transition-transform duration-300 group-open:rotate-180" />
                   </summary>
-                  <p className="px-5 pb-4 text-sm font-medium leading-relaxed text-[var(--ink-secondary)]">{a}</p>
+                  <p className="max-w-[70ch] pb-5 text-[0.95rem] leading-relaxed text-[var(--ink-secondary)]">{a}</p>
                 </details>
               ))}
             </div>

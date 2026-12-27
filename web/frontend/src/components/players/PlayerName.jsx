@@ -8,7 +8,7 @@ export const MAX_NAME = 40;
 
 // Same field look as Controls.jsx, without its fixed text size.
 const field =
-  "min-w-0 rounded-lg border bg-[var(--surface)] px-2.5 text-[var(--ink)] shadow-sm transition-colors focus:outline-none focus:ring-2 disabled:opacity-60";
+  "min-w-0 rounded-lg border bg-[var(--surface)] px-2.5 text-[var(--ink)] transition-colors focus:outline-none focus:ring-2 disabled:opacity-60";
 
 export function nameProblem(value) {
   const v = value.trim();

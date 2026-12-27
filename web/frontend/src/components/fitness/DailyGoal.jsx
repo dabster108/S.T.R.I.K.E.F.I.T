@@ -46,17 +46,17 @@ function Strip({ days }) {
           // Today is still being played: an unmet goal today is "in progress", never "missed".
           const isToday = d.date === days[days.length - 1].date;
           const state = d.met ? "met" : d.goal ? (isToday ? "open" : "missed") : "none";
-          const cls = state === "met" ? "bg-[var(--good)] text-white" : state === "missed" ? "bg-[var(--bad-soft)] text-[var(--bad-ink)] ring-1 ring-inset ring-red-200" : state === "open" ? "bg-gray-100 text-[var(--accent-strong)] ring-1 ring-inset ring-[var(--accent-strong)]" : "bg-gray-100 text-[var(--muted)]";
+          const cls = state === "met" ? "bg-[var(--good)] text-[var(--on-accent)]" : state === "missed" ? "bg-[var(--bad-soft)] text-[var(--bad-ink)] ring-1 ring-inset ring-[var(--bad-line)]" : state === "open" ? "bg-[var(--surface-muted)] text-[var(--accent-strong)] ring-1 ring-inset ring-[var(--accent-strong)]" : "bg-[var(--surface-muted)] text-[var(--muted)]";
           const tip = `${dayLabel(d.date)}: ${state === "met" ? "goal met" : state === "missed" ? `goal missed (${d.progress?.percent ?? 0}%)` : state === "open" ? `goal in progress (${d.progress?.percent ?? 0}%)` : "no goal set"}`;
           return (
-            <li key={d.date} title={tip} className={`flex h-8 w-8 items-center justify-center rounded-lg text-[0.7rem] font-extrabold ${cls}`}>
+            <li key={d.date} title={tip} className={`flex h-8 w-8 items-center justify-center rounded-lg text-xs font-semibold ${cls}`}>
               <span className="sr-only">{tip}</span>
               <span aria-hidden>{state === "met" ? <Icon name="check" className="h-3.5 w-3.5" strokeWidth={3} /> : state === "missed" ? <Icon name="x" className="h-3.5 w-3.5" strokeWidth={3} /> : state === "open" ? "…" : "·"}</span>
             </li>
           );
         })}
       </ul>
-      <p className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[0.7rem] font-semibold text-[var(--muted)]">
+      <p className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold text-[var(--muted)]">
         <span>{dayLabel(days[0].date)}</span>
         <span className="ml-auto">{dayLabel(days[days.length - 1].date)} (today)</span>
       </p>
@@ -96,14 +96,14 @@ function Editor({ name, data, onSaved, onCancel }) {
       <div>
         <p className="t-kicker">Target ({metricLabel(metric)})</p>
         <div className="mt-2 flex items-center gap-3">
-          <button type="button" aria-label="Lower the target" className="press flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-lg font-extrabold text-[var(--ink)]" onClick={() => setTarget((t) => clamp(Math.round((t - step) * 10) / 10))} disabled={target <= range.min}>−</button>
+          <button type="button" aria-label="Lower the target" className="press flex h-11 w-11 items-center justify-center sf-panel text-lg font-extrabold text-[var(--ink)]" onClick={() => setTarget((t) => clamp(Math.round((t - step) * 10) / 10))} disabled={target <= range.min}>−</button>
           <span className="min-w-[4.5rem] text-center text-2xl font-extrabold tabular-nums text-[var(--ink)]">{fmt(metric, target)}</span>
-          <button type="button" aria-label="Raise the target" className="press flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-lg font-extrabold text-[var(--ink)]" onClick={() => setTarget((t) => clamp(Math.round((t + step) * 10) / 10))} disabled={target >= range.max}>+</button>
+          <button type="button" aria-label="Raise the target" className="press flex h-11 w-11 items-center justify-center sf-panel text-lg font-extrabold text-[var(--ink)]" onClick={() => setTarget((t) => clamp(Math.round((t + step) * 10) / 10))} disabled={target >= range.max}>+</button>
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
           {[["easy", "Easy"], ["standard", "Standard"], ["hard", "Hard"]].map(([k, label]) => (
             <button key={k} type="button" onClick={() => setTarget(preset[k])}
-              className={`press min-h-9 rounded-full border px-3 text-xs font-bold ${target === preset[k] ? "border-[var(--accent-ring)] bg-[var(--accent-soft)] text-[var(--accent-strong)]" : "border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)]"}`}>
+              className={`press min-h-9 rounded-sm border px-3 text-xs font-semibold ${target === preset[k] ? "border-[var(--accent-ring)] bg-[var(--accent-soft)] text-[var(--accent-strong)]" : "border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)]"}`}>
               {label} {fmt(metric, preset[k])}
             </button>
           ))}
@@ -158,7 +158,7 @@ export function DailyGoalCard({ name }) {
           <div className="flex flex-wrap items-center gap-5">
             <ProgressRing percent={p.percent} done={data.completed} size="lg" label={`${p.percent}% of today's goal`}>
               <span className="text-xl font-extrabold tabular-nums leading-none text-[var(--ink)]">{p.percent}%</span>
-              <span className="mt-0.5 text-[0.65rem] font-semibold text-[var(--muted)]">of today</span>
+              <span className="mt-0.5 text-xs font-semibold text-[var(--muted)]">of today</span>
             </ProgressRing>
             <div className="min-w-0 flex-1">
               <p className="t-kicker">{mt.label}</p>
@@ -173,7 +173,7 @@ export function DailyGoalCard({ name }) {
                 )}
               </p>
               {goalStreak && goalStreak.current > 0 && (
-                <p className="mt-1 inline-flex items-center gap-1.5 text-xs font-bold text-[var(--accent-strong)]"><Icon name="flame" className="h-3.5 w-3.5" /> Goal streak: {goalStreak.current} day{goalStreak.current === 1 ? "" : "s"}</p>
+                <p className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-strong)]"><Icon name="flame" className="h-3.5 w-3.5" /> Goal streak: {goalStreak.current} day{goalStreak.current === 1 ? "" : "s"}</p>
               )}
             </div>
           </div>

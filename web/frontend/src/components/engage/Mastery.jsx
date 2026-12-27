@@ -20,7 +20,7 @@ export function Stars({ stars = [], size = "h-4 w-4", label }) {
         return (
           <Star
             key={i}
-            className={`${size} ${s?.earned ? "text-amber-500" : "text-[var(--border-strong)]"}`}
+            className={`${size} ${s?.earned ? "text-[var(--warn-ink)]" : "text-[var(--border-strong)]"}`}
             fill={s?.earned ? "currentColor" : "none"}
             strokeWidth={2}
             aria-hidden="true"
@@ -95,7 +95,7 @@ export function NextStepCard({ mastery, challenges, name }) {
       ) : (
         <p className="mt-2 text-sm font-medium text-[var(--muted)]">Nothing to suggest yet{name ? ` for ${name}` : ""}.</p>
       )}
-      <p className="mt-auto pt-4 text-[0.7rem] font-semibold text-[var(--muted)]">Suggested by simple rules, not AI.</p>
+      <p className="mt-auto pt-4 text-xs font-semibold text-[var(--muted)]">Suggested by simple rules, not AI.</p>
     </Card>
   );
 }

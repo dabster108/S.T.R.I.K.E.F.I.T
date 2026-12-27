@@ -40,7 +40,7 @@ function ChallengeRow({ c, popped }) {
     <li className="flex items-center gap-4 px-5 py-4">
       <ProgressRing percent={done ? 100 : c.percent} done={done} label={done ? `${c.title}: completed` : `${c.title}: ${c.percent}%`}>
         {done ? (
-          <span key={popped ? "pop" : "still"} className={`flex h-9 w-9 items-center justify-center rounded-full bg-[var(--good)] text-white ${popped ? "pb-pop" : ""}`}>
+          <span key={popped ? "pop" : "still"} className={`flex h-9 w-9 items-center justify-center rounded-full bg-[var(--good)] text-[var(--on-accent)] ${popped ? "pb-pop" : ""}`}>
             <Icon name="check" className="h-5 w-5" strokeWidth={2.6} />
           </span>
         ) : (

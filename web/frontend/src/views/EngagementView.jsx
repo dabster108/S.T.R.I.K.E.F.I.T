@@ -83,11 +83,10 @@ export default function EngagementView() {
   return (
     <div className="space-y-6 sf-dash">
       <PageHeader
-        eyebrow="10 — Tools · Engagement"
         title="Engagement"
         description="Whether people come back: sessions over time for everyone, then the same for one player. Days follow your browser's time zone."
       />
-      <SectionRule index="01" title="All players" />
+      <SectionRule title="All players" />
       <SiteCalendar />
       {site.data?.engagement ? (
         <SiteSection site={site.data.engagement} />
@@ -100,7 +99,6 @@ export default function EngagementView() {
       )}
 
       <SectionRule
-        index="02"
         title="One player"
         aside={options.length ? <Select label="Player" value={chosen} onChange={setPlayer} options={options} /> : null}
       />

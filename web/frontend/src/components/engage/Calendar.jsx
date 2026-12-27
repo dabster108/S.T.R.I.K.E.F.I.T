@@ -14,7 +14,7 @@ import Icon from "../ui/Icon.jsx";
 // a day / a week), each with a tooltip; the same data is available as a plain list for screen readers and for anyone
 // who prefers text. kcal is the project's estimate and says so.
 
-const SHADES = ["var(--grid)", "var(--blue-100)", "var(--blue-300)", "var(--blue-500)", "var(--blue-800)"];
+const SHADES = ["var(--surface-muted)", "color-mix(in srgb, var(--strike) 28%, var(--surface-muted))", "color-mix(in srgb, var(--strike) 58%, var(--surface-muted))", "var(--strike)", "var(--heat-4)"];
 const MODES = [
   { id: "sessions", label: "Sessions" },
   { id: "kcal", label: "kcal (est.)" },
@@ -89,7 +89,7 @@ export function ActivityCalendar({ data, site = false }) {
 
       <div ref={scroller} className="scrollbar-thin relative mt-3 overflow-x-auto pb-2" onPointerLeave={() => setTip(null)}>
         <div className="inline-flex gap-1.5">
-          <div className="grid grid-rows-[1rem_repeat(7,0.75rem)] gap-[3px] pr-1 text-[0.6rem] font-semibold leading-3 text-[var(--muted)]" aria-hidden>
+          <div className="grid grid-rows-[1rem_repeat(7,0.75rem)] gap-[3px] pr-1 text-xs font-semibold leading-3 text-[var(--muted)]" aria-hidden>
             <span />
             {DOW.map((d, i) => (
               <span key={i}>{d}</span>
@@ -105,7 +105,7 @@ export function ActivityCalendar({ data, site = false }) {
             {weeks.map((week, w) => {
               return (
                 <div key={week[0].date} role="row" className="grid grid-cols-[0.75rem] grid-rows-[1rem_repeat(7,0.75rem)] gap-[3px]">
-                  <span className="w-3 overflow-visible whitespace-nowrap text-[0.6rem] font-semibold leading-3 text-[var(--muted)]" aria-hidden>
+                  <span className="w-3 overflow-visible whitespace-nowrap text-xs font-semibold leading-3 text-[var(--muted)]" aria-hidden>
                     {monthLabels[w]}
                   </span>
                   {week.map((d, k) => {
@@ -137,7 +137,7 @@ export function ActivityCalendar({ data, site = false }) {
         </div>
         {tip && days[tip.i] && (
           <span
-            className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg bg-[var(--ink)] px-2 py-1 text-xs font-semibold text-white shadow-lg"
+            className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg bg-[var(--ink)] px-2 py-1 text-xs font-semibold text-[var(--on-accent)] shadow-lg"
             style={{ left: tip.x, top: tip.y - 4 }}
             aria-hidden
           >
@@ -146,7 +146,7 @@ export function ActivityCalendar({ data, site = false }) {
         )}
       </div>
 
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-3 text-[0.7rem] font-semibold text-[var(--muted)]">
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-3 text-xs font-semibold text-[var(--muted)]">
         <span className="inline-flex items-center gap-1" aria-hidden>
           Less {SHADES.map((c) => <span key={c} className="h-2.5 w-2.5 rounded-[3px]" style={{ background: c }} />)} More
         </span>
@@ -154,7 +154,7 @@ export function ActivityCalendar({ data, site = false }) {
       </div>
 
       <details className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-2 text-sm">
-        <summary className="cursor-pointer text-xs font-bold text-[var(--ink-secondary)]">Show as a list ({active.length} active day{active.length === 1 ? "" : "s"})</summary>
+        <summary className="cursor-pointer text-xs font-semibold text-[var(--ink-secondary)]">Show as a list ({active.length} active day{active.length === 1 ? "" : "s"})</summary>
         {active.length ? (
           <ul className="mt-2 max-h-56 space-y-0.5 overflow-y-auto text-xs font-medium text-[var(--ink-secondary)]">
             {[...active].reverse().map((d) => (

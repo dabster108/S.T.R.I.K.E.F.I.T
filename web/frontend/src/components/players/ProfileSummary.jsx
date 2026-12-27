@@ -43,7 +43,7 @@ export default function ProfileSummary({ name, bests }) {
   const records = RECORDS.filter(([k]) => bests?.[k]);
 
   return (
-    <section aria-label={`${name} at a glance`} className="mt-6 overflow-hidden rounded-2xl border border-[var(--border)] shadow-[var(--shadow-card)]" style={{ minHeight: MIN_H }}>
+    <section aria-label={`${name} at a glance`} className="mt-6 overflow-hidden rounded-2xl border border-[var(--border)]" style={{ minHeight: MIN_H }}>
       <div className="grid gap-px bg-[var(--border)] md:grid-cols-2 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)_minmax(0,1.2fr)]">
         <Column>
           <div className="flex items-center justify-between gap-2">
@@ -72,7 +72,7 @@ export default function ProfileSummary({ name, bests }) {
               <p className={`mt-3 text-4xl font-extrabold tabular-nums tracking-tight ${FADE_TONE[avg.label].text}`} aria-label={`Average fade ${speakFade(avg.fadePct)}`}>
                 {formatFade(avg.fadePct)}
               </p>
-              <p className={`mt-2 inline-flex rounded-full px-2.5 py-1 text-xs font-extrabold ring-1 ring-inset ${FADE_TONE[avg.label].chip}`}>{avg.labelText}</p>
+              <p className={`mt-2 inline-flex rounded-sm px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${FADE_TONE[avg.label].chip}`}>{avg.labelText}</p>
               <p className="mt-3 text-xs font-medium text-[var(--muted)]">
                 Average of {avg.sessionsUsed} of {avg.sessionsConsidered} fights with enough swings ·{" "}
                 <a href="#player-fade" onClick={jumpTo("player-fade")} className="press rounded font-semibold text-[var(--accent)] hover:underline">
@@ -108,7 +108,7 @@ export default function ProfileSummary({ name, bests }) {
             <div className="flex items-center justify-between gap-2">
               <Kicker>Badges</Kicker>
               {ach.data && (
-                <span className="text-xs font-bold tabular-nums text-[var(--ink-secondary)]">
+                <span className="text-xs font-semibold tabular-nums text-[var(--ink-secondary)]">
                   {ach.data.badgesUnlocked} of {ach.data.badgesTotal}
                 </span>
               )}
@@ -118,7 +118,7 @@ export default function ProfileSummary({ name, bests }) {
             ) : unlocked.length ? (
               <ul className="mt-2 flex flex-wrap gap-1.5">
                 {unlocked.slice(0, 5).map((b) => (
-                  <li key={b.id} className="inline-flex items-center gap-1 rounded-full bg-[var(--warn-soft)] px-2.5 py-1 text-xs font-bold text-[var(--warn-ink)] ring-1 ring-inset ring-amber-200">
+                  <li key={b.id} className="inline-flex items-center gap-1 rounded-sm bg-[var(--warn-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--warn-ink)] ring-1 ring-inset ring-[var(--warn-line)]">
                     <Icon name="medal" className="h-3 w-3" /> {b.name}
                   </li>
                 ))}

@@ -27,9 +27,9 @@ const ENDPOINTS = [
 ];
 
 const METHOD_CLS = {
-  GET: "bg-blue-50 text-blue-700",
-  POST: "bg-emerald-50 text-emerald-700",
-  DELETE: "bg-red-50 text-red-700",
+  GET: "bg-[var(--ice-soft)] text-[var(--ice)]",
+  POST: "bg-[var(--good-soft)] text-[var(--good-ink)]",
+  DELETE: "bg-[var(--bad-soft)] text-[var(--bad-ink)]",
 };
 
 function CopyField({ value }) {
@@ -55,7 +55,7 @@ function CopyField({ value }) {
 function Step({ n, children }) {
   return (
     <li className="flex gap-3">
-      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-xs font-bold text-[var(--accent)]">{n}</span>
+      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-xs font-semibold text-[var(--accent-strong)]">{n}</span>
       <div className="min-w-0 flex-1 space-y-2">{children}</div>
     </li>
   );
@@ -110,7 +110,6 @@ export default function SettingsView({ connection, health, checkHealth, pingRoun
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Connection"
         title="Backend & Unity setup"
         description="Check the backend is reachable, test the live channel, and see how the headset reports fights."
       />
@@ -206,7 +205,7 @@ export default function SettingsView({ connection, health, checkHealth, pingRoun
         <ul className="divide-y divide-[var(--border)]">
           {ENDPOINTS.map(([method, path, desc]) => (
             <li key={`${method} ${path}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-2.5 text-sm">
-              <span className={`w-16 rounded-md px-1.5 py-0.5 text-center font-mono text-xs font-bold ${METHOD_CLS[method]}`}>{method}</span>
+              <span className={`w-16 rounded-md px-1.5 py-0.5 text-center font-mono text-xs font-semibold ${METHOD_CLS[method]}`}>{method}</span>
               <code className="border-0 bg-transparent p-0 text-[var(--ink)]">{path}</code>
               <span className="text-xs text-[var(--muted)] sm:ml-auto">{desc}</span>
             </li>
@@ -216,7 +215,7 @@ export default function SettingsView({ connection, health, checkHealth, pingRoun
 
       {/* Deleting every session is a one-click wipe on a site with no login: offered on a local dev build only (npm run dev:safe). */}
       {import.meta.env.DEV && (
-      <Card className="border-red-200">
+      <Card className="border-[var(--bad-line)]">
         <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
           <div>
             <h2 className="text-sm font-bold text-[var(--ink)]">Clear all data</h2>

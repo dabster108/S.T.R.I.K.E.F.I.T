@@ -15,7 +15,7 @@ import Icon from "../ui/Icon.jsx";
 function Node({ icon, reached }) {
   return (
     <span
-      className={`absolute left-0 top-0.5 flex h-8 w-8 items-center justify-center rounded-full ring-4 ring-[var(--surface)] ${reached ? "bg-[var(--accent)] text-white" : "border border-dashed border-[var(--border-strong)] bg-[var(--surface-muted)] text-[var(--muted)]"}`}
+      className={`absolute left-0 top-0.5 flex h-8 w-8 items-center justify-center rounded-full ring-4 ring-[var(--surface)] ${reached ? "bg-[var(--accent)] text-[var(--on-accent)]" : "border border-dashed border-[var(--border-strong)] bg-[var(--surface-muted)] text-[var(--muted)]"}`}
       aria-hidden
     >
       <Icon name={icon} className="h-4 w-4" strokeWidth={2.2} />

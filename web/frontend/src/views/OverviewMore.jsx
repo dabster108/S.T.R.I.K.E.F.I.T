@@ -121,11 +121,11 @@ function RecordRow({ label, session, value, onOpen, lead = false }) {
         disabled={!session}
         onClick={() => session && onOpen(session.id)}
         className={`press group grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-5 py-3.5 text-left hover:bg-[var(--surface-muted)] disabled:cursor-default disabled:hover:bg-transparent ${
-          lead ? "relative bg-[var(--accent-soft)] before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-[var(--accent)] hover:bg-[var(--accent-soft)]" : ""
+          lead ? "bg-[var(--surface-muted)]" : ""
         }`}
       >
         <span className="min-w-0">
-          <span className={`t-kicker block ${lead ? "text-[var(--accent-strong)]" : ""}`}>{label}</span>
+          <span className={`t-kicker block ${lead ? "text-[var(--ink)]" : ""}`}>{label}</span>
           <span className="mt-1 block truncate text-sm font-bold text-[var(--ink)]">
             {session ? (
               <>
@@ -136,7 +136,7 @@ function RecordRow({ label, session, value, onOpen, lead = false }) {
             )}
           </span>
         </span>
-        <span className={`tabular-nums tracking-tight text-[var(--ink)] ${lead ? "text-2xl font-extrabold" : "text-lg font-extrabold"}`}>{session ? value : "—"}</span>
+        <span className={`tabular-nums tracking-tight text-[var(--ink)] ${lead ? "t-figure-sm !text-3xl text-[var(--strike)]" : "t-figure-sm !text-2xl"}`}>{session ? value : "—"}</span>
       </button>
     </li>
   );
@@ -148,7 +148,7 @@ export default function OverviewMore({ sessions, stats, levels, recs, trend, ope
   return (
     <div className="overview-scroll">
       {/* 02: today's challenges (per player) and the activity feed (everyone) */}
-      <SectionRule index="02" title="Today · challenges and activity" className="mt-12" />
+      <SectionRule title="Today" className="mt-12" />
       <Reveal>
         <div className="mt-4 grid items-start gap-6 xl:grid-cols-12">
           <div className="min-w-0 xl:col-span-7">
@@ -159,7 +159,7 @@ export default function OverviewMore({ sessions, stats, levels, recs, trend, ope
       </Reveal>
 
       {/* 03: site-wide calorie insights */}
-      <SectionRule index="03" title="Calorie insights · all players" className="mt-12" />
+      <SectionRule title="Energy burned" className="mt-12" />
       <Reveal>
         <div className="mt-4">
           <CalorieInsights />
@@ -167,7 +167,7 @@ export default function OverviewMore({ sessions, stats, levels, recs, trend, ope
       </Reveal>
 
       {/* 03: the primary chart with one supporting panel */}
-      <SectionRule index="04" title="Score and outcomes" className="mt-12" />
+      <SectionRule title="Score and outcomes" className="mt-12" />
       <Reveal>
         <div className="mt-4 grid gap-6 xl:grid-cols-12">
         <Card className="overflow-hidden xl:col-span-8">
@@ -187,7 +187,7 @@ export default function OverviewMore({ sessions, stats, levels, recs, trend, ope
               ["Current streak", stats.currentStreak],
               ["Best streak", stats.bestStreak],
             ].map(([k, v]) => (
-              <div key={k} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
+              <div key={k} className="sf-panel px-4 py-3">
                 <dt className="t-kicker">{k}</dt>
                 <dd className="mt-1 text-2xl font-extrabold tabular-nums tracking-tight text-[var(--ink)]">{v}</dd>
               </div>
@@ -198,7 +198,7 @@ export default function OverviewMore({ sessions, stats, levels, recs, trend, ope
       </Reveal>
 
       {/* 03: fixed 14-day window, independent of the range filter */}
-      <SectionRule index="05" title="Last 14 days · every level" className="mt-12" />
+      <SectionRule title="Last 14 days" className="mt-12" />
       <Reveal>
         <div className="mt-4">
           <ActivityCards />
@@ -206,7 +206,7 @@ export default function OverviewMore({ sessions, stats, levels, recs, trend, ope
       </Reveal>
 
       {/* 04: totals as a ledger, then levels and records side by side at different widths */}
-      <SectionRule index="06" title="Combat" className="mt-12" />
+      <SectionRule title="Combat" className="mt-12" />
       <Reveal>
         <FigureStrip
           className="mt-4"
@@ -241,7 +241,6 @@ export default function OverviewMore({ sessions, stats, levels, recs, trend, ope
 
       {/* 05 */}
       <SectionRule
-        index="07"
         title="Recent"
         className="mt-12"
         aside={

@@ -12,6 +12,7 @@ import Button from "../ui/Button.jsx";
 import Icon from "../ui/Icon.jsx";
 import { WorkoutEquivalent } from "../fitness/Fitness.jsx";
 import { CARD_H, CARD_W, renderPng } from "../recap/RecapCard.jsx";
+import Poster, { PosterFacts, PosterFigure, PosterName } from "../share/Poster.jsx";
 import { toast } from "../../lib/toast.js";
 
 // "Your week": Monday to Sunday in the API's local zone, this week so far or last week. Only recorded numbers; "vs
@@ -40,36 +41,18 @@ function figures(w) {
 
 const WeekRecapCard = forwardRef(function WeekRecapCard({ name, w }, ref) {
   return (
-    <div ref={ref} style={{ width: CARD_W, height: CARD_H, boxSizing: "border-box", padding: "56px 64px", background: "var(--surface)", color: "var(--ink)", fontFamily: "var(--font-ui)", display: "flex", flexDirection: "column", position: "relative", overflow: "hidden" }}>
-      <div style={{ position: "absolute", left: 0, top: 0, right: 0, height: 18, background: "var(--accent)" }} />
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 12 }}>
-        <div style={{ fontSize: 40, fontWeight: 800, letterSpacing: "0.12em", color: "var(--accent-strong)" }}>STRIKEFIT</div>
-        <div style={{ fontSize: 28, fontWeight: 600, color: "var(--muted)" }}>{range(w)}</div>
-      </div>
-      <div style={{ marginTop: 40 }}>
-        <div style={{ fontSize: 30, fontWeight: 700, color: "var(--muted)" }}>My week</div>
-        <div style={{ fontSize: 68, fontWeight: 800, letterSpacing: "-0.035em", lineHeight: 1.05, overflowWrap: "anywhere" }}>{name}</div>
-      </div>
-      <div style={{ marginTop: 36, borderRadius: 32, padding: "26px 40px", background: "linear-gradient(135deg, var(--accent) 0%, var(--blue-800) 100%)", color: "#fff" }}>
-        <div style={{ fontSize: 28, fontWeight: 600, opacity: 0.9 }}>Estimated energy use</div>
-        <div style={{ display: "flex", alignItems: "baseline", gap: 18, marginTop: 6 }}>
-          <span style={{ fontSize: 104, fontWeight: 800, letterSpacing: "-0.04em", lineHeight: 1 }}>{isNum(w.estimatedCalories) ? Math.round(w.estimatedCalories * 10) / 10 : "—"}</span>
-          <span style={{ fontSize: 44, fontWeight: 700, opacity: 0.9 }}>kcal (estimated)</span>
-        </div>
-        {isNum(w.estimatedWalkingMinutes) && <div style={{ fontSize: 26, fontWeight: 600, opacity: 0.9, marginTop: 6 }}>roughly {formatMinutes(w.estimatedWalkingMinutes)} of brisk walking</div>}
-      </div>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 18, marginTop: 26 }}>
-        {figures(w).map((t) => (
-          <div key={t.label} style={{ borderRadius: 24, border: "2px solid var(--border)", padding: "22px 28px" }}>
-            <div style={{ fontSize: 24, fontWeight: 700, color: "var(--muted)" }}>{t.label}</div>
-            <div style={{ fontSize: 48, fontWeight: 800, letterSpacing: "-0.03em", marginTop: 4 }}>{t.value}</div>
-          </div>
-        ))}
-      </div>
-      <div style={{ marginTop: "auto", fontSize: 22, fontWeight: 500, color: "var(--muted)", lineHeight: 1.4, paddingTop: 20 }}>
-        Calories are estimated from fight length and swing strength with an assumed body mass, not measured. · strikefit.vercel.app
-      </div>
-    </div>
+    <Poster ref={ref} w={CARD_W} h={CARD_H} meta={range(w)} foot="Calories are estimated from fight length and swing strength with an assumed body mass, not measured. strikefit.vercel.app">
+      <div style={{ marginTop: 54, fontSize: 36, fontWeight: 600, color: "var(--ink-2)" }}>My week</div>
+      <PosterName style={{ marginTop: 10 }}>{name}</PosterName>
+      <PosterFigure
+        style={{ marginTop: 50 }}
+        label="Estimated energy use"
+        value={isNum(w.estimatedCalories) ? Math.round(w.estimatedCalories * 10) / 10 : "—"}
+        unit="kcal (estimated)"
+        note={isNum(w.estimatedWalkingMinutes) ? `roughly ${formatMinutes(w.estimatedWalkingMinutes)} of brisk walking` : null}
+      />
+      <PosterFacts items={figures(w)} style={{ marginTop: 44 }} />
+    </Poster>
   );
 });
 
@@ -136,17 +119,15 @@ export function WeekCard({ name }) {
         <EmptyState icon="calendar" title={which === "last" ? "No fights last week" : "No fights yet this week"} description={which === "last" ? "Weeks with a session show their totals here." : "Totals fill in as fights finish. The week resets on Monday."} />
       ) : (
         <div className="p-5">
-          <div className="rounded-2xl bg-gradient-to-br from-[var(--accent)] to-[var(--blue-800)] px-5 py-4 text-white">
-            <p className="text-xs font-semibold opacity-90">Estimated energy use</p>
-            <p className="mt-1 text-3xl font-extrabold tabular-nums tracking-tight">
-              {isNum(w.estimatedCalories) ? formatKcal(w.estimatedCalories) : "—"} <span className="text-sm font-bold opacity-90">estimated</span>
+          <div>
+            <p className="t-kicker">Estimated energy use</p>
+            <p className="t-figure-md mt-1.5">
+              {isNum(w.estimatedCalories) ? formatKcal(w.estimatedCalories) : "—"} <span className="font-[family-name:var(--font-ui)] text-base font-semibold text-[var(--ink-2)]">estimated</span>
             </p>
             {isNum(w.estimatedWalkingMinutes) ? (
-              <div className="[&_p]:text-[var(--blue-100)]">
-                <WorkoutEquivalent walkingMinutes={w.estimatedWalkingMinutes} />
-              </div>
+              <WorkoutEquivalent walkingMinutes={w.estimatedWalkingMinutes} />
             ) : (
-              <p className="mt-0.5 text-xs font-medium text-[var(--blue-100)]">No fight this week recorded swings, so there is nothing to estimate from.</p>
+              <p className="mt-0.5 text-sm text-[var(--ink-2)]">No fight this week recorded swings, so there is nothing to estimate from.</p>
             )}
           </div>
           <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:grid-cols-5">
@@ -156,7 +137,7 @@ export function WeekCard({ name }) {
                 <dd className="mt-1 text-lg font-extrabold tabular-nums tracking-tight text-[var(--ink)]">{f.value}</dd>
                 {f.sub && <dd className="text-xs font-semibold text-[var(--muted)]">{f.sub}</dd>}
                 {vs && f.key && vs[f.key] !== null && vs[f.key] !== undefined && (
-                  <dd className="text-xs font-bold text-[var(--ink-secondary)]">{signed(vs[f.key], f.key === "bestSwingSpeed" ? (x) => `${x.toFixed(1)} m/s` : (x) => formatNumber(x))} vs previous week</dd>
+                  <dd className="text-xs font-semibold text-[var(--ink-secondary)]">{signed(vs[f.key], f.key === "bestSwingSpeed" ? (x) => `${x.toFixed(1)} m/s` : (x) => formatNumber(x))} vs previous week</dd>
                 )}
               </div>
             ))}

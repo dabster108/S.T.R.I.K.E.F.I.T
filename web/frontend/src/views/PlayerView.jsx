@@ -69,12 +69,12 @@ function streaks(sessions) {
 function Highlight({ icon, children, tone = "accent" }) {
   const cls =
     tone === "gold"
-      ? "bg-amber-50 text-amber-800 ring-amber-200"
+      ? "bg-[var(--warn-soft)] text-[var(--warn-ink)] ring-[var(--warn-line)]"
       : tone === "good"
-        ? "bg-[var(--good-soft)] text-[var(--good-ink)] ring-emerald-200"
+        ? "bg-[var(--good-soft)] text-[var(--good-ink)] ring-[var(--good-line)]"
         : "bg-[var(--accent-soft)] text-[var(--accent-strong)] ring-[var(--accent-ring)]";
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ring-1 ring-inset ${cls}`}>
+    <span className={`inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${cls}`}>
       <Icon name={icon} className="h-3.5 w-3.5" />
       {children}
     </span>
@@ -208,7 +208,7 @@ export default function PlayerView() {
   if (error?.status === 404) {
     return (
       <div className="space-y-6">
-        <PageHeader eyebrow="Player" title={name} leading={<Avatar name={name} />} />
+        <PageHeader title={name} leading={<Avatar name={name} />} />
         <LivePanel name={name} latest={null} />
         <Card>
           <EmptyState
@@ -258,8 +258,7 @@ export default function PlayerView() {
         <div className="flex min-w-0 flex-1 items-center gap-4">
           <Avatar name={name} />
           <div className="min-w-0 flex-1">
-            <p className="t-eyebrow">Player</p>
-            <div className="mt-1 max-w-xl">
+            <div className="max-w-xl">
               <PlayerName name={name} size="title" onRenamed={(profile) => setProfile(profile)}>
                 <h1 className="t-h1 truncate text-[var(--ink)]">{name}</h1>
               </PlayerName>
@@ -316,7 +315,7 @@ export default function PlayerView() {
       )}
 
       {p && (
-        <Suspense fallback={<div className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)]" style={{ minHeight: 300 }} aria-hidden />}>
+        <Suspense fallback={<div className="mt-6 sf-panel" style={{ minHeight: 300 }} aria-hidden />}>
           <ProfileSummary name={name} bests={p.personalBests} />
         </Suspense>
       )}
@@ -341,7 +340,7 @@ export default function PlayerView() {
             />
           </div>
 
-          <SectionRule index="01" title="Progress" className="mt-10" />
+          <SectionRule title="Progress" className="mt-10" />
           <div className="mt-4">
             <DailyGoalCard name={name} />
           </div>
@@ -358,7 +357,7 @@ export default function PlayerView() {
             <InsightsCard name={name} />
           </div>
 
-          <SectionRule index="02" title="Results" className="mt-12" />
+          <SectionRule title="Results" className="mt-12" />
           <FigureStrip
             className="mt-4"
             items={[
@@ -370,7 +369,7 @@ export default function PlayerView() {
             ]}
           />
 
-          <SectionRule index="03" title="Effort over time" className="mt-12" />
+          <SectionRule title="Effort over time" className="mt-12" />
           <Card id="player-fade" className="mt-4 scroll-mt-24 overflow-hidden">
             <CardHeader title="Effort fade" subtitle="Average across this player's last 10 fights: do the swings slow down by the end?" />
             <Suspense fallback={<FadeSkeleton />}>
@@ -413,7 +412,7 @@ export default function PlayerView() {
                       ["Counted", formatNumber(t.totalSwings)],
                     ].map(([k, v]) => (
                       <div key={k}>
-                        <dt className="text-[0.6875rem] font-semibold text-[var(--muted)]">{k}</dt>
+                        <dt className="text-xs font-semibold text-[var(--muted)]">{k}</dt>
                         <dd className="text-sm font-extrabold text-[var(--ink)]">{v}</dd>
                       </div>
                     ))}
@@ -480,7 +479,7 @@ export default function PlayerView() {
             </Card>
           </div>
 
-          <SectionRule index="04" title="Fitness outcomes" className="mt-12" />
+          <SectionRule title="Fitness outcomes" className="mt-12" />
           <div className="mt-4 space-y-6">
             <PersonalBests bests={p.personalBests} />
             <div className="grid gap-6 xl:grid-cols-12">
@@ -521,7 +520,6 @@ export default function PlayerView() {
           </div>
 
           <SectionRule
-            index="05"
             title="Engagement"
             className="mt-12"
             aside={
@@ -535,7 +533,7 @@ export default function PlayerView() {
           </div>
           <div className="mt-6">{engagement.data?.playerName === name ? <PlayerEngagement data={engagement.data} /> : null}</div>
 
-          <SectionRule index="06" title="History" className="mt-12" />
+          <SectionRule title="History" className="mt-12" />
           <Card className="mt-4 overflow-hidden">
             <CardHeader
               title="Session history"

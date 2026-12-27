@@ -30,38 +30,32 @@ const rankLabel = (i) => String(i + 1).padStart(2, "0");
 // #1 by best score: wider, the score set large, a full sparkline.
 function LeaderCard({ p, rank, playing }) {
   return (
-    <Card as="article" className="group/card lift relative overflow-hidden hover:border-[var(--accent-ring)] md:col-span-2">
-      <span className="absolute inset-y-0 left-0 w-1 bg-[var(--accent)]" aria-hidden />
-      <div className="grid gap-6 p-6 pl-7 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-end">
-          <div className="flex h-28 w-28 shrink-0 items-center justify-center border border-[var(--border)] bg-[var(--paper)]" aria-hidden>
-          <span className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-tight text-[var(--ink)]">
-            {(p.playerName || "?").slice(0, 2).toUpperCase()}
-          </span>
-        </div>
+    <Card as="article" className="group/card relative isolate overflow-hidden md:col-span-2">
+      <span className="leader-beam" aria-hidden />
+      <div className="grid h-full gap-6 p-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end sm:p-7">
         <div className="min-w-0">
           <div className="flex items-center gap-3">
-            <span className="t-index">{rankLabel(rank)}</span>
-            <span className="t-kicker text-[var(--accent-strong)]">Top player · best score</span>
+            <span className="t-kicker">Top of the board</span>
             {playing && <LiveChip label="Playing" />}
           </div>
-          <div className="mt-3 text-2xl tracking-tight">
-            <Name p={p} className="font-extrabold" />
+          <div className="mt-2 font-[family-name:var(--font-display)] text-4xl uppercase leading-none">
+            <Name p={p} className="font-black" />
           </div>
-          <p className="mt-1 text-xs font-medium text-[var(--muted)]">
-            Last played {formatRelative(p.lastPlayedAt)} · most on <LevelBadge level={p.favouriteLevel} />
+          <p className="mt-3 flex flex-wrap items-center gap-x-3 text-sm text-[var(--ink-2)]">
+            Last played {formatRelative(p.lastPlayedAt)}, most often on <LevelBadge level={p.favouriteLevel} />
           </p>
-          <p className="t-figure mt-6 text-[var(--ink)]">{formatNumber(p.bestScore)}</p>
+          <p className="t-figure mt-6 text-[var(--strike)]">{formatNumber(p.bestScore)}</p>
         </div>
         <div className="min-w-0 sm:w-64">
           <Sparkline values={p.scores.slice(-20)} width={256} height={64} label={`${p.playerName} score trend`} />
-          <dl className="mt-4 grid grid-cols-3 gap-px overflow-hidden rounded-lg bg-[var(--border)] text-center ring-1 ring-[var(--border)]">
+          <dl className="mt-4 grid grid-cols-3 gap-4">
             {[
               ["Battles", formatNumber(p.sessions)],
               ["Win rate", formatPercent(p.winRate)],
               ["Play time", formatDuration(p.totalDurationSec)],
             ].map(([k, v]) => (
-              <div key={k} className="bg-[var(--surface)] px-2 py-2">
-                <dt className="text-[0.6875rem] font-semibold text-[var(--muted)]">{k}</dt>
+              <div key={k}>
+                <dt className="text-xs text-[var(--ink-3)]">{k}</dt>
                 <dd className="text-sm font-extrabold tabular-nums text-[var(--ink)]">{v}</dd>
               </div>
             ))}
@@ -74,15 +68,15 @@ function LeaderCard({ p, rank, playing }) {
 
 function PlayerCard({ p, rank, playing, orb = true }) {
   return (
-    <Card as="article" className="group/card lift p-5 hover:border-[var(--accent-ring)]">
+    <Card as="article" className="group/card p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           {orb ? (
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center border border-[var(--border)] bg-[var(--paper)] text-sm font-bold text-[var(--ink)]" aria-hidden>
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--surface-3)] text-sm font-bold text-[var(--ink)]" aria-hidden>
               {(p.playerName || "?").slice(0, 2).toUpperCase()}
             </span>
           ) : (
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center border border-[var(--border)] text-sm font-bold text-[var(--ink)]" aria-hidden>
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--surface-3)] text-sm font-bold text-[var(--ink)]" aria-hidden>
               {p.playerName.slice(0, 2).toUpperCase()}
             </span>
           )}
@@ -97,7 +91,7 @@ function PlayerCard({ p, rank, playing, orb = true }) {
       <div className="mt-5 flex items-end justify-between gap-3">
         <div>
           <p className="t-kicker">Best score</p>
-          <p className="mt-1 text-2xl font-extrabold tabular-nums tracking-tight text-[var(--ink)]">{formatNumber(p.bestScore)}</p>
+          <p className="mt-1 t-figure-sm text-[var(--ink)]">{formatNumber(p.bestScore)}</p>
         </div>
         <Sparkline values={p.scores.slice(-15)} label={`${p.playerName} score trend`} />
       </div>
@@ -106,7 +100,7 @@ function PlayerCard({ p, rank, playing, orb = true }) {
         <div className="mb-1.5 flex justify-between text-xs">
           <span className="font-semibold text-[var(--muted)]">Win rate</span>
           <span className="font-semibold tabular-nums text-[var(--ink)]">
-            {formatPercent(p.winRate)} <span className="font-medium text-[var(--muted)]">({p.victories}W · {p.defeats}L)</span>
+            {formatPercent(p.winRate)} <span className="font-medium text-[var(--muted)]">({p.victories} won, {p.defeats} lost)</span>
           </span>
         </div>
         <ProgressBar value={p.winRate} tone="good" label={`${p.playerName} win rate`} />
@@ -149,7 +143,6 @@ export default function PlayersView({ sessions }) {
   return (
     <div className="space-y-6 sf-dash">
       <PageHeader
-        eyebrow="06 — Studio · Players"
         title="Players"
         description="Per-player progress, built from every recorded battle. Hover a name and use the pencil to rename a player everywhere; new fights still arrive under the name set in Unity (SessionReporter → Player Name)."
         actions={<SearchInput value={query} onChange={setQuery} placeholder="Search players…" label="Search players" />}

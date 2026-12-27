@@ -62,12 +62,12 @@ function StreakCard({ streak }) {
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         {streak.freezeUsed && (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-bold text-[var(--accent-strong)] ring-1 ring-inset ring-[var(--accent-ring)]">
+          <span className="inline-flex items-center gap-1.5 rounded-sm bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-strong)] ring-1 ring-inset ring-[var(--accent-ring)]">
             <Icon name="shield" className="h-3.5 w-3.5" /> Freeze used
           </span>
         )}
         {streak.freezePending && (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--warn-soft)] px-2.5 py-1 text-xs font-bold text-[var(--warn-ink)] ring-1 ring-inset ring-amber-200">
+          <span className="inline-flex items-center gap-1.5 rounded-sm bg-[var(--warn-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--warn-ink)] ring-1 ring-inset ring-[var(--warn-line)]">
             <Icon name="clock" className="h-3.5 w-3.5" /> Play today to keep it
           </span>
         )}
@@ -119,7 +119,7 @@ function GoalCard({ goal }) {
               {goal.sessionsThisWeek}
               <span className="text-sm font-bold text-[var(--muted)]">/{goal.target}</span>
             </span>
-            <span className="mt-0.5 text-[0.65rem] font-semibold text-[var(--muted)]">sessions</span>
+            <span className="mt-0.5 text-xs font-semibold text-[var(--muted)]">sessions</span>
           </span>
         </div>
         <p className="min-w-0 text-sm font-bold text-[var(--ink)]">
@@ -145,7 +145,7 @@ function Trophy({ badge }) {
   if (badge.unlocked) {
     return (
       <li className="rounded-2xl border border-[var(--accent-ring)] bg-[var(--accent-soft)] p-4">
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent)] text-white shadow-[var(--shadow-glow)]">
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent)] text-[var(--on-accent)] shadow-[var(--shadow-glow)]">
           <Icon name={icon} className="h-5 w-5" />
         </span>
         <p className="mt-3 text-sm font-extrabold text-[var(--ink)]">{badge.name}</p>
@@ -166,12 +166,12 @@ function Trophy({ badge }) {
   }
   return (
     <li className={`rounded-2xl border p-4 ${badge.tracking ? "border-dashed border-[var(--border-strong)] bg-[var(--surface-muted)]" : "border-[var(--border)] bg-[var(--surface)]"}`}>
-      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gray-100 text-[var(--muted)]">
+      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--surface-muted)] text-[var(--muted)]">
         <Icon name={icon} className="h-5 w-5" />
       </span>
       <p className="mt-3 text-sm font-extrabold text-[var(--ink-secondary)]">{badge.name}</p>
       <p className="mt-0.5 text-xs font-medium text-[var(--muted)]">{badge.description}</p>
-      <p className="mt-2 text-xs font-bold text-[var(--muted)]">
+      <p className="mt-2 text-xs font-semibold text-[var(--muted)]">
         <Icon name="x" className="mr-1 inline h-3 w-3 align-[-1px]" strokeWidth={2.6} />
         Locked
       </p>
@@ -248,7 +248,7 @@ export function AchievementsSection({ name, latestSessionId }) {
 export function NewPbChip({ records }) {
   if (!records?.length) return null;
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-extrabold text-amber-800 ring-1 ring-inset ring-amber-200">
+    <span className="inline-flex items-center gap-1.5 rounded-sm bg-[var(--warn-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--warn-ink)] ring-1 ring-inset ring-[var(--warn-line)]">
       <Icon name="sparkles" className="h-3.5 w-3.5" /> New PB
     </span>
   );
@@ -257,9 +257,9 @@ export function NewPbChip({ records }) {
 export function PersonalBestsHeld({ records }) {
   if (!records?.length) return null;
   return (
-    <Card className="flash-in border-amber-200 bg-amber-50/60">
+    <Card className="flash-in border-[var(--warn-line)] bg-[var(--warn-soft)]">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3 px-5 py-4">
-        <p className="flex items-center gap-2 text-sm font-extrabold text-amber-900">
+        <p className="flex items-center gap-2 text-sm font-extrabold text-[var(--warn-ink)]">
           <Icon name="sparkles" className="h-4 w-4" /> New personal best{records.length === 1 ? "" : "s"}
         </p>
         <ul className="flex flex-wrap gap-x-6 gap-y-2">

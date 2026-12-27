@@ -39,9 +39,9 @@ const OUTCOMES = [
 
 // Visual order 2-1-3; blocks rise 3rd, 2nd, then 1st.
 const PODIUM = [
-  { place: 2, height: "h-24 sm:h-28", block: "bg-gradient-to-b from-[var(--paper-2)] to-[var(--paper-3)] text-[var(--ink)]", medal: "bg-[var(--paper-3)] text-[var(--ink-2)] ring-[var(--border)]", delay: 150 },
-  { place: 1, height: "h-32 sm:h-40", block: "bg-gradient-to-b from-[var(--ink)] to-[var(--night-2)] text-[var(--paper)]", medal: "bg-[var(--paper)] text-[var(--ink)] ring-[var(--border-strong)]", delay: 300 },
-  { place: 3, height: "h-16 sm:h-20", block: "bg-gradient-to-b from-[var(--paper-2)] to-[var(--paper-3)] text-[var(--ink)]", medal: "bg-[var(--paper-2)] text-[var(--ink-2)] ring-[var(--border)]", delay: 0 },
+  { place: 2, height: "h-24 sm:h-36", block: "podium-2", delay: 150 },
+  { place: 1, height: "h-36 sm:h-52", block: "podium-1", delay: 300 },
+  { place: 3, height: "h-16 sm:h-20", block: "podium-3", delay: 0 },
 ];
 
 function Score({ value }) {
@@ -51,7 +51,7 @@ function Score({ value }) {
 function Podium({ entries, openSession }) {
   return (
     <div className="mx-auto flex max-w-2xl items-end justify-center gap-2 sm:gap-4">
-      {entries.map(({ place, height, block, medal, delay, s }) => (
+      {entries.map(({ place, height, block, delay, s }) => (
         <button
           key={place}
           type="button"
@@ -60,22 +60,22 @@ function Podium({ entries, openSession }) {
           className="press group flex w-1/3 max-w-[11rem] flex-col items-center rounded-t-2xl text-center"
         >
           <span className="fade-up relative flex flex-col items-center" style={{ "--d": `${delay + 450}ms` }}>
-            {place === 1 && <Icon name="crown" className="float-y mb-1 h-6 w-6 text-amber-500" />}
+            {place === 1 && <Icon name="crown" className="mb-1 h-6 w-6 text-[var(--warn-ink)]" />}
             <span
-              className={`flex items-center justify-center rounded-full bg-[var(--surface)] font-extrabold text-[var(--ink)] shadow-[var(--shadow-lift)] ring-4 transition-transform duration-300 group-hover:-translate-y-1 ${
-                place === 1 ? "h-16 w-16 text-lg ring-[var(--accent)]" : "h-12 w-12 text-base ring-[var(--accent-ring)]"
+              className={`flex items-center justify-center rounded-full bg-[var(--surface-3)] font-bold text-[var(--ink)] ring-2 transition-transform duration-300 group-hover:-translate-y-1 ${
+                place === 1 ? "h-16 w-16 text-lg ring-[var(--strike)]" : "h-12 w-12 text-base ring-transparent"
               }`}
             >
               {s.playerName.slice(0, 2).toUpperCase()}
             </span>
             <span className="mt-2 w-full max-w-[9rem] truncate text-sm font-bold text-[var(--ink)]">{s.playerName}</span>
-            <span className={`font-extrabold tabular-nums text-[var(--accent-strong)] ${place === 1 ? "text-2xl" : "text-lg"}`}>
+            <span className={`t-figure-sm mt-1 text-[var(--ink)] ${place === 1 ? "!text-3xl" : "!text-2xl"}`}>
               <Score value={s.score} />
             </span>
             <span className="text-xs font-semibold text-[var(--muted)]">{levelName(s.level)}</span>
           </span>
-          <span className={`podium-rise mt-3 flex w-full ${height} items-start justify-center rounded-t-2xl pt-3 ${block}`} style={{ "--d": `${delay}ms` }}>
-            <span className={`inline-flex h-8 w-8 items-center justify-center rounded-full text-sm font-extrabold ring-2 ${medal}`}>{place}</span>
+          <span className={`podium-rise mt-3 flex w-full ${height} items-start justify-center pt-3 ${block}`} style={{ "--d": `${delay}ms` }}>
+            <span className="t-figure-md">{place}</span>
           </span>
         </button>
       ))}
@@ -132,7 +132,7 @@ function YouVsLastWeek({ sessions }) {
   const emptyWeeks = a.fights === 0 && b.fights === 0;
   const line = emptyWeeks
     ? everBest != null
-      ? `No fights this week or last — best ever ${formatNumber(everBest)}.`
+      ? `No fights this week or last, best ever ${formatNumber(everBest)}.`
       : "No finished fights this week or last week."
     : `This week: ${a.fights} fight${a.fights === 1 ? "" : "s"}${a.best !== null ? `, best ${formatNumber(a.best)}` : ""}. Last week: ${b.fights} fight${b.fights === 1 ? "" : "s"}${b.best !== null ? `, best ${formatNumber(b.best)}` : ""}.`;
   const delta = a.best !== null && b.best !== null ? a.best - b.best : null;
@@ -140,7 +140,7 @@ function YouVsLastWeek({ sessions }) {
     <Card className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3">
       <Select label="You are" value={name} onChange={setWho} options={names.map((n) => ({ id: n, label: n }))} />
       <p className="min-w-0 flex-1 text-sm font-semibold text-[var(--ink-secondary)]">
-        <span className="font-extrabold text-[var(--ink)]">You vs last week · </span>
+        <span className="font-extrabold text-[var(--ink)]">You against last week. </span>
         {line}
         {delta !== null && (
           <span className={`ml-1 font-extrabold ${delta > 0 ? "text-[var(--good-ink)]" : delta < 0 ? "text-[var(--bad)]" : "text-[var(--ink)]"}`}>
@@ -172,12 +172,12 @@ function PerLevelCard({ level, sessions, openSession }) {
   const top = server || local;
   return (
     <Card className="overflow-hidden">
-      <CardHeader title={levelName(level)} subtitle={`${RULE_NOTE} · ${top.length} shown`} actions={<LevelBadge level={level} />} />
+      <CardHeader title={levelName(level)} subtitle={`${RULE_NOTE}, top ${top.length}`} actions={<LevelBadge level={level} />} />
       <ol className="divide-y divide-[var(--border)]">
         {top.map((s, i) => (
           <li key={s.id}>
             <button type="button" onClick={() => openSession(s.id)} className="press flex w-full items-center gap-3 px-5 py-2.5 text-left hover:bg-[var(--surface-muted)]">
-              <span className="t-index w-6 text-[var(--muted)]">{String(i + 1).padStart(2, "0")}</span>
+              <span className="t-figure-sm w-6 !text-2xl text-[var(--ink-3)]">{i + 1}</span>
               <span className="min-w-0 flex-1 truncate font-bold text-[var(--ink)]">{s.playerName}</span>
               <span className="font-extrabold tabular-nums text-[var(--ink)]">
                 <Score value={s.score} />
@@ -211,7 +211,7 @@ function MostImproved({ sessions }) {
         <div className="scrollbar-thin overflow-x-auto">
           <table className="w-full min-w-[560px] text-left text-sm">
             <thead>
-              <tr className="border-b-2 border-[var(--ink)] bg-[var(--surface-muted)]">
+              <tr className="border-b border-[var(--border-strong)]">
                 {[["Rank", "w-16 pl-5"], ["Player", ""], ["Fights", "text-right"], ["Earlier", "text-right"], ["Latest third", "text-right"], ["Change", "pr-5 text-right"]].map(([h, cls]) => (
                   <th key={h} scope="col" className={`t-kicker px-3 py-2.5 font-bold ${cls}`}>
                     {h}
@@ -223,7 +223,7 @@ function MostImproved({ sessions }) {
               {rows.map((r, i) => (
                 <tr key={r.playerName}>
                   <td className="py-3 pl-5 pr-3">
-                    <span className="t-index pl-1.5 text-[var(--muted)]">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="t-figure-sm !text-2xl text-[var(--ink-3)]">{i + 1}</span>
                   </td>
                   <td className="max-w-[14rem] truncate px-3 py-3 font-bold text-[var(--ink)]">{r.playerName}</td>
                   <td className="px-3 py-3 text-right tabular-nums">{r.sessions}</td>
@@ -271,12 +271,10 @@ export default function LeaderboardView({ sessions, openSession }) {
   const leader = ranked[0];
   const runnerUp = ranked[1];
   const margin = leader && runnerUp ? (Number(leader.score) || 0) - (Number(runnerUp.score) || 0) : null;
-  const MEDAL = ["bg-[var(--paper)] text-[var(--ink)] ring-[var(--border-strong)]", "bg-[var(--paper-3)] text-[var(--ink-2)] ring-[var(--border)]", "bg-[var(--paper-2)] text-[var(--ink-2)] ring-[var(--border)]"];
 
   return (
     <div className="space-y-6 sf-dash">
       <PageHeader
-        eyebrow="04 — Studio · Leaderboard"
         title="Leaderboard"
         description={`${RULE_NOTE}, the same board the headset shows. Ties go to the faster run. This week starts on Monday.`}
         actions={
@@ -305,19 +303,15 @@ export default function LeaderboardView({ sessions, openSession }) {
           {/* podium on the left, the leader's numbers on the right */}
           <Card className="relative grid overflow-hidden lg:grid-cols-12">
             <div className="relative px-4 pb-0 pt-10 lg:col-span-7">
-              <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[var(--accent-soft)] to-transparent" aria-hidden />
               <div key={filterKey} className="relative">
                 <Podium entries={podium} openSession={openSession} />
               </div>
             </div>
-            <div key={`lead-${filterKey}`} className="fade-in flex flex-col justify-between gap-6 border-t border-[var(--border)] p-6 sm:p-7 lg:col-span-5 lg:border-l lg:border-t-0">
+            <div key={`lead-${filterKey}`} className="fade-in flex flex-col justify-between gap-6 p-6 sm:p-7 lg:col-span-5">
               <div>
-                <p className="flex items-center gap-2">
-                  <span className="t-index">01</span>
-                  <span className="t-kicker text-[var(--accent-strong)]">Leader</span>
-                </p>
-                <p className="mt-3 truncate text-xl font-extrabold tracking-tight text-[var(--ink)]">{leader.playerName}</p>
-                <p className="t-figure mt-4 text-[var(--ink)]">
+                <p className="truncate font-[family-name:var(--font-display)] text-4xl font-black uppercase leading-none text-[var(--ink)]">{leader.playerName}</p>
+                <p className="t-kicker mt-2">Leads the board</p>
+                <p className="t-figure mt-5 text-[var(--strike)]">
                   <Score value={leader.score} />
                 </p>
                 <p className="mt-3 text-sm font-semibold text-[var(--ink-secondary)]">
@@ -344,18 +338,18 @@ export default function LeaderboardView({ sessions, openSession }) {
                   </div>
                 ))}
               </dl>
-              <button type="button" onClick={() => openSession(leader.id)} className="press self-start rounded text-xs font-semibold text-[var(--accent)] hover:text-[var(--accent-strong)] hover:underline">
+              <button type="button" onClick={() => openSession(leader.id)} className="text-link self-start">
                 Open the winning battle
               </button>
             </div>
           </Card>
 
           <Card className="overflow-hidden">
-            <CardHeader title="Full standings" subtitle={`${ranked.length} ranked${mode === "all" ? " (top 50 runs)" : ", one row per player"} · bars are relative to the top score`} />
+            <CardHeader title="Full standings" subtitle={`${ranked.length} ranked${mode === "all" ? " (top 50 runs)" : ", one row per player"}; bars are relative to the top score`} />
             <div className="scrollbar-thin overflow-x-auto">
               <table key={filterKey} className="w-full min-w-[640px] text-left text-sm">
                 <thead>
-                  <tr className="border-b-2 border-[var(--ink)] bg-[var(--surface-muted)]">
+                  <tr className="border-b border-[var(--border-strong)]">
                     {[
                       ["Rank", "w-16 pl-5"],
                       ["Player", ""],
@@ -379,14 +373,10 @@ export default function LeaderboardView({ sessions, openSession }) {
                       <tr
                         key={s.id}
                         onClick={() => openSession(s.id)}
-                        className={`group cursor-pointer transition-colors ${first ? "relative bg-[var(--accent-soft)] hover:bg-[var(--accent-soft)]" : "hover:bg-[var(--surface-muted)]"}`}
+                        className={`group cursor-pointer transition-colors ${first ? "bg-[var(--surface-muted)] hover:bg-[var(--surface-3)]" : "hover:bg-[var(--surface-muted)]"}`}
                       >
-                        <td className={`py-3 pl-5 pr-3 ${first ? "shadow-[inset_3px_0_0_var(--accent)]" : ""}`}>
-                          {rank <= 3 ? (
-                            <span className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-xs font-extrabold ring-2 ${MEDAL[rank - 1]}`}>{rank}</span>
-                          ) : (
-                            <span className="t-index pl-1.5 text-[var(--muted)]">{String(rank).padStart(2, "0")}</span>
-                          )}
+                        <td className={"py-3 pl-5 pr-3"}>
+                          <span className={`t-figure-sm !text-2xl ${first ? "text-[var(--strike)]" : rank <= 3 ? "text-[var(--ink)]" : "text-[var(--ink-3)]"}`}>{rank}</span>
                         </td>
                         <td className="px-3 py-3">
                           <button
@@ -414,9 +404,9 @@ export default function LeaderboardView({ sessions, openSession }) {
                         <td className="readout hidden px-3 py-3 text-right font-semibold text-[var(--ink-secondary)] md:table-cell">{formatDuration(s.durationSec)}</td>
                         <td className="py-3 pl-3 pr-5">
                           <span className="flex items-center justify-end gap-3">
-                            <span className="h-1.5 w-24 rounded-full bg-gray-100" aria-hidden>
+                            <span className="hp-cut h-2 w-24 bg-[var(--surface-muted)]" aria-hidden>
                               <span className="block h-full" style={{ width: `${share * 100}%` }}>
-                                <span className={`grow-x block h-full w-full rounded-full ${first ? "bg-[var(--accent)]" : "bg-[var(--blue-400)]"}`} style={{ "--i": Math.min(i, 10) }} />
+                                <span className={`grow-x block h-full w-full ${first ? "bg-[var(--accent)]" : "bg-[var(--heat-1)]"}`} style={{ "--i": Math.min(i, 10) }} />
                               </span>
                             </span>
                             <span className={`w-16 text-right tabular-nums text-[var(--ink)] ${first ? "text-lg font-extrabold" : "text-base font-extrabold"}`}>{formatNumber(s.score)}</span>
