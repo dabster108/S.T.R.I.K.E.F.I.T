@@ -14,7 +14,7 @@ const TONE = {
   good: "bg-[var(--good-soft)] text-[var(--good-ink)]",
   bad: "bg-[var(--bad-soft)] text-[var(--bad-ink)]",
   warn: "bg-[var(--warn-soft)] text-[var(--warn-ink)]",
-  muted: "bg-gray-100 text-[var(--muted)]",
+  muted: "bg-[var(--surface-muted)] text-[var(--muted)]",
 };
 
 const KillFeed = memo(function KillFeed({ sessionId, monsterName }) {
@@ -31,7 +31,7 @@ const KillFeed = memo(function KillFeed({ sessionId, monsterName }) {
   }, [feed, monsterName]);
 
   return (
-    <section className="flex h-full min-h-[14rem] flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-card)]" aria-label="Fight events, newest first">
+    <section className="flex h-full min-h-[14rem] flex-col sf-panel" aria-label="Fight events, newest first">
       <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3">
         <h2 className="text-sm font-bold tracking-tight text-[var(--ink)]">What just happened</h2>
         <span className="text-xs font-semibold text-[var(--muted)]">newest first</span>

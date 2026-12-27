@@ -41,21 +41,21 @@ export default function ArenaSwitcher({ players, choice, onChoose }) {
             tabIndex={on ? 0 : -1}
             onClick={() => onChoose(it.id)}
             className={`press flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-left text-sm font-bold ${
-              on ? "bg-[var(--surface)] text-[var(--ink)] shadow-[var(--shadow-card)] ring-1 ring-[var(--border)]" : "text-[var(--ink-secondary)] hover:text-[var(--ink)]"
+              on ? "bg-[var(--surface)] text-[var(--ink)] ring-1 ring-[var(--border)]" : "text-[var(--ink-secondary)] hover:text-[var(--ink)]"
             }`}
           >
             {it.id === BOTH ? (
               <>
                 <span>Both</span>
-                <span className="rounded-full bg-[var(--accent-soft)] px-1.5 text-xs font-extrabold tabular-nums text-[var(--accent-strong)]">{it.players}</span>
+                <span className="rounded-sm bg-[var(--accent-soft)] px-1.5 text-xs font-semibold tabular-nums text-[var(--accent-strong)]">{it.players}</span>
               </>
             ) : (
               <>
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[0.625rem] font-extrabold text-white" aria-hidden>
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[0.6875rem] font-bold text-[var(--on-accent)]" aria-hidden>
                   {initials(it.playerName)}
                 </span>
                 <span className="max-w-[10rem] truncate">{it.playerName}</span>
-                <span className="rounded-md bg-[var(--surface-muted)] px-1 text-xs font-bold text-[var(--muted)] ring-1 ring-inset ring-[var(--border)]">{levelShort(it.level)}</span>
+                <span className="rounded-md bg-[var(--surface-muted)] px-1 text-xs font-semibold text-[var(--muted)] ring-1 ring-inset ring-[var(--border)]">{levelShort(it.level)}</span>
                 <Dot live={it.live} />
                 <span className="sr-only">{it.live ? "live now" : "finished"}</span>
               </>

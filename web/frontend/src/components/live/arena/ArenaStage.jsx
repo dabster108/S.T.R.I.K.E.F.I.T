@@ -40,7 +40,7 @@ function useNow(ms) {
   return now;
 }
 
-const Kicker = ({ children, className = "" }) => <p className={`text-[0.68rem] font-extrabold uppercase tracking-wider ${className}`}>{children}</p>;
+const Kicker = ({ children, className = "" }) => <p className={`text-xs font-semibold ${className}`}>{children}</p>;
 
 // ------------------------------------------------------------------------------------------------------------------ monster card
 
@@ -60,26 +60,26 @@ const MonsterCard = memo(function MonsterCard({ monster, hp, maxHp, guarding, cl
   const glow = MONSTER_GLOW[monster.levelKey];
   const enraged = phase === 3;
   return (
-    <article className={`grid min-w-0 grid-cols-[8.5rem_minmax(0,1fr)] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-card)] ${compact ? "" : "lg:grid-cols-1"}`} aria-label={`${monster.name}, the monster in this fight`}>
-      <div className={`relative flex items-end justify-center overflow-hidden px-3 pt-4 ${compact ? "" : "lg:px-6 lg:pt-6"}`} style={{ background: `linear-gradient(180deg, color-mix(in srgb, ${glow.aura} 14%, white) 0%, var(--surface) 100%)` }}>
+    <article className={`grid min-w-0 grid-cols-[8.5rem_minmax(0,1fr)] overflow-hidden sf-panel ${compact ? "" : "lg:grid-cols-1"}`} aria-label={`${monster.name}, the monster in this fight`}>
+      <div className={`relative flex items-end justify-center overflow-hidden px-3 pt-4 ${compact ? "" : "lg:px-6 lg:pt-6"}`} style={{ background: `linear-gradient(180deg, var(--surface) 0%, color-mix(in srgb, ${glow.aura} 26%, var(--surface)) 100%)` }}>
         <MonsterPortrait level={monster.levelKey} size="md" glow={!reduced} intensity={frac ?? 1} className="!w-full max-w-[17.5rem]" />
         {/* a ring that expands from the monster when weapons clash */}
         <span ref={ring} className="pointer-events-none absolute left-1/2 top-1/2 h-36 w-36 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-[var(--warn)] opacity-0" aria-hidden />
         {/* state badges sit on the portrait; they appear and disappear, nothing larger moves */}
         <div className="pointer-events-none absolute left-2 top-2 flex flex-col items-start gap-1.5 lg:left-3 lg:top-3">
           {guarding && (
-            <span className="arena-rise inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-2.5 py-1 text-xs font-extrabold text-white shadow-[var(--shadow-lift)]">
+            <span className="arena-rise inline-flex items-center gap-1.5 rounded-sm bg-[var(--accent)] px-2.5 py-1 text-xs font-semibold text-[var(--on-accent)] shadow-[var(--shadow-lift)]">
               <Icon name="shield" className="h-3.5 w-3.5" strokeWidth={2.4} /> Guarding
             </span>
           )}
           {enraged && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--bad)] px-2.5 py-1 text-xs font-extrabold text-white shadow-[var(--shadow-lift)]">
+            <span className="inline-flex items-center gap-1.5 rounded-sm bg-[var(--bad)] px-2.5 py-1 text-xs font-semibold text-[var(--on-accent)] shadow-[var(--shadow-lift)]">
               <Icon name="flame" className="h-3.5 w-3.5" strokeWidth={2.4} /> Enraged
             </span>
           )}
         </div>
         {clashing && (
-          <span className="arena-clash pointer-events-none absolute right-2 top-2 inline-flex items-center gap-1.5 rounded-full bg-[var(--warn)] px-3 py-1 text-sm font-extrabold text-white shadow-[var(--shadow-lift)] lg:right-3 lg:top-3">
+          <span className="arena-clash pointer-events-none absolute right-2 top-2 inline-flex items-center gap-1.5 rounded-sm bg-[var(--warn)] px-3 py-1 text-sm font-extrabold text-[var(--on-accent)] shadow-[var(--shadow-lift)] lg:right-3 lg:top-3">
             <Icon name="swords" className="h-4 w-4" strokeWidth={2.4} /> Clash!
           </span>
         )}
@@ -87,10 +87,11 @@ const MonsterCard = memo(function MonsterCard({ monster, hp, maxHp, guarding, cl
 
       <div className={`min-w-0 p-4 ${compact ? "" : "lg:p-5"}`}>
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="rounded-md bg-[var(--surface-muted)] px-1.5 py-0.5 text-xs font-bold text-[var(--ink-secondary)] ring-1 ring-inset ring-[var(--border)]">{monster.levelName}</span>
-          <span className="rounded-md bg-[var(--accent-soft)] px-1.5 py-0.5 text-xs font-bold text-[var(--accent-strong)] ring-1 ring-inset ring-[var(--accent-ring)]">{monster.difficulty}</span>
+          <span className="lvl" data-level={monster.levelKey}>
+            {monster.levelName}, {monster.difficulty}
+          </span>
         </div>
-        <h2 className="mt-2 text-xl font-extrabold leading-tight tracking-tight text-[var(--ink)] lg:text-2xl">{monster.name}</h2>
+        <h2 className="mt-3 font-[family-name:var(--font-display)] text-2xl font-black uppercase leading-none text-[var(--ink)] lg:text-3xl">{monster.name}</h2>
         {monster.weapon && (
           <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-[var(--ink-secondary)]">
             <Icon name="swords" className="h-3.5 w-3.5 text-[var(--muted)]" /> {monster.weapon}
@@ -106,7 +107,7 @@ const MonsterCard = memo(function MonsterCard({ monster, hp, maxHp, guarding, cl
               <span className="font-semibold text-[var(--muted)]"> / {isNum(maxHp) ? formatNumber(maxHp) : "—"}</span>
             </p>
           </div>
-          <div className="relative mt-1.5 h-3 overflow-hidden rounded-full bg-gray-100" role="meter" aria-label="Monster health" aria-valuemin={0} aria-valuemax={isNum(maxHp) ? maxHp : 100} aria-valuenow={isNum(hp) ? Math.round(hp) : 0}>
+          <div className="hp-cut relative mt-1.5 h-3.5 overflow-hidden bg-[var(--surface-muted)]" role="meter" aria-label="Monster health" aria-valuemin={0} aria-valuemax={isNum(maxHp) ? maxHp : 100} aria-valuenow={isNum(hp) ? Math.round(hp) : 0}>
             <HpFill pct={frac} color={enraged ? "var(--bad)" : "var(--hp-monster)"} trail="var(--hp-monster-trail)" />
             {/* the boss's phase breaks, where it changes behaviour */}
             {monster.hasPhases && [0.33, 0.66].map((b) => <span key={b} className="absolute inset-y-0 w-px bg-white/90" style={{ left: `${b * 100}%` }} aria-hidden />)}
@@ -115,14 +116,14 @@ const MonsterCard = memo(function MonsterCard({ monster, hp, maxHp, guarding, cl
 
         {monster.hasPhases && (
           <div className="mt-3" aria-label={phase ? `Boss ${phaseLabel(phase)}` : "Boss phase unknown"}>
-            <ol className="grid grid-cols-3 gap-1.5 text-center text-[0.68rem] font-extrabold uppercase tracking-wide">
+            <ol className="grid grid-cols-3 gap-1.5 text-center text-xs font-semibold ">
               {[1, 2, 3].map((n) => {
                 const state = !phase ? "idle" : n < phase ? "done" : n === phase ? "now" : "next";
                 const cls = {
-                  idle: "bg-gray-100 text-[var(--muted)]",
+                  idle: "bg-[var(--surface-muted)] text-[var(--muted)]",
                   done: "bg-[var(--accent-soft)] text-[var(--accent-strong)]",
-                  now: n === 3 ? "bg-[var(--bad)] text-white" : "bg-[var(--accent)] text-white",
-                  next: "bg-gray-100 text-[var(--muted)]",
+                  now: n === 3 ? "bg-[var(--bad)] text-[var(--on-accent)]" : "bg-[var(--accent)] text-[var(--on-accent)]",
+                  next: "bg-[var(--surface-muted)] text-[var(--muted)]",
                 }[state];
                 return (
                   <li key={n} className={`rounded-md px-1 py-1.5 ${cls}`} aria-current={state === "now" ? "step" : undefined}>
@@ -157,39 +158,39 @@ const DuelBar = memo(function DuelBar({ playerName, monsterName, st, session, li
   const fightTime = isNum(st?.t) ? st.t + since : null;
   const lead = p === null || m === null ? null : p > m ? "player" : m > p ? "monster" : "even";
   return (
-    <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:p-5" aria-label="Health: player against monster">
+    <section className="sf-panel p-4 sm:p-5" aria-label="Health: player against monster">
       <div className="flex items-end justify-between gap-4">
         <div className="min-w-0">
           <Kicker className="text-[var(--hp-player)]">Player</Kicker>
-          <p className="truncate text-lg font-extrabold tracking-tight text-[var(--ink)] sm:text-xl">{playerName}</p>
+          <p className="truncate text-xl font-bold text-[var(--ink)] sm:text-2xl">{playerName}</p>
         </div>
         <div className="min-w-0 text-right">
           <Kicker className="text-[var(--hp-monster)]">Monster</Kicker>
-          <p className="truncate text-lg font-extrabold tracking-tight text-[var(--ink)] sm:text-xl">{monsterName}</p>
+          <p className="truncate text-xl font-bold text-[var(--ink)] sm:text-2xl">{monsterName}</p>
         </div>
       </div>
 
       {/* one bar: the player's health runs in from the left edge, the monster's from the right edge; the gap between them is damage taken */}
-      <div className="relative mt-3 flex h-7 overflow-hidden rounded-full bg-gray-100 sm:h-8" role="group" aria-label="Both health bars">
+      <div className="hp-cut relative mt-3 flex h-8 overflow-hidden bg-[var(--surface-muted)] sm:h-10" role="group" aria-label="Both health bars">
         <div className="relative w-1/2 overflow-hidden" role="meter" aria-label="Player health" aria-valuemin={0} aria-valuemax={isNum(st?.playerMaxHp) ? st.playerMaxHp : 100} aria-valuenow={isNum(st?.playerHp) ? Math.round(st.playerHp) : 0}>
           <HpFill pct={p} color="var(--hp-player)" trail="var(--hp-player-trail)" />
         </div>
         <div className="relative w-1/2 overflow-hidden" role="meter" aria-label="Monster health" aria-valuemin={0} aria-valuemax={isNum(st?.monsterMaxHp) ? st.monsterMaxHp : 100} aria-valuenow={isNum(st?.monsterHp) ? Math.round(st.monsterHp) : 0}>
           <HpFill pct={m} color="var(--hp-monster)" trail="var(--hp-monster-trail)" origin="origin-right" />
         </div>
-        <span className="pointer-events-none absolute inset-y-0 left-1/2 w-[3px] -translate-x-1/2 bg-[var(--surface)]" aria-hidden />
+        <span className="pointer-events-none absolute inset-y-0 left-1/2 w-1 -translate-x-1/2 bg-[var(--surface)]" aria-hidden />
       </div>
       <div className="mt-2 flex items-baseline justify-between gap-4 tabular-nums">
         <p className="text-sm font-extrabold text-[var(--ink)]">
           {isNum(st?.playerHp) ? formatNumber(st.playerHp) : "—"}
           <span className="font-semibold text-[var(--muted)]"> / {isNum(st?.playerMaxHp) ? formatNumber(st.playerMaxHp) : "—"}</span>
-          {p !== null && <span className="ml-2 text-xs font-bold text-[var(--ink-secondary)]">{Math.round(p * 100)}%</span>}
+          {p !== null && <span className="ml-2 text-xs font-semibold text-[var(--ink-secondary)]">{Math.round(p * 100)}%</span>}
         </p>
-        <p className="hidden text-xs font-bold text-[var(--ink-secondary)] sm:block" aria-live="polite">
+        <p className="hidden text-xs font-semibold text-[var(--ink-secondary)] sm:block" aria-live="polite">
           {lead === "player" ? "Player ahead" : lead === "monster" ? "Monster ahead" : lead === "even" ? "Dead even" : ""}
         </p>
         <p className="text-sm font-extrabold text-[var(--ink)]">
-          {m !== null && <span className="mr-2 text-xs font-bold text-[var(--ink-secondary)]">{Math.round(m * 100)}%</span>}
+          {m !== null && <span className="mr-2 text-xs font-semibold text-[var(--ink-secondary)]">{Math.round(m * 100)}%</span>}
           {isNum(st?.monsterHp) ? formatNumber(st.monsterHp) : "—"}
           <span className="font-semibold text-[var(--muted)]"> / {isNum(st?.monsterMaxHp) ? formatNumber(st.monsterMaxHp) : "—"}</span>
         </p>
@@ -207,11 +208,11 @@ const DuelBar = memo(function DuelBar({ playerName, monsterName, st, session, li
 // ------------------------------------------------------------------------------------------------------------------ attack strip
 
 const CATEGORY_TONE = {
-  Standard: "bg-gray-100 text-[var(--ink-secondary)] ring-[var(--border)]",
+  Standard: "bg-[var(--surface-muted)] text-[var(--ink-secondary)] ring-[var(--border)]",
   Combo: "bg-[var(--accent-soft)] text-[var(--accent-strong)] ring-[var(--accent-ring)]",
-  Heavy: "bg-[var(--warn-soft)] text-[var(--warn-ink)] ring-amber-200",
-  IdleSlam: "bg-[var(--bad-soft)] text-[var(--bad-ink)] ring-red-200",
-  Special: "bg-[var(--bad-soft)] text-[var(--bad-ink)] ring-red-200",
+  Heavy: "bg-[var(--warn-soft)] text-[var(--warn-ink)] ring-[var(--warn-line)]",
+  IdleSlam: "bg-[var(--bad-soft)] text-[var(--bad-ink)] ring-[var(--bad-line)]",
+  Special: "bg-[var(--bad-soft)] text-[var(--bad-ink)] ring-[var(--bad-line)]",
 };
 
 // A fixed-height strip, so an attack arriving never moves what is below it.
@@ -220,7 +221,7 @@ const AttackStrip = memo(function AttackStrip({ attack }) {
   const resolved = attack?.result;
   const wind = info?.windUp;
   return (
-    <section className="flex min-h-[5.75rem] flex-col justify-center rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 shadow-[var(--shadow-card)] sm:px-5" aria-label="The monster's current attack" aria-live="polite">
+    <section className="flex min-h-[5.75rem] flex-col justify-center sf-panel px-4 py-3 sm:px-5" aria-label="The monster's current attack" aria-live="polite">
       {!attack ? (
         <>
           <Kicker className="text-[var(--muted)]">Now attacking</Kicker>
@@ -230,9 +231,9 @@ const AttackStrip = memo(function AttackStrip({ attack }) {
         <div key={attack.key} className="arena-rise">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <Kicker className="text-[var(--hp-monster)]">Now attacking</Kicker>
-            <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-extrabold ring-1 ring-inset ${CATEGORY_TONE[info.category] || CATEGORY_TONE.Standard}`}>{info.categoryLabel}</span>
+            <span className={`inline-flex rounded-sm px-2 py-0.5 text-xs font-semibold ring-1 ring-inset ${CATEGORY_TONE[info.category] || CATEGORY_TONE.Standard}`}>{info.categoryLabel}</span>
             {resolved && (
-              <span className={`ml-auto inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-extrabold ${resolved === "hit" ? "bg-[var(--bad)] text-white" : "bg-[var(--good)] text-white"}`}>
+              <span className={`ml-auto inline-flex items-center gap-1 rounded-sm px-2.5 py-0.5 text-xs font-semibold ${resolved === "hit" ? "bg-[var(--bad)] text-[var(--on-accent)]" : "bg-[var(--good)] text-[var(--on-accent)]"}`}>
                 <Icon name={resolved === "hit" ? "heart" : "shieldCheck"} className="h-3 w-3" strokeWidth={2.4} /> {resolved === "hit" ? "It hit" : "Dodged"}
               </span>
             )}
@@ -240,13 +241,13 @@ const AttackStrip = memo(function AttackStrip({ attack }) {
           <p className="mt-0.5 truncate text-xl font-extrabold tracking-tight text-[var(--ink)] sm:text-2xl">{info.name}</p>
           {wind !== null && (
             <div className="mt-2 flex items-center gap-3">
-              <div className="relative h-2.5 flex-1 overflow-hidden rounded-full bg-gray-100" aria-hidden>
+              <div className="hp-cut relative h-2.5 flex-1 overflow-hidden bg-[var(--surface-muted)]" aria-hidden>
                 <div
-                  className={`${resolved ? "" : "arena-telegraph"} absolute inset-0 rounded-full`}
+                  className={`${resolved ? "" : "arena-telegraph"} absolute inset-0`}
                   style={{ "--wind": `${wind}s`, background: resolved === "dodged" ? "var(--good)" : "var(--hp-monster)", transform: resolved ? "scaleX(1)" : undefined }}
                 />
               </div>
-              <span className="w-24 shrink-0 text-right text-xs font-bold tabular-nums text-[var(--muted)]">{wind.toFixed(2)} s wind-up</span>
+              <span className="w-24 shrink-0 text-right text-xs font-semibold tabular-nums text-[var(--muted)]">{wind.toFixed(2)} s wind-up</span>
             </div>
           )}
         </div>
@@ -280,7 +281,7 @@ const SwingGauge = memo(function SwingGauge({ levelKey, swing, combo, impact }) 
   const color = TIER_COLOR[tierId] || TIER_COLOR.none;
   const deg = (Math.min(speed, SWING_SPEED_CAP) / SWING_SPEED_CAP) * 180;
   return (
-    <section ref={card} className="relative flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:p-5" aria-label="Latest swing speed and combo">
+    <section ref={card} className="relative flex flex-col sf-panel p-4 sm:p-5" aria-label="Latest swing speed and combo">
       {/* the accent flash of a full-power hit (opacity only) */}
       <span ref={flash} className="pointer-events-none absolute inset-0 rounded-2xl bg-[var(--accent)] opacity-0" aria-hidden />
       <div className="flex items-start justify-between gap-3">
@@ -289,7 +290,7 @@ const SwingGauge = memo(function SwingGauge({ levelKey, swing, combo, impact }) 
           <Kicker className="text-[var(--muted)]">Combo</Kicker>
           <p className="text-3xl font-extrabold leading-none tabular-nums text-[var(--ink)] sm:text-4xl">
             {combo ?? 0}
-            <span className="text-xl">×</span>
+            <span className="ml-0.5 font-[family-name:var(--font-ui)] text-2xl font-semibold">×</span>
           </p>
         </div>
       </div>
@@ -325,8 +326,8 @@ const SwingGauge = memo(function SwingGauge({ levelKey, swing, combo, impact }) 
 // ------------------------------------------------------------------------------------------------------------------ result moment
 
 const TONE = {
-  good: "border-emerald-200 bg-[var(--good-soft)] text-[var(--good-ink)]",
-  bad: "border-red-200 bg-[var(--bad-soft)] text-[var(--bad-ink)]",
+  good: "border-[var(--good-line)] bg-[var(--good-soft)] text-[var(--good-ink)]",
+  bad: "border-[var(--bad-line)] bg-[var(--bad-soft)] text-[var(--bad-ink)]",
   muted: "border-[var(--border)] bg-[var(--surface-muted)] text-[var(--ink-secondary)]",
 };
 
@@ -352,7 +353,7 @@ function ResultMoment({ session, monster, records, rankUp }) {
       </div>
       <dl className="mx-auto mt-6 grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4">
         {facts.map(([k, v]) => (
-          <div key={k} className="rounded-xl bg-[var(--surface)] px-3 py-3 shadow-[var(--shadow-card)]">
+          <div key={k} className="rounded-xl bg-[var(--surface)] px-3 py-3">
             <dt className="text-xs font-semibold text-[var(--muted)]">{k}</dt>
             <dd className="mt-0.5 text-xl font-extrabold tabular-nums text-[var(--ink)]">{v}</dd>
           </div>
@@ -369,7 +370,7 @@ function ResultMoment({ session, monster, records, rankUp }) {
 
 const initials = (name) => name.slice(0, 2).toUpperCase();
 
-export default memo(function ArenaStage({ id, primary = true, compact = false }) {
+export default memo(function ArenaStage({ id, primary = true, heading: Heading = "h2", compact = false }) {
   const entry = useLiveSession(id);
   const session = entry?.session;
   const st = entry?.liveState;
@@ -386,7 +387,6 @@ export default memo(function ArenaStage({ id, primary = true, compact = false })
   const fetchedExtras = useApi(() => (finishedWithoutExtras ? api.session(id) : Promise.resolve(null)), [id, finishedWithoutExtras]);
   if (!entry || !monster) return null;
 
-  const Heading = primary ? "h1" : "h2";
   const live = session.status === "live";
   const attack = live ? visibleAttack(state, now) : null;
   const combo = isNum(st?.combo) ? Math.max(0, Math.round(st.combo)) : null;
@@ -395,7 +395,7 @@ export default memo(function ArenaStage({ id, primary = true, compact = false })
     <div className="space-y-4" data-testid="arena-stage">
       {/* who is fighting which monster */}
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-sm font-extrabold text-white shadow-[var(--shadow-glow)]" aria-hidden>
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-sm font-extrabold text-[var(--on-accent)] shadow-[var(--shadow-glow)]" aria-hidden>
           {initials(session.playerName)}
         </span>
         <Heading className="min-w-0 text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
@@ -417,9 +417,9 @@ export default memo(function ArenaStage({ id, primary = true, compact = false })
           <div className="min-w-0 space-y-4">
             <DuelBar playerName={session.playerName} monsterName={monster.name} st={st} session={session} live={live} />
             <AttackStrip attack={attack} />
-            <div className={compact ? "grid gap-4" : "grid gap-4 md:grid-cols-[minmax(0,19rem)_minmax(0,1fr)]"}>
+            <div className={compact ? "grid gap-4" : "grid gap-4 md:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] lg:grid-cols-1 xl:grid-cols-[minmax(0,19rem)_minmax(0,1fr)]"}>
               <SwingGauge levelKey={levelKey} swing={swing} combo={combo} impact={impact} />
-              <div className="min-w-0 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:p-5">
+              <div className="min-w-0 sf-panel p-4 sm:p-5">
                 <GhostPace id={id} session={session} state={st} flush />
               </div>
             </div>

@@ -61,7 +61,7 @@ export const ReactionLayer = memo(function ReactionLayer({ sessionId, tone = "ca
         ))}
       </div>
       <span
-        className={`pointer-events-none absolute z-[3] inline-flex ${overlay ? "right-3 top-3" : "right-5 top-[3.75rem]"} items-center gap-1 rounded-full px-2.5 py-1 text-xs font-extrabold tabular-nums ${overlay ? "bg-[var(--blue-900)]/80 text-white" : "bg-[var(--accent-soft)] text-[var(--accent-strong)] ring-1 ring-inset ring-[var(--accent-ring)]"}`}
+        className={`pointer-events-none absolute z-[3] inline-flex ${overlay ? "right-3 top-3" : "right-5 top-[3.75rem]"} items-center gap-1 rounded-sm px-2.5 py-1 text-xs font-semibold tabular-nums ${overlay ? "bg-[var(--blue-900)]/80 text-white" : "bg-[var(--accent-soft)] text-[var(--accent-strong)] ring-1 ring-inset ring-[var(--accent-ring)]"}`}
         role="status"
         aria-label={`${count} cheer${count === 1 ? "" : "s"} from viewers`}
       >
@@ -105,7 +105,7 @@ export function ReactionBar({ sessionId, live = true, className = "" }) {
           disabled={busy}
           aria-label={`Cheer: ${k.label}`}
           title={k.label}
-          className="press flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--accent-strong)] shadow-sm hover:border-[var(--accent-ring)] hover:bg-[var(--accent-soft)] disabled:opacity-60"
+          className="press flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--accent-strong)] hover:border-[var(--accent-ring)] hover:bg-[var(--accent-soft)] disabled:opacity-60"
         >
           <Icon name={k.icon} className="h-4 w-4" />
         </button>

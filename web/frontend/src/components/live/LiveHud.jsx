@@ -15,8 +15,8 @@ const GAUGE_IDLE_MS = 2500; // the gauge falls back to zero when no swing has la
 const PB_SHOW_MS = 2800;
 
 const TONES = {
-  card: { text: "text-[var(--ink)]", sub: "text-[var(--muted)]", track: "bg-gray-100", wrap: "border-t border-[var(--border)] pt-4 mt-4" },
-  overlay: { text: "text-white", sub: "text-[var(--blue-100)]", track: "bg-white/20", wrap: "rounded-2xl bg-[var(--blue-900)]/80 p-3 backdrop-blur-sm sm:p-4" },
+  card: { text: "text-[var(--ink)]", sub: "text-[var(--muted)]", track: "bg-[var(--surface-muted)]", wrap: "border-t border-[var(--border)] pt-4 mt-4" },
+  overlay: { text: "text-[var(--ink)]", sub: "text-[var(--ink-2)]", track: "bg-[var(--surface-3)]", wrap: "rounded-sm bg-[var(--night)]/88 p-3 sm:p-4" },
 };
 
 const Combo = memo(function Combo({ value, tone }) {
@@ -28,10 +28,10 @@ const Combo = memo(function Combo({ value, tone }) {
   }, [value]);
   return (
     <div className="min-w-0 text-center" aria-label={`Combo ${value}`}>
-      <p className={`text-[0.65rem] font-extrabold uppercase tracking-wider ${tone.sub}`}>Combo</p>
+      <p className={`text-xs font-semibold ${tone.sub}`}>Combo</p>
       <p key={bump} className={`text-4xl font-extrabold tabular-nums leading-none sm:text-5xl ${tone.text} ${bump ? "tick-up inline-block" : ""}`}>
         {value}
-        <span className="text-xl sm:text-2xl">×</span>
+        <span className="ml-0.5 font-[family-name:var(--font-ui)] text-2xl font-semibold">×</span>
       </p>
     </div>
   );
@@ -42,13 +42,13 @@ const Gauge = memo(function Gauge({ speed, tier, tone }) {
   return (
     <div className="min-w-0 flex-1">
       <div className="flex items-baseline justify-between gap-2">
-        <p className={`text-[0.65rem] font-extrabold uppercase tracking-wider ${tone.sub}`}>Swing speed</p>
+        <p className={`text-xs font-semibold ${tone.sub}`}>Swing speed</p>
         <p className={`text-sm font-extrabold tabular-nums ${tone.text}`}>
           {isNum(speed) && speed > 0 ? speed.toFixed(1) : "0.0"} <span className={`text-xs font-semibold ${tone.sub}`}>m/s{speed > 0 && tier && TIER_LABEL[tier] ? ` · ${TIER_LABEL[tier]}` : ""}</span>
         </p>
       </div>
-      <div className={`relative mt-1.5 h-3 w-full overflow-hidden rounded-full ${tone.track}`} role="meter" aria-label="Swing speed" aria-valuemin={0} aria-valuemax={GAUGE_MAX} aria-valuenow={isNum(speed) ? Number(speed.toFixed(1)) : 0}>
-        <div className="absolute inset-0 origin-left rounded-full bg-[var(--accent)] transition-transform duration-200 ease-out" style={{ transform: `scaleX(${pct})` }} />
+      <div className={`relative hp-cut mt-1.5 h-3 w-full overflow-hidden ${tone.track}`} role="meter" aria-label="Swing speed" aria-valuemin={0} aria-valuemax={GAUGE_MAX} aria-valuenow={isNum(speed) ? Number(speed.toFixed(1)) : 0}>
+        <div className="absolute inset-0 origin-left bg-[var(--accent)] transition-transform duration-200 ease-out" style={{ transform: `scaleX(${pct})` }} />
       </div>
     </div>
   );
@@ -58,18 +58,18 @@ const Race = memo(function Race({ player, monster, tone }) {
   const lead = player === null || monster === null ? null : player > monster ? "player" : monster > player ? "monster" : "even";
   const Row = ({ label, pct, color }) => (
     <div className="flex items-center gap-2">
-      <span className={`w-14 shrink-0 text-xs font-bold ${tone.sub}`}>{label}</span>
-      <div className={`relative h-3 flex-1 overflow-hidden rounded-full ${tone.track}`} role="meter" aria-label={`${label} health`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct === null ? 0 : Math.round(pct * 100)}>
-        <div className="absolute inset-0 origin-left rounded-full transition-transform duration-300 ease-out" style={{ transform: `scaleX(${pct ?? 0})`, background: color }} />
+      <span className={`w-14 shrink-0 text-xs font-semibold ${tone.sub}`}>{label}</span>
+      <div className={`hp-cut relative h-3 flex-1 overflow-hidden ${tone.track}`} role="meter" aria-label={`${label} health`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct === null ? 0 : Math.round(pct * 100)}>
+        <div className="absolute inset-0 origin-left transition-transform duration-300 ease-out" style={{ transform: `scaleX(${pct ?? 0})`, background: color }} />
       </div>
-      <span className={`w-10 shrink-0 text-right text-xs font-extrabold tabular-nums ${tone.text}`}>{pct === null ? "—" : `${Math.round(pct * 100)}%`}</span>
+      <span className={`w-10 shrink-0 text-right text-xs font-semibold tabular-nums ${tone.text}`}>{pct === null ? "—" : `${Math.round(pct * 100)}%`}</span>
     </div>
   );
   return (
     <div className="min-w-0 space-y-1.5">
       <Row label="Player" pct={player} color="var(--hp-player)" />
       <Row label="Monster" pct={monster} color="var(--hp-monster)" />
-      <p className={`text-[0.7rem] font-semibold ${tone.sub}`} aria-live="polite">
+      <p className={`text-xs font-semibold ${tone.sub}`} aria-live="polite">
         {lead === "player" ? "Player ahead" : lead === "monster" ? "Monster ahead" : lead === "even" ? "Dead even" : "Waiting for health data"}
       </p>
     </div>
@@ -141,7 +141,7 @@ export const LiveHud = memo(function LiveHud({ id, variant = "card" }) {
       </div>
       {combo === null && !hasSpeed && variant === "card" && live && <p className={`mt-3 text-xs font-medium ${tone.sub}`}>Combo and swing speed show up once the game reports them for this fight.</p>}
       {pb !== 0 && (
-        <span key={pb} className="pb-pop pointer-events-none absolute -top-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3 py-1 text-xs font-extrabold text-amber-950 shadow-[var(--shadow-lift)]" role="status">
+        <span key={pb} className="pb-pop pointer-events-none absolute -top-3 right-3 inline-flex items-center gap-1.5 rounded-sm bg-[var(--warn)] px-3 py-1 text-xs font-semibold text-[var(--warn-ink)] shadow-[var(--shadow-lift)]" role="status">
           <Icon name="sparkles" className="h-3.5 w-3.5" /> New PB: fastest swing
         </span>
       )}

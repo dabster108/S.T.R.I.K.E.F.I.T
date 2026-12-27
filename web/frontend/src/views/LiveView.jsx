@@ -188,7 +188,7 @@ export default function LiveView() {
     <div className={shown.length > 1 ? "grid gap-12 2xl:grid-cols-2 2xl:gap-8" : ""}>
       {shown.map((id, i) => (
         <Suspense key={id} fallback={<StageSkeleton />}>
-          <ArenaStage id={id} primary={i === 0} compact={shown.length > 1} />
+          <ArenaStage id={id} primary={i === 0} heading={fs && i === 0 ? "h1" : "h2"} compact={shown.length > 1} />
         </Suspense>
       ))}
     </div>
@@ -199,12 +199,12 @@ export default function LiveView() {
   const controls = (
     <div className="flex flex-wrap items-center gap-2">
       <CommentaryControls />
-      <button type="button" onClick={copyLink} className="sf-cta-ghost !min-h-10 !px-4 text-sm">
+      <button type="button" onClick={copyLink} className="line-btn line-btn--sm">
         Copy link
       </button>
-      <button type="button" onClick={fs ? exit : enter} aria-pressed={fs} aria-keyshortcuts="F" title="Full screen for projecting (F)" className="sf-cta !min-h-10 !px-4 text-sm">
+      <button type="button" onClick={fs ? exit : enter} aria-pressed={fs} aria-keyshortcuts="F" title="Full screen for projecting (F)" className="strike-btn strike-btn--sm">
         {fs ? "Exit full screen" : "Full screen"}
-        <kbd className="ml-1.5 border border-white/30 px-1 font-[family-name:var(--font-mono)] text-[0.65rem]" aria-hidden>
+        <kbd className="ml-1.5 rounded-sm border border-current px-1.5 text-xs font-semibold" aria-hidden>
           F
         </kbd>
       </button>
@@ -218,7 +218,7 @@ export default function LiveView() {
     ) : (
       <span className="sf-mono inline-flex items-center gap-1.5 text-[var(--ink-3)]">
         <span className="h-1.5 w-1.5 rounded-full bg-[var(--ink-3)]" aria-hidden />
-        NO FIGHTS RIGHT NOW
+        No fights right now
       </span>
     );
 
@@ -228,7 +228,7 @@ export default function LiveView() {
         <div className="mx-auto max-w-[1920px] space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3">
-              <p className="t-eyebrow">STRIKEFIT · Live Arena</p>
+              <p className="t-h3">Live arena</p>
               {status}
             </div>
             <div className="flex flex-wrap items-center gap-3">
@@ -246,27 +246,20 @@ export default function LiveView() {
     <div className="space-y-8 sf-dash">
       <header className="sf-overview-hero !mb-2">
         <div>
-          <p className="sf-mono">
-            <span className="text-[var(--strike)]">02</span> — REALTIME · LIVE ARENA
-          </p>
-          <h1 className="mt-3 text-[var(--ink)]">
-            Live
-            <br />
-            <span className="text-[var(--ink-2)]">Arena</span>
-          </h1>
-          <p className="sf-lede mt-4 max-w-[36ch]">Fights from the Quest land here in real time — player, boss HP, swing speed.</p>
+          <h1 className="text-[var(--ink)] sm:whitespace-nowrap">Live arena</h1>
+          <p className="t-body mt-5 max-w-[46ch]">Fights from the Quest land here in real time: player, boss HP and swing speed.</p>
         </div>
         <div className="flex flex-col items-start gap-3 sm:items-end">
           {live > 0 ? (
             <p className="sf-overview-counter">
               {live}
-              <span className="sf-mono ml-2 text-[0.35em] tracking-[0.12em] text-[var(--ink-3)]">LIVE</span>
+              <span>live now</span>
             </p>
           ) : (
             status
           )}
-          {controls}
         </div>
+        <div className="min-[960px]:col-span-2">{controls}</div>
       </header>
 
       {players.length > 1 && <ArenaSwitcher players={players} choice={active} onChoose={choose} />}
@@ -274,15 +267,15 @@ export default function LiveView() {
       {stages}
 
       <section aria-labelledby="milestones-title">
-        <SectionRule id="milestones-title" index="03" title="Milestones · all players" />
+        <SectionRule id="milestones-title" title="Everyone's milestones" />
         <ActivityFeed className="mt-4" limit={10} title="Activity" />
       </section>
 
       <section aria-labelledby="log-title">
-        <SectionRule id="log-title" index="04" title="Full event log" aside={<span className="sf-mono text-[var(--ink-3)]">every event</span>} />
+        <SectionRule id="log-title" title="Full event log" />
         <details className="group mt-4" onToggle={(e) => setLogOpen(e.currentTarget.open)}>
-          <summary className="press sf-mono inline-flex cursor-pointer list-none items-center gap-2 border border-[var(--border)] px-3.5 py-2 text-[11px] text-[var(--ink-2)] hover:text-[var(--ink)]">
-            <Icon name="list" className="h-4 w-4" /> {logOpen ? "HIDE" : "SHOW"} FULL EVENT LOG
+          <summary className="press inline-flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-sm bg-[var(--surface)] px-4 text-[0.95rem] font-semibold text-[var(--ink-2)] hover:text-[var(--ink)]">
+            <Icon name="list" className="h-4 w-4" /> {logOpen ? "Hide" : "Show"} every event
           </summary>
           {logOpen && <FullEventLog />}
         </details>

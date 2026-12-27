@@ -17,9 +17,9 @@ const TONE = {
   good: "bg-[var(--good-soft)] text-[var(--good-ink)]",
   bad: "bg-[var(--bad-soft)] text-[var(--bad-ink)]",
   warn: "bg-[var(--warn-soft)] text-[var(--warn-ink)]",
-  muted: "bg-gray-100 text-[var(--muted)]",
+  muted: "bg-[var(--surface-muted)] text-[var(--muted)]",
 };
-const OVERLAY_TONE = { accent: "bg-[var(--accent)]", good: "bg-[var(--good)]", bad: "bg-[var(--bad)]", warn: "bg-[var(--warn)]", muted: "bg-white/25" };
+const OVERLAY_TONE = { accent: "bg-[var(--accent)]", good: "bg-[var(--good)]", bad: "bg-[var(--bad)]", warn: "bg-[var(--warn)]", muted: "bg-[var(--ink-3)]" };
 
 /** The commentary for one fight stage: pass this to CaptionBar and CommentaryLog. `speak`: read this fight's lines aloud when speech is on. */
 export function useStageCommentary(id, entry, { speak = false } = {}) {
@@ -77,13 +77,13 @@ export const CaptionBar = memo(function CaptionBar({ commentary, variant = "stag
       data-testid="commentary-caption"
       className={
         overlay
-          ? "flex min-h-[3.25rem] items-center gap-3 rounded-xl bg-[var(--blue-900)]/90 px-4 py-2.5 text-white shadow-[var(--shadow-lift)] sm:min-h-[4rem]"
-          : "flex min-h-[4.75rem] items-center gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 shadow-[var(--shadow-card)] sm:min-h-[6rem] sm:px-6"
+          ? "flex min-h-[3.25rem] items-center gap-3 rounded-sm bg-[var(--night)]/90 px-4 py-2.5 text-[var(--ink)] sm:min-h-[4rem]"
+          : "flex min-h-[4.75rem] items-center gap-4 sf-panel px-4 py-3 sm:min-h-[6rem] sm:px-6"
       }
     >
       <span
-        className={`flex shrink-0 items-center justify-center rounded-full ${overlay ? "h-8 w-8 text-white" : "h-10 w-10 sm:h-12 sm:w-12"} ${
-          showing ? (overlay ? OVERLAY_TONE[line.tone] || OVERLAY_TONE.muted : TONE[line.tone] || TONE.muted) : overlay ? "bg-white/20" : "bg-gray-100 text-[var(--muted)]"
+        className={`flex shrink-0 items-center justify-center rounded-full ${overlay ? "h-8 w-8 text-[var(--on-accent)]" : "h-10 w-10 sm:h-12 sm:w-12"} ${
+          showing ? (overlay ? OVERLAY_TONE[line.tone] || OVERLAY_TONE.muted : TONE[line.tone] || TONE.muted) : overlay ? "bg-[var(--ink-3)]" : "bg-[var(--surface-muted)] text-[var(--muted)]"
         }`}
         aria-hidden
       >
@@ -97,7 +97,7 @@ export const CaptionBar = memo(function CaptionBar({ commentary, variant = "stag
         data-source={showing ? (line.ai ? "ai" : "plain") : undefined}
         className={
           overlay
-            ? `min-w-0 flex-1 text-base font-extrabold leading-snug tracking-tight sm:text-xl ${showing ? "text-white" : "text-[var(--blue-100)]"}`
+            ? `min-w-0 flex-1 text-base font-extrabold leading-snug tracking-tight sm:text-xl ${showing ? "text-[var(--ink)]" : "text-[var(--ink-2)]"}`
             : `min-w-0 flex-1 text-xl font-extrabold leading-snug tracking-tight sm:text-3xl 2xl:text-4xl ${showing ? "text-[var(--ink)]" : "text-[var(--muted)]"}`
         }
       >
@@ -113,7 +113,7 @@ function FullTimeReport({ summary }) {
   const S = COMMENTARY.summary;
   return (
     <div className="border-b border-[var(--border)] bg-[var(--accent-soft)]/40 px-4 py-3" data-testid="commentary-summary" data-source={summary.ai ? "ai" : "plain"}>
-      <p className="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">{S.title}</p>
+      <p className="text-xs font-semibold text-[var(--accent)]">{S.title}</p>
       <p key={summary.key} aria-live="polite" className="mt-1 text-base font-semibold leading-snug text-[var(--ink)] sm:text-lg">
         <TypedText text={summary.text} animate={!reduced} stepMs={S.typeStepMs} maxChars={S.typeMaxChars} />
       </p>
@@ -125,7 +125,7 @@ export const CommentaryLog = memo(function CommentaryLog({ commentary }) {
   if (!commentary.enabled) return null;
   const { log, summary } = commentary;
   return (
-    <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-card)]" aria-label="Commentary log">
+    <section className="sf-panel" aria-label="Commentary log">
       <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3">
         <h2 className="text-sm font-bold tracking-tight text-[var(--ink)]">Commentary</h2>
         <span className="text-xs font-semibold text-[var(--muted)]">last {COMMENTARY.logMax} lines, newest first</span>

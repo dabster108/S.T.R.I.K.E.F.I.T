@@ -18,8 +18,8 @@ const PAD = { t: 10, r: 12, b: 24, l: 40 };
 const BLOCK_MIN_H = 238; // every state is this tall, so the card doesn't jump when the best fight arrives (or doesn't)
 
 const CHIP_TONE = {
-  ahead: "bg-[var(--good-soft)] text-[var(--good-ink)] ring-emerald-200",
-  behind: "bg-[var(--warn-soft)] text-[var(--warn-ink)] ring-amber-200",
+  ahead: "bg-[var(--good-soft)] text-[var(--good-ink)] ring-[var(--good-line)]",
+  behind: "bg-[var(--warn-soft)] text-[var(--warn-ink)] ring-[var(--warn-line)]",
   level: "bg-[var(--accent-soft)] text-[var(--accent-strong)] ring-[var(--accent-ring)]",
 };
 
@@ -47,7 +47,7 @@ function PaceChart({ live, ghost, now, ghostBest }) {
           ))}
           <text x={PAD.l} y={H - 6} fontSize="10.5" fill="var(--muted)">00:00</text>
           <text x={width - PAD.r} y={H - 6} textAnchor="end" fontSize="10.5" fill="var(--muted)">{clockText(maxT)}</text>
-          {ghost && ghost.length > 1 && <path d={line(ghost)} fill="none" stroke="var(--blue-300)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" opacity="0.55" />}
+          {ghost && ghost.length > 1 && <path d={line(ghost)} fill="none" stroke="var(--ice)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" opacity="0.55" />}
           {livePts.length > 1 && <path d={line(livePts)} fill="none" stroke="var(--accent)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />}
           {end && <circle cx={sx(end.t)} cy={sy(end.damage)} r="4.5" fill="var(--surface)" stroke="var(--accent)" strokeWidth="2.5" />}
         </svg>
@@ -77,8 +77,8 @@ export default function GhostPace({ id, session, state, flush = false }) {
   return (
     <section className={flush ? "" : "mt-4 border-t border-[var(--border)] pt-3"} style={{ minHeight: BLOCK_MIN_H }} aria-label="Pace against your best fight">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-xs font-bold text-[var(--ink)]">Damage pace</h3>
-        {chip && <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-extrabold ring-1 ring-inset ${CHIP_TONE[chip.tone]}`}>{chip.text}</span>}
+        <h3 className="text-xs font-semibold text-[var(--ink)]">Damage pace</h3>
+        {chip && <span className={`inline-flex items-center rounded-sm px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${CHIP_TONE[chip.tone]}`}>{chip.text}</span>}
       </div>
       <div className="mt-2">
         <PaceChart live={live} ghost={hasGhost ? data.points : null} now={now} ghostBest={hasGhost} />
@@ -89,7 +89,7 @@ export default function GhostPace({ id, session, state, flush = false }) {
         </li>
         {hasGhost && (
           <li className="inline-flex items-center gap-1.5">
-            <span className="h-1 w-4 rounded-full bg-[var(--blue-300)] opacity-60" aria-hidden /> Your best · {formatNumber(data.best.totalDamage)} dmg, {formatDateTime(data.best.startedAt)}
+            <span className="h-1 w-4 rounded-full bg-[var(--ice)] opacity-60" aria-hidden /> Your best · {formatNumber(data.best.totalDamage)} dmg, {formatDateTime(data.best.startedAt)}
           </li>
         )}
       </ul>

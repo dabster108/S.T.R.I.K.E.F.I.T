@@ -17,7 +17,7 @@ const TIER_TONE = { full: "text-[var(--accent-strong)]", medium: "text-[var(--ac
 
 export function LiveChip({ label = "Live" }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--good-soft)] px-2 py-0.5 text-xs font-extrabold uppercase tracking-wide text-[var(--good-ink)] ring-1 ring-inset ring-emerald-200">
+    <span className="inline-flex items-center gap-1.5 rounded-sm bg-[var(--good-soft)] px-2 py-0.5 text-xs font-semibold text-[var(--good-ink)] ring-1 ring-inset ring-[var(--good-line)]">
       <span className="relative flex h-2 w-2" aria-hidden>
         <span className="absolute inset-0 animate-ping rounded-full bg-[var(--good)] opacity-60 motion-reduce:animate-none" />
         <span className="relative h-2 w-2 rounded-full bg-[var(--good)]" />
@@ -49,14 +49,14 @@ export function HpBar({ label, value, max, tone = "player", popups = [], size = 
         <div className="mb-2 flex items-end justify-between gap-3">
           <span className="flex min-w-0 items-center gap-2">
             <span
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[var(--on-accent)]"
               style={{ background: monster ? "var(--hp-monster)" : "var(--hp-player)" }}
               aria-hidden
             >
               <Icon name={monster ? "flame" : "player"} className="h-4 w-4" />
             </span>
             <span className="min-w-0">
-              <span className="block text-[0.7rem] font-extrabold uppercase tracking-wider" style={{ color: monster ? "var(--hp-monster)" : "var(--hp-player)" }}>
+              <span className="block text-xs font-extrabold" style={{ color: monster ? "var(--hp-monster)" : "var(--hp-player)" }}>
                 {label}
               </span>
               {sub && <span className="block truncate text-sm font-bold text-[var(--ink)]">{sub}</span>}
@@ -75,7 +75,7 @@ export function HpBar({ label, value, max, tone = "player", popups = [], size = 
         </div>
       )}
       <div
-        className={`relative w-full overflow-hidden rounded-full bg-gray-100 ${lg ? "h-5" : "h-3"}`}
+        className={`hp-cut relative w-full overflow-hidden bg-[var(--surface-muted)] ${lg ? "h-5" : "h-3"}`}
         role="meter"
         aria-label={`${label} health`}
         aria-valuemin={0}
@@ -83,14 +83,14 @@ export function HpBar({ label, value, max, tone = "player", popups = [], size = 
         aria-valuenow={ok ? Math.round(value) : 0}
       >
         <div
-          className="absolute inset-0 origin-left rounded-full transition-transform delay-300 duration-700 ease-out"
+          className="absolute inset-0 origin-left transition-transform delay-300 duration-700 ease-out"
           style={{ transform: `scaleX(${pct})`, background: monster ? "var(--hp-monster-trail)" : "var(--hp-player-trail)" }}
         />
         <div
-          className="absolute inset-0 origin-left rounded-full transition-transform duration-300 ease-out"
+          className="absolute inset-0 origin-left transition-transform duration-300 ease-out"
           style={{ transform: `scaleX(${pct})`, background: monster ? "var(--hp-monster)" : "var(--hp-player)" }}
         />
-        {flash && <div key={flash.key} className="hp-flash absolute inset-y-0 bg-white" style={{ left: `${flash.from * 100}%`, width: `${(flash.to - flash.from) * 100}%` }} aria-hidden />}
+        {flash && <div key={flash.key} className="hp-flash absolute inset-y-0 bg-[var(--surface)]" style={{ left: `${flash.from * 100}%`, width: `${(flash.to - flash.from) * 100}%` }} aria-hidden />}
       </div>
       <div className={`pointer-events-none absolute right-12 ${lg ? "-top-3" : "-top-1"}`} aria-hidden>
         {popups.map((p) => (
@@ -172,7 +172,7 @@ export const LiveArenaCard = memo(function LiveArenaCard({ id, compact = false }
 
   return (
     <article
-      className={`flash-in relative min-w-0 overflow-hidden rounded-2xl border bg-[var(--surface)] shadow-[var(--shadow-card)] transition-[opacity,border-color] duration-500 ${
+      className={`flash-in relative min-w-0 overflow-hidden rounded-2xl border bg-[var(--surface)] transition-[opacity,border-color] duration-500 ${
         live ? "live-pulse border-[var(--accent-ring)]" : "border-[var(--border)] opacity-80"
       } ${compact ? "p-4" : "p-5"}`}
       aria-label={`${session.playerName}, ${levelName(session.level)}`}
@@ -180,7 +180,7 @@ export const LiveArenaCard = memo(function LiveArenaCard({ id, compact = false }
       <ReactionLayer sessionId={session.id} />
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-sm font-extrabold text-white shadow-[var(--shadow-glow)]">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-sm font-extrabold text-[var(--on-accent)] shadow-[var(--shadow-glow)]">
             {session.playerName.slice(0, 2).toUpperCase()}
           </span>
           <div className="min-w-0">
