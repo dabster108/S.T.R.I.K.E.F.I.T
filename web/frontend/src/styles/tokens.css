@@ -1,101 +1,121 @@
-/* STRIKEFIT shared tokens — landing + dashboard. Paper / ink / strike orange. */
+/* STRIKEFIT design tokens: one source for the public site and the dashboard.
+   The world is cold steel. Heat appears only where force lands, so colour always means effort:
+   steel (tap) -> cherry (light) -> strike (medium) -> amber (full power) -> white heat (3D and flashes only). */
 
 :root {
-  /* Brand base — white paper, ink type, strike orange-red (landing CTA). */
-  --paper: #ffffff;
-  --paper-2: #ffffff;
-  --paper-3: #f7f7f5;
-  --ink: #121210;
-  --ink-2: #5b5a52;
-  --ink-3: #8f8d82;
-  --strike: #ff3b1d;
-  --strike-ink: #ffffff;
-  --flash: #ff3b1d;
-  --win: #2e6b3f;
-  --win-glow: #3d8f52;
-  --loss: #8a1f1f;
-  --night: #151613;
-  --night-2: #1e201b;
-  --hairline: 1px solid rgba(18, 18, 16, 0.14);
+  color-scheme: dark;
 
-  --radius-s: 6px;
-  --radius-m: 14px;
-  --radius-l: 28px;
+  /* ── steel: grounds, surfaces, lines, text ── */
+  --void: #06080b;
+  --bg: #0b0e12;
+  --bg-deep: #080a0e;
+  --surface: #12171d;
+  --surface-muted: #1a2129;
+  --surface-3: #242d37;
+  --border: rgba(178, 198, 218, 0.14);
+  --border-strong: rgba(178, 198, 218, 0.3);
+  --hairline: 1px solid var(--border);
+  --ink: #edf2f6;
+  --ink-2: #aab6c3;
+  --ink-3: #8593a3;
+  --plate: #c3ccd6; /* brushed titanium: the one light ground */
+  --plate-ink: #0b0e12;
+  --plate-ink-2: #37424e;
 
-  --bg: var(--paper);
-  --bg-deep: var(--paper-3);
-  --surface: var(--paper);
-  --surface-muted: var(--paper-3);
-  --border: rgba(18, 18, 16, 0.14);
-  --border-strong: rgba(18, 18, 16, 0.28);
+  /* ── heat: the accent and the force scale ── */
+  --strike: #ff2f3b;
+  --strike-hot: #ff6a5c; /* hover, and small red text on raised surfaces */
+  --strike-ink: #0b0e12; /* text on strike */
+  --on-accent: #0b0e12; /* text on any bright fill */
+  --heat-0: #26303a;
+  --heat-1: #6b7a8a;
+  --heat-2: #c22f3f;
+  --heat-3: #ff4a33;
+  --heat-4: #ffb02e;
+  --heat-5: #fff1cf;
+
+  /* ── the three guardians own one hue each, everywhere ── */
+  --level-1: #b9dc45;
+  --level-2: #a985ff;
+  --level-3: #ff8347;
+
+  /* ── semantic aliases used across the app ── */
+  --paper: var(--bg);
+  --paper-2: var(--surface);
+  --paper-3: var(--surface-muted);
+  --night: var(--void);
+  --night-2: var(--surface-muted);
   --ink-secondary: var(--ink-2);
+  --ink-primary: var(--ink);
+  --ink-tertiary: var(--ink-3);
   --muted: var(--ink-3);
-  --ink-inverse: var(--paper);
-  --tooltip-bg: var(--night);
+  --ink-inverse: var(--bg);
+  --tooltip-bg: var(--ink);
 
-  /* Accent aliases → strike (landing CTA orange) */
   --accent: var(--strike);
-  --accent-strong: #e02f14;
-  --accent-soft: rgba(255, 59, 29, 0.1);
-  --accent-ring: rgba(255, 59, 29, 0.28);
-  --accent-glow: rgb(255 59 29 / 0.28);
+  --accent-strong: var(--strike-hot);
+  --accent-soft: rgba(255, 47, 59, 0.13);
+  --accent-ring: rgba(255, 47, 59, 0.42);
+  --accent-glow: rgba(255, 47, 59, 0.32);
 
+  --ice: #8ecbf2; /* second data colour, and the player's side in a fight */
+  --ice-soft: rgba(142, 203, 242, 0.13);
+  --win: #45d49b;
+  --win-glow: #45d49b;
+  --loss: #f0718f;
   --good: var(--win);
-  --good-soft: rgba(46, 107, 63, 0.14);
-  --good-ink: var(--win);
-  --warn: #9a6b16;
-  --warn-soft: rgba(154, 107, 22, 0.12);
-  --warn-ink: #7a5410;
+  --good-soft: rgba(69, 212, 155, 0.13);
+  --good-line: rgba(69, 212, 155, 0.34);
+  --good-ink: #6fe3b4;
+  --warn: #ffb02e;
+  --warn-soft: rgba(255, 176, 46, 0.13);
+  --warn-line: rgba(255, 176, 46, 0.36);
+  --warn-ink: #ffc76b;
   --bad: var(--loss);
-  --bad-soft: rgba(138, 31, 31, 0.12);
-  --bad-ink: var(--loss);
+  --bad-soft: rgba(240, 113, 143, 0.13);
+  --bad-line: rgba(240, 113, 143, 0.36);
+  --bad-ink: #ff98b0;
 
-  --grid: rgba(18, 18, 16, 0.06);
-  --skeleton: transparent;
-  --level-1: var(--win);
-  --level-2: var(--ink);
-  --level-3: var(--strike);
-  --hp-player: var(--strike);
-  --hp-monster: var(--loss);
-  --hp-player-trail: rgba(255, 59, 29, 0.25);
-  --hp-monster-trail: rgba(138, 31, 31, 0.25);
-  --tier-tap: var(--ink-3);
-  --tier-light: var(--ink-2);
-  --tier-medium: var(--ink);
-  --tier-full: var(--strike);
+  --grid: rgba(178, 198, 218, 0.09);
+  --skeleton: rgba(178, 198, 218, 0.07);
+  --hp-player: var(--ice);
+  --hp-monster: var(--strike);
+  --hp-player-trail: rgba(142, 203, 242, 0.34);
+  --hp-monster-trail: rgba(255, 176, 46, 0.6);
+  --tier-tap: var(--heat-1);
+  --tier-light: var(--heat-2);
+  --tier-medium: var(--heat-3);
+  --tier-full: var(--heat-4);
 
-  --blue-100: var(--paper-3);
-  --blue-300: var(--ink-3);
-  --blue-400: var(--ink-2);
-  --blue-500: var(--ink);
-  --blue-800: var(--night-2);
-  --blue-900: var(--night);
-  --studio-dot: var(--strike);
-  --navy-950: #0b0c0a;
-  --navy-900: var(--night);
-  --navy-800: var(--night-2);
-  --navy-700: #2a2c26;
+  /* ── shape: machined edges. Nothing is a pill; round is for dots and avatars only ── */
+  --radius-s: 2px;
+  --radius-m: 3px;
+  --radius-l: 4px;
+  --cut: -14deg; /* the strike angle: buttons, HP bars, section cuts and the mark all lean by it */
 
-  --font-display: "Inter Tight", "Inter Tight Fallback", system-ui, sans-serif;
-  --font-ui: "Space Grotesk", "Space Grotesk Fallback", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace;
+  /* ── type ── */
+  --font-display: "Anybody Variable", "Anybody Fallback", "Arial Black", sans-serif;
+  --font-ui: "Saira Variable", "Saira Fallback", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace; /* code and formulas only */
+  --wide: 132%; /* headlines */
+  --score: 72%; /* scoreboard figures */
   --fw-body: 400;
   --fw-label: 500;
   --fw-title: 600;
-  --fw-heading: 700;
-  --fs-display: clamp(56px, 9vw, 176px);
-  --fs-h2: clamp(40px, 6vw, 112px);
-  --fs-h1: clamp(2.35rem, 1.5rem + 2.6vw, 3.6rem);
-  --fs-h3: clamp(1.15rem, 1rem + 0.5vw, 1.45rem);
-  --fs-stat: clamp(2.75rem, 1.6rem + 3.2vw, 5.5rem);
-  --tracking-tight: -0.05em;
-  --tracking-tighter: -0.06em;
+  --fw-heading: 820;
+  --fs-display: clamp(2.7rem, 0.9rem + 6vw, 6rem);
+  --fs-h2: clamp(2rem, 1.1rem + 3.3vw, 4.25rem);
+  --fs-h1: clamp(1.9rem, 1.3rem + 2.2vw, 3.3rem);
+  --fs-h3: clamp(1.1rem, 1rem + 0.4vw, 1.35rem);
+  --fs-stat: clamp(2.5rem, 1.6rem + 2.6vw, 4.5rem);
+  --tracking-tight: -0.012em;
+  --tracking-tighter: -0.02em;
 
   --shadow-card: none;
   --shadow-sm: none;
-  --shadow-lg: none;
-  --shadow-lift: none;
-  --shadow-glow: 0 0 0 1px rgba(255, 59, 29, 0.22);
+  --shadow-lg: 0 24px 60px -24px rgba(0, 0, 0, 0.8);
+  --shadow-lift: 0 16px 36px -18px rgba(0, 0, 0, 0.85);
+  --shadow-glow: 0 10px 30px -12px var(--accent-glow);
 
   --motion-fast: 150ms;
   --motion-base: 250ms;
@@ -103,88 +123,48 @@
   --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --motion-stagger: 60ms;
   --motion-rise: 12px;
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-out: var(--motion-ease);
   --dur-fast: var(--motion-fast);
   --dur: var(--motion-base);
   --dur-slow: var(--motion-slow);
 
-  --sidebar-w: 16.75rem;
+  --sidebar-w: 15.5rem;
   --sidebar-w-collapsed: 4.5rem;
-  --nav-h: 3.35rem;
-
-  --grad-brand: linear-gradient(135deg, var(--strike) 0%, var(--ink) 100%);
+  --nav-h: 4rem;
+  --edge: clamp(1.1rem, 4.2vw, 4.5rem);
 }
 
-.studio-shell,
-body {
-  font-family: var(--font-ui);
-}
-
-.studio-shell h1,
-.studio-shell h2,
-.studio-shell h3,
-.studio-shell .t-h1,
-.studio-shell .t-h2,
-.studio-shell .t-h3,
-.studio-shell .t-display,
-.studio-shell .sf-display,
-.studio-shell .sf-display-md,
-.studio-shell .sf-h2 {
-  font-family: var(--font-display);
-}
-.studio-shell p,
-.studio-shell .t-body,
-.studio-shell label,
-.studio-shell input,
-.studio-shell button,
-.studio-shell a,
-.studio-shell li,
-.studio-shell td,
-.studio-shell th {
-  font-family: var(--font-ui);
-}
-.studio-shell .sf-mono,
-.studio-shell .t-index,
-.studio-shell .t-eyebrow,
-.studio-shell .t-kicker,
-.studio-shell .readout,
-.studio-shell kbd {
-  font-family: var(--font-mono);
-}
-
-.theme-dark,
-.sf-night {
-  --bg: var(--night);
-  --bg-deep: #0b0c0a;
-  --surface: var(--night-2);
-  --surface-muted: #2a2c26;
-  --border: rgba(236, 233, 223, 0.12);
-  --border-strong: rgba(236, 233, 223, 0.22);
-  --ink: var(--paper);
-  --ink-secondary: rgba(236, 233, 223, 0.72);
-  --muted: rgba(236, 233, 223, 0.48);
-  --accent: var(--strike);
-  --accent-strong: #ff6a52;
-  --accent-soft: rgba(255, 59, 29, 0.16);
-  --accent-ring: rgba(255, 59, 29, 0.35);
-  --good: #6dbf7a;
-  --good-ink: #6dbf7a;
-  --good-soft: rgba(109, 191, 122, 0.14);
+/* Titanium plate: the light ground. Every token a component reads flips here, so anything can sit on it. */
+.on-plate {
+  --ink: var(--plate-ink);
+  --ink-2: var(--plate-ink-2);
+  --ink-3: #46525f;
+  --surface: #d3dae2;
+  --surface-muted: #b3bdc9;
+  --border: rgba(11, 14, 18, 0.2);
+  --border-strong: rgba(11, 14, 18, 0.45);
+  --accent: #b5101f;
+  --strike: #b5101f;
+  --strike-hot: #8d0a17;
+  --strike-ink: #ffffff;
+  --on-accent: #ffffff;
   color: var(--ink);
-  color-scheme: dark;
 }
 
-.chip-easy {
-  background: var(--night);
-  color: #c8e6c9;
-}
-.chip-medium {
-  background: transparent;
-  color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--ink);
-}
-.chip-hard {
-  background: var(--strike);
-  color: var(--paper);
+/* The method page prints on white paper: the same tokens, in ink. */
+@media print {
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-muted: #f1f3f5;
+    --border: rgba(11, 14, 18, 0.22);
+    --border-strong: rgba(11, 14, 18, 0.5);
+    --ink: #0b0e12;
+    --ink-2: #333d47;
+    --ink-3: #55616d;
+    --strike: #b5101f;
+    --strike-hot: #b5101f;
+  }
 }

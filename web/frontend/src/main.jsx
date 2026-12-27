@@ -3,13 +3,13 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App.jsx";
 import "./styles.css";
-import display700 from "@fontsource/inter-tight/files/inter-tight-latin-700-normal.woff2?url";
-import ui500 from "@fontsource/inter-tight/files/inter-tight-latin-500-normal.woff2?url";
+import displayFace from "@fontsource-variable/anybody/files/anybody-latin-standard-normal.woff2?url";
+import uiFace from "@fontsource-variable/saira/files/saira-latin-standard-normal.woff2?url";
 import { startSpotlight } from "./motion/spotlight.js";
 import { initDemoFlag } from "./demo/mode.js";
 
 // Fetch the two above-the-fold faces now, instead of when the first text using them is laid out.
-for (const href of [display700, ui500, "/fonts/instrument-serif-latin-400.woff2"]) {
+for (const href of [displayFace, uiFace]) {
   const link = document.createElement("link");
   link.rel = "preload";
   link.as = "font";

@@ -1,0 +1,843 @@
+/* Public pages other than the front page: guardians, demo, practice, story, method, study, feedback, broadcast, challenge,
+   wrapped, 404. They share one page frame (.pub) and one title treatment (.pub-head). */
+
+.pub {
+  position: relative;
+  min-height: 100vh;
+  overflow-x: clip;
+  background: var(--bg);
+  color: var(--ink);
+}
+.pub > main {
+  outline: none;
+}
+.pub-head {
+  display: grid;
+  gap: 1.75rem;
+  padding: clamp(3rem, 2rem + 6vw, 8rem) var(--edge) clamp(2.5rem, 5vw, 5rem);
+}
+.pub-head h1,
+.h-page {
+  font-family: var(--font-display);
+  font-size: var(--fs-display);
+  font-weight: 860;
+  font-stretch: var(--wide);
+  letter-spacing: -0.03em;
+  line-height: 0.88;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.pub-head-side .cta-row {
+  margin-top: 1.5rem;
+}
+.pub-head-side > p,
+.pub-head > p {
+  max-width: 48ch;
+  font-size: clamp(1.08rem, 1rem + 0.35vw, 1.28rem);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+@media (min-width: 1000px) {
+  .pub-head {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 4rem;
+  }
+}
+.field {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.85rem;
+  background: var(--surface-muted);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-s);
+  font-size: 1rem;
+  color: var(--ink);
+}
+
+/* ── guardians, one screen each, each in its own light ── */
+.mon-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.75rem;
+  margin-top: 1.25rem;
+}
+.mon-jump a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.4em;
+}
+[data-level="Easy"] { --lv: var(--level-1); }
+[data-level="Medium"] { --lv: var(--level-2); }
+[data-level="Hard"] { --lv: var(--level-3); }
+.mon-jump a {
+  text-decoration-color: var(--lv);
+}
+.mon-for {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  color: var(--ink-2);
+}
+.mon {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  padding: 0 var(--edge) clamp(3rem, 6vw, 6rem);
+  scroll-margin-top: var(--nav-h);
+  overflow: clip;
+}
+.mon::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: 0 -20% 0 auto;
+  width: 78%;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--lv) 38%, var(--bg)), color-mix(in srgb, var(--lv) 9%, var(--bg)));
+  transform: skewX(var(--cut));
+}
+.mon-art {
+  position: relative;
+  z-index: -1;
+  height: min(120vw, 40rem);
+}
+.mon-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+.mon[data-level="Hard"] .mon-art img {
+  object-fit: cover;
+  object-position: 50% 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+}
+.mon-copy {
+  position: relative;
+  max-width: 40rem;
+}
+.mon-level {
+  margin-top: 1.5rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--lv);
+}
+.mon h2 {
+  margin-top: 0.6rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.9rem, 1.2rem + 5.4vw, 7rem);
+  font-weight: 860;
+  font-stretch: 122%;
+  letter-spacing: -0.03em;
+  line-height: 0.86;
+  text-transform: uppercase;
+}
+.mon h2 span {
+  display: block;
+  font-size: 0.42em;
+  font-stretch: 78%;
+  letter-spacing: 0;
+  margin-bottom: 0.2em;
+}
+.mon-lore {
+  margin-top: 1.5rem;
+  max-width: 44ch;
+  font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
+  line-height: 1.5;
+  color: #cbd4de;
+}
+.mon-stars {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  color: var(--ink-2);
+}
+.mon-stars strong {
+  color: var(--ink);
+}
+.mon-hp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: end;
+  gap: 0.9rem;
+  margin-top: 2rem;
+  padding-left: 0.3rem;
+}
+.mon-hp .hp {
+  --hp-c: var(--lv);
+  height: 1.15rem;
+  margin-bottom: 0.15rem;
+}
+.mon-hp b {
+  font-family: var(--font-display);
+  font-stretch: var(--score);
+  font-size: 2.9rem;
+  font-weight: 840;
+  line-height: 0.75;
+}
+.mon-hp > span:last-child {
+  font-weight: 600;
+}
+.mon-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem 2rem;
+  margin-top: 1.75rem;
+}
+.mon-facts dt {
+  color: var(--ink-2);
+}
+.mon-facts dd {
+  margin-top: 0.15rem;
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.mon-tips {
+  margin-top: 2rem;
+}
+.mon-tips h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.mon-tips li {
+  margin-top: 0.6rem;
+  max-width: 50ch;
+  line-height: 1.5;
+  color: #cbd4de;
+}
+@media (min-width: 900px) {
+  .mon {
+    min-height: calc(100vh - var(--nav-h));
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    padding-block: 5rem;
+  }
+  .mon-art {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 60%;
+    height: auto;
+  }
+  .mon-copy {
+    width: 46%;
+  }
+  /* the Warden's screen mirrors the other two */
+  .mon[data-level="Medium"] .mon-art {
+    inset: 0 auto 0 0;
+  }
+  .mon[data-level="Medium"] .mon-copy {
+    margin-left: auto;
+  }
+  .mon[data-level="Medium"]::before {
+    inset: 0 auto 0 -20%;
+  }
+}
+.pub-monsters .cta-red p a {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* ── demo ── */
+.film--lead {
+  margin-top: 0;
+}
+.film--lead .film-frame {
+  max-height: calc(100vh - var(--nav-h) - 9rem);
+}
+.demo-notes {
+  padding: clamp(4rem, 8vw, 8rem) var(--edge);
+}
+.demo-notes dl {
+  display: grid;
+  gap: 2.25rem 3rem;
+  margin: 2.5rem 0 3rem;
+}
+.demo-notes dt {
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+.demo-notes dd {
+  margin-top: 0.5rem;
+  max-width: 44ch;
+  font-size: 1.08rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+@media (min-width: 900px) {
+  .demo-notes dl {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ── 404 ── */
+.miss {
+  padding: clamp(3rem, 8vw, 8rem) var(--edge);
+}
+.miss h1 {
+  font-family: var(--font-display);
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-heading);
+  font-stretch: var(--wide);
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+.miss h1 span {
+  display: block;
+  font-size: clamp(8rem, 30vw, 24rem);
+  font-stretch: 150%;
+  letter-spacing: -0.04em;
+  line-height: 0.78;
+  margin: 0 0 0.12em -0.04em;
+  color: var(--strike);
+  transform: skewX(var(--cut));
+  transform-origin: left bottom;
+}
+.studio-shell .miss h1 span {
+  font-size: clamp(6rem, 18vw, 14rem);
+}
+.miss p {
+  margin-top: 1.5rem;
+  max-width: 56ch;
+  font-size: 1.1rem;
+  line-height: 1.6;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.miss ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 2rem;
+  margin-top: 1.25rem;
+}
+.miss li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--strike);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.35em;
+}
+.miss kbd {
+  padding: 0.1em 0.45em;
+  border: 1px solid var(--border-strong);
+  border-radius: 2px;
+  font-family: var(--font-ui);
+}
+
+/* ── demo-mode ribbon ── */
+.demo-ribbon {
+  position: fixed;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  max-width: calc(100vw - 1.5rem);
+  padding: 0.3rem 0.35rem 0.3rem 0.9rem;
+  background: var(--warn);
+  color: #0b0e12;
+  border-radius: var(--radius-s);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.demo-ribbon p span {
+  font-weight: 500;
+}
+.demo-ribbon button {
+  min-height: 2rem;
+  padding: 0 0.75rem;
+  background: #0b0e12;
+  color: #edf2f6;
+  border-radius: 2px;
+}
+/* the dashboard keeps its rail and first column on the left, so there the ribbon sits right and toasts stack above it */
+:root:has(.studio-shell) .demo-ribbon {
+  left: auto;
+  right: 0.75rem;
+}
+:root:has(.demo-ribbon) .nav-sheet {
+  padding-bottom: 5rem;
+}
+:root:has(.demo-ribbon) .toast-stack {
+  bottom: 4rem;
+}
+@media (max-width: 639px) {
+  .demo-ribbon p span {
+    display: none;
+  }
+}
+
+/* broadcast: the stage leads, the words stay out of its way */
+.bc-page > main {
+  max-width: 82rem;
+  margin-inline: auto;
+  padding: clamp(2rem, 4vw, 4rem) var(--edge) 5rem;
+}
+.bc-head {
+  display: grid;
+  gap: 1.5rem;
+}
+.bc-head h1 {
+  font-size: clamp(2.4rem, 1.2rem + 4.6vw, 5.25rem);
+}
+.bc-head p {
+  max-width: 52ch;
+  margin-bottom: 1.25rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+@media (min-width: 1000px) {
+  .bc-head {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 3rem;
+  }
+  .bc-head p {
+    margin-bottom: 1rem;
+  }
+}
+
+/* ── practice: the arena leads, the input sits beside it like a second controller ── */
+.practice .pub-head {
+  padding-block: clamp(2.5rem, 1.5rem + 3vw, 4.5rem) clamp(2rem, 3vw, 3rem);
+}
+.practice .pub-head h1 {
+  font-size: clamp(2.2rem, 1.2rem + 3.6vw, 4.6rem);
+}
+.practice-body {
+  padding: 0 var(--edge) clamp(4rem, 8vw, 8rem);
+}
+.practice-grid {
+  display: grid;
+  gap: 2.5rem clamp(2rem, 4vw, 4rem);
+}
+@media (min-width: 1080px) {
+  .practice-grid {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  }
+}
+.arena-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+.arena-head h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 1.1rem + 2.6vw, 3.6rem);
+  font-weight: 850;
+  font-stretch: 118%;
+  letter-spacing: -0.02em;
+  line-height: 0.92;
+  text-transform: uppercase;
+  color: var(--lv);
+}
+.arena-hp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+  padding-left: 0.2rem;
+  color: var(--ink-3);
+}
+.arena-hp b {
+  font-family: var(--font-display);
+  font-stretch: var(--score);
+  font-size: 1.7rem;
+  font-weight: 830;
+  color: var(--ink);
+}
+.arena-stage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: end center;
+  height: clamp(20rem, 56vh, 34rem);
+  margin-top: 1.25rem;
+  overflow: hidden;
+  background: var(--surface);
+}
+.arena-stage::before {
+  content: "";
+  position: absolute;
+  inset: -4% 22%;
+  z-index: -1;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--lv) 8%, var(--surface)), color-mix(in srgb, var(--lv) 42%, var(--surface)));
+  transform: skewX(var(--cut));
+  transition: background 200ms linear;
+}
+.arena-stage[data-guard]::before {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ice) 14%, var(--surface)), color-mix(in srgb, var(--ice) 50%, var(--surface)));
+}
+.arena-stage .arena-monster {
+  width: auto !important;
+  height: 96%;
+}
+.arena-stage .arena-monster::before {
+  display: none;
+}
+.arena-stage .arena-monster :is(picture, img) {
+  display: block;
+  width: auto;
+  height: 100%;
+}
+.arena-read {
+  margin-top: 1.75rem;
+}
+.practice-input {
+  align-self: start;
+}
+.practice-session {
+  margin-top: clamp(3rem, 6vw, 6rem);
+  padding-top: 2rem;
+  border-top: 1px solid var(--border-strong);
+}
+
+/* ── challenge: a duel poster ── */
+.duel {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-height: min(48rem, calc(100svh - var(--nav-h)));
+  align-items: end;
+  overflow: hidden;
+  padding: 3rem var(--edge) clamp(2.5rem, 5vw, 5rem);
+}
+.duel::before {
+  content: "";
+  position: absolute;
+  inset: 0 4% 0 52%;
+  z-index: -2;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--lv) 8%, var(--bg)), color-mix(in srgb, var(--lv) 46%, var(--bg)));
+  transform: skewX(var(--cut));
+}
+.duel-art {
+  position: absolute;
+  right: 5%;
+  bottom: 0;
+  z-index: -1;
+  width: 46%;
+  height: 94%;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+.duel[data-level="Hard"] .duel-art {
+  object-fit: cover;
+  object-position: 50% 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 82%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 22%, #000 82%, transparent);
+}
+.duel-copy {
+  max-width: 44rem;
+}
+.duel-copy h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 1.2rem + 4.9vw, 6rem);
+  font-weight: 860;
+  font-stretch: 112%;
+  letter-spacing: -0.03em;
+  line-height: 0.88;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.duel-copy > p {
+  margin-top: 1.25rem;
+  font-size: 1.1rem;
+  color: var(--ink-2);
+}
+.duel-copy .duel-score {
+  margin-top: 1.75rem;
+  color: var(--ink);
+}
+.duel-score b {
+  display: inline-block;
+  margin-right: 0.8rem;
+  font-family: var(--font-display);
+  font-stretch: var(--score);
+  font-size: clamp(4.5rem, 3rem + 6vw, 9rem);
+  font-weight: 860;
+  line-height: 0.85;
+  color: var(--strike);
+}
+.duel-copy dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem 2.5rem;
+  margin-top: 2rem;
+}
+.duel-copy dt {
+  font-size: 0.9rem;
+  color: var(--ink-2);
+}
+.duel-copy dd {
+  margin-top: 0.15rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.duel-copy small {
+  margin-left: 0.45rem;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.duel-rest {
+  display: grid;
+  gap: 3.5rem clamp(2rem, 6vw, 6rem);
+  padding: clamp(3rem, 6vw, 6rem) var(--edge);
+}
+.duel-tips {
+  margin-top: 1.25rem;
+}
+.duel-tips li {
+  padding-block: 0.95rem;
+  border-top: 1px solid var(--border);
+  max-width: 62ch;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+@media (min-width: 960px) {
+  .duel-rest {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 759px) {
+  .duel {
+    padding-top: 17rem;
+  }
+  .duel-art {
+    inset: 0 0 auto auto;
+    width: 88%;
+    height: 21rem;
+  }
+  .duel::before {
+    inset: 0 -6% auto 26%;
+    height: 21rem;
+  }
+}
+
+/* ── forms: rating and the playtest study ── */
+.form-page > main {
+  display: grid;
+  gap: 2.5rem clamp(2rem, 6vw, 7rem);
+  padding: clamp(2.5rem, 6vw, 6rem) var(--edge) clamp(4rem, 8vw, 8rem);
+}
+.form-head p {
+  margin-top: 1.25rem;
+  max-width: 40ch;
+  font-size: 1.12rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.form-head h1 {
+  font-size: clamp(2.4rem, 1.2rem + 4.2vw, 5rem);
+}
+.form-body {
+  min-width: 0;
+  width: 100%;
+  max-width: 46rem;
+}
+@media (min-width: 1000px) {
+  .form-page > main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    align-items: start;
+  }
+  .form-page--study > main {
+    grid-template-columns: 13rem minmax(0, 1fr);
+  }
+  .form-head,
+  .form-page--study .steps {
+    position: sticky;
+    top: calc(var(--nav-h) + 3rem);
+  }
+}
+.steps {
+  counter-reset: step;
+  display: flex;
+  gap: 0.4rem;
+}
+.steps li {
+  position: relative;
+  flex: 1;
+  padding-top: 0.9rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+.steps li::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  background: var(--heat-0);
+  transform: skewX(var(--cut));
+}
+.steps li[data-done]::before,
+.steps li[aria-current]::before {
+  background: var(--strike);
+}
+.steps li[data-done] {
+  color: var(--ink-2);
+}
+.steps li[aria-current] {
+  color: var(--ink);
+}
+@media (min-width: 1000px) {
+  .steps {
+    display: grid;
+    gap: 1.1rem;
+  }
+}
+@media (max-width: 479px) {
+  .steps li {
+    font-size: 0.8rem;
+  }
+}
+.opt {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 3rem;
+  padding: 0.55rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-s);
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color var(--motion-fast) linear, border-color var(--motion-fast) linear;
+}
+.opt:hover {
+  background: var(--surface-muted);
+}
+.opt:has(:checked) {
+  background: var(--accent-soft);
+  border-color: var(--strike);
+}
+.opt:has(:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.opt input {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex: none;
+  accent-color: var(--strike);
+}
+.opt--col {
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.6rem 0.25rem;
+  font-size: 0.8rem;
+  text-align: center;
+}
+.opt--agree {
+  align-items: flex-start;
+  margin-top: 2rem;
+  padding: 1rem 1.1rem;
+}
+.pick-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.7rem 0.9rem;
+  border-top: 1px solid var(--border);
+  font-weight: 600;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color var(--motion-fast) linear;
+}
+.pick-row:hover {
+  background: var(--surface);
+}
+
+/* ── method: a paper you can print ── */
+.method-body {
+  display: grid;
+  gap: 3rem clamp(2rem, 5vw, 6rem);
+  padding: 0 var(--edge) clamp(4rem, 8vw, 8rem);
+}
+.method-toc {
+  display: none;
+}
+@media (min-width: 1000px) {
+  .method-body {
+    grid-template-columns: 13rem minmax(0, 60rem);
+  }
+  .method-toc {
+    display: block;
+  }
+  .method-toc ul {
+    position: sticky;
+    top: calc(var(--nav-h) + 2rem);
+  }
+}
+.method-toc a {
+  display: block;
+  padding-block: 0.45rem;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.method-toc a:hover {
+  color: var(--ink);
+}
+.method-quote {
+  max-width: 34ch;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 1rem + 1.3vw, 2.1rem);
+  font-weight: 640;
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+/* ── wrapped: the week's story card is the page ── */
+.wr-page > main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem clamp(2rem, 6vw, 6rem);
+  padding: clamp(2rem, 4vw, 4.5rem) var(--edge) clamp(4rem, 6vw, 7rem);
+}
+.wr-head h1 {
+  margin-bottom: 1.25rem;
+  overflow-wrap: anywhere;
+}
+.wr-head h1 span {
+  color: var(--strike);
+}
+@media (min-width: 1000px) {
+  .wr-page > main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 36rem);
+    align-items: start;
+  }
+  .wr-head {
+    position: sticky;
+    top: calc(var(--nav-h) + 3rem);
+  }
+}
