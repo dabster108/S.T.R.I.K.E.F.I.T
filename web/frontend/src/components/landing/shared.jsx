@@ -6,50 +6,18 @@ import Reveal from "../../motion/Reveal.jsx";
 export const GITHUB = "https://github.com/dabster108/vr-fitness-monster-battle";
 export const THESIS = "Design, Development, and Evaluation of a Virtual Reality-Based Gamified Fitness System";
 
-export const card = "rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-card)]";
+export const card = "rounded-sm border border-[var(--border)] bg-[var(--surface)] ";
 
 // The one Reveal lives in motion/ (opacity + movement, once). It supports optional directional `from` presets
 // for sections that benefit from side/top entrance cues.
 export { Reveal };
 
-// "01 ── The problem": the section number and kicker that open every landing section.
-export function Kicker({ index, children, className = "" }) {
+/** A section's heading and its one supporting line. `split` puts the line beside the heading on wide screens. */
+export function SectionHead({ id, title, children, split = false, className = "" }) {
   return (
-    <p className={`flex items-center gap-3 ${className}`}>
-      {index && (
-        <>
-          <span className="t-index">{index}</span>
-          <span className="h-px w-8 bg-[var(--accent-ring)]" aria-hidden />
-        </>
-      )}
-      <span className="t-eyebrow">{children}</span>
-    </p>
-  );
-}
-
-// layout "stack": kicker, title, lede in one narrow column.
-// layout "split": title on the left seven columns, lede bottom-aligned on the right five.
-export function SectionHead({ id, index, eyebrow, title, children, layout = "stack", className = "", from }) {
-  if (layout === "split") {
-    return (
-      <Reveal from={from} className={`grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-10 ${className}`}>
-        <div className="lg:col-span-7">
-          <Kicker index={index}>{eyebrow}</Kicker>
-          <h2 id={id} className="t-h2 mt-5 text-[var(--ink)]">
-            {title}
-          </h2>
-        </div>
-        {children && <p className="measure text-lg font-medium leading-relaxed text-[var(--ink-secondary)] lg:col-span-5 lg:pb-1.5">{children}</p>}
-      </Reveal>
-    );
-  }
-  return (
-    <Reveal from={from} className={`max-w-2xl ${className}`}>
-      <Kicker index={index}>{eyebrow}</Kicker>
-      <h2 id={id} className="t-h2 mt-5 text-[var(--ink)]">
-        {title}
-      </h2>
-      {children && <p className="measure mt-5 text-lg font-medium leading-relaxed text-[var(--ink-secondary)]">{children}</p>}
+    <Reveal className={`section-head ${split ? "section-head--split" : ""} ${className}`}>
+      <h2 id={id}>{title}</h2>
+      {children && <p>{children}</p>}
     </Reveal>
   );
 }

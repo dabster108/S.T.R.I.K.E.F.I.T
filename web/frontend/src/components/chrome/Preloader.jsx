@@ -1,151 +1,71 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { useUiStore } from "../../store/ui.js";
 import { lockScroll } from "../../motion/smoothScroll.js";
 import { prefersReducedMotion } from "../../hooks/motion.js";
-import { HEART_PATH, HEART_VIEWBOX } from "../../motion/heartPath.js";
 import { preloadLandingAssets } from "../../lib/preloadLanding.js";
+import { SWING_SPEED_CAP } from "../../lib/game.js";
 
+/**
+ * The first second of the first visit: a swing charging from 0 to the game's 8 m/s cap, while the portraits download.
+ * Any click or key skips it, reduced motion and Calm mode never see it, and a timer ends it even if something stalls.
+ */
 export default function Preloader() {
   const done = useUiStore((s) => s.preloaderDone);
   const setDone = useUiStore((s) => s.setPreloaderDone);
-  const [pct, setPct] = useState(0);
-  const [phase, setPhase] = useState("count"); // count | heart | brand | out
   const root = useRef(null);
-  const pathRef = useRef(null);
-  const brandRef = useRef(null);
-  const assetsReady = useRef(false);
-
-  const finish = () => {
-    setDone(true);
-    lockScroll(false);
-  };
+  const read = useRef(null);
 
   useEffect(() => {
     if (done) return undefined;
-    lockScroll(true);
-
-    // Kick asset warm-up immediately; count animation waits for it (with a cap).
-    preloadLandingAssets().finally(() => {
-      assetsReady.current = true;
-    });
-
-    // Escape hatch — never leave the page stuck (portraits are tiny; keep this short).
-    const failsafe = window.setTimeout(finish, 3200);
-
+    preloadLandingAssets();
     if (prefersReducedMotion()) {
-      setPct(100);
-      finish();
-      window.clearTimeout(failsafe);
+      setDone(true);
       return undefined;
     }
-
-    const obj = { v: 0 };
-    const tl = gsap.timeline({
-      onComplete: () => {
-        window.clearTimeout(failsafe);
-        finish();
+    lockScroll(true);
+    const finish = () => {
+      lockScroll(false);
+      setDone(true);
+    };
+    const failsafe = window.setTimeout(finish, 2600);
+    const v = { p: 0 };
+    const tl = gsap.timeline({ onComplete: finish });
+    tl.to(v, {
+      p: 1,
+      duration: 0.95,
+      ease: "power2.in",
+      onUpdate: () => {
+        root.current?.style.setProperty("--p", v.p * 1.3);
+        if (read.current) read.current.textContent = (v.p * SWING_SPEED_CAP).toFixed(1);
       },
-    });
-
-    // Portraits-only — no FBX during preloader.
-    tl.to(obj, {
-      v: 92,
-      duration: 0.85,
-      ease: "power2.inOut",
-      onUpdate: () => setPct(Math.round(obj.v)),
-    });
-
-    tl.to(obj, {
-      v: 100,
-      duration: 0.25,
-      ease: "power1.out",
-      onUpdate: () => setPct(Math.round(obj.v)),
-      onStart: () => {
-        if (!assetsReady.current) setPct(96);
-      },
-    });
-
-    tl.add(() => setPhase("heart"), "+=0.04");
-
-    tl.add(() => {
-      const path = pathRef.current;
-      if (!path) return;
-      gsap.fromTo(
-        path,
-        { strokeDashoffset: 1 },
-        { strokeDashoffset: 0, duration: 0.55, ease: "power2.inOut" }
-      );
-    }, "+=0.02");
-
-    tl.add(() => setPhase("brand"), "+=0.6");
-    tl.add(() => {
-      if (!brandRef.current) return;
-      gsap.fromTo(
-        brandRef.current,
-        { y: 28, opacity: 0, scale: 0.97 },
-        { y: 0, opacity: 1, scale: 1, duration: 0.45, ease: "power3.out" }
-      );
-    }, "-=0.05");
-
-    tl.to(
-      root.current,
-      {
-        clipPath: "inset(0% 0% 100% 0%)",
-        duration: 0.55,
-        ease: "power4.inOut",
-      },
-      "+=0.28"
-    );
-
+    }).to(root.current, { xPercent: 100, duration: 0.5, ease: "power4.in" }, "+=0.08");
+    window.addEventListener("keydown", finish, { once: true });
     return () => {
       window.clearTimeout(failsafe);
+      window.removeEventListener("keydown", finish);
+      lockScroll(false);
       tl.kill();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [done, setDone]);
 
   if (done) return null;
-
   return (
     <div
       ref={root}
       className="sf-preloader"
       role="status"
-      aria-live="polite"
-      aria-label="Loading experience"
-      onClick={finish}
-      onKeyDown={(e) => e.key === "Enter" && finish()}
-      tabIndex={0}
-      title="Click to skip"
+      aria-label="Loading"
+      onClick={() => {
+        lockScroll(false);
+        setDone(true);
+      }}
     >
-      {phase === "count" && (
-        <>
-          <p className="sf-mono sf-preloader-label">YOUR EXPERIENCE IS LOADING</p>
-          <p className="sf-preloader-count">{String(pct).padStart(3, "0")}</p>
-        </>
-      )}
-
-      <svg
-        className={`sf-preloader-heart ${phase === "heart" || phase === "brand" ? "is-on" : ""}`}
-        viewBox={HEART_VIEWBOX}
-        aria-hidden
-      >
-        <path
-          ref={pathRef}
-          d={HEART_PATH}
-          fill="none"
-          stroke="var(--strike)"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          pathLength="1"
-          style={{ strokeDasharray: 1, strokeDashoffset: 1 }}
-        />
-      </svg>
-
-      <p ref={brandRef} className={`sf-preloader-brand ${phase === "brand" || phase === "out" ? "is-on" : ""}`}>
-        STRIKEFIT
+      <p className="sf-preloader-read" aria-hidden>
+        <span ref={read} className="sf-preloader-count">
+          0.0
+        </span>
+        <small>m/s</small>
       </p>
     </div>
   );

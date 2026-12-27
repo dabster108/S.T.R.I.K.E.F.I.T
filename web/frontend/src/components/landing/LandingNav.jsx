@@ -1,36 +1,40 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useScroll } from "../../hooks/motion.js";
-import { buttonClass } from "../ui/Button.jsx";
+import { lockScroll } from "../../motion/smoothScroll.js";
 import Icon from "../ui/Icon.jsx";
+import SoundToggle from "../chrome/SoundToggle.jsx";
 import StrikeMark from "../chrome/StrikeMark.jsx";
+import { useLiveStatus } from "./shared.jsx";
 
-/** Public site links — no Why/Play/Data/FAQ/Practice anchors. */
+/** The public site, in the order someone would explore it. One list for the bar, the phone menu and the footer. */
 export const PUBLIC_LINKS = [
-  { to: "/", label: "Home", end: true },
   { to: "/monsters", label: "Monsters" },
+  { to: "/practice", label: "Practice" },
+  { to: "/demo", label: "Demo" },
+  { to: "/story", label: "Story" },
   { to: "/dashboard/guide", label: "Guide" },
   { to: "/about/method", label: "Method" },
 ];
 
-/** Footer / FinalCta — real routes, not old landing hash sections. */
-export const SECTIONS = [
-  ["/", "Home"],
-  ["/monsters", "Monsters"],
-  ["/dashboard/guide", "Guide"],
-  ["/about/method", "Method"],
-];
-
 export function Brand() {
-  return <StrikeMark size="nav" as="span" />;
+  return <StrikeMark size="nav" />;
 }
 
-export default function LandingNav({ live }) {
+/**
+ * The site's one navigation bar, on every public page.
+ *   live     true when the page already knows a session is running; otherwise the bar asks the server itself
+ *   overlay  the page starts with a full-screen stage, so the bar floats over it instead of taking its own row
+ */
+export default function LandingNav({ live, overlay = false }) {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const header = useRef(null);
   const bar = useRef(null);
   const menuBtn = useRef(null);
+  const menu = useRef(null);
+  const status = useLiveStatus();
+  const isLive = Boolean(live) || status?.state === "live";
 
   useScroll((y) => {
     header.current?.classList.toggle("is-scrolled", y > 12);
@@ -38,87 +42,88 @@ export default function LandingNav({ live }) {
     if (bar.current) bar.current.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
   });
 
+  useEffect(() => setOpen(false), [pathname]);
+
+  // The phone menu covers the page: the page behind stops scrolling, Escape closes it, and Tab stays inside.
   useEffect(() => {
     if (!open) return undefined;
+    lockScroll(true);
+    const items = () => [menuBtn.current, ...(menu.current?.querySelectorAll("a, button") || [])].filter(Boolean);
     const onKey = (e) => {
       if (e.key === "Escape") {
         setOpen(false);
         menuBtn.current?.focus();
+      } else if (e.key === "Tab") {
+        const list = items();
+        const first = list[0];
+        const last = list[list.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
-    const close = () => setOpen(false);
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const onWide = () => wide.matches && setOpen(false);
     window.addEventListener("keydown", onKey);
-    window.addEventListener("hashchange", close);
-    window.addEventListener("popstate", close);
+    wide.addEventListener("change", onWide);
     return () => {
+      lockScroll(false);
       window.removeEventListener("keydown", onKey);
-      window.removeEventListener("hashchange", close);
-      window.removeEventListener("popstate", close);
+      wide.removeEventListener("change", onWide);
     };
   }, [open]);
 
-  const isActive = (to, end) => (end ? pathname === "/" || pathname === "" : pathname.startsWith(to));
+  const current = (to) => (pathname.startsWith(to) ? "page" : undefined);
 
   return (
-    <header ref={header} className="site-nav sticky top-0 z-40 isolate">
-      <div className="mx-auto flex h-[var(--nav-h)] max-w-6xl items-center gap-3 px-4 sm:gap-6 sm:px-6">
-        <Link to="/" className="press rounded-xl">
+    <header ref={header} className={`nav ${overlay ? "nav--overlay" : ""} ${open ? "is-open" : ""}`}>
+      <div className="nav-bar">
+        <Link to="/" className="nav-home" aria-label="STRIKEFIT, home">
           <Brand />
-          <span className="sr-only">, home</span>
         </Link>
-        <nav aria-label="Site" className="hidden flex-1 items-center justify-center gap-5 lg:flex">
-          {PUBLIC_LINKS.map(({ to, label, end }) => (
-            <Link
-              key={to}
-              to={to}
-              aria-current={isActive(to, end) ? "page" : undefined}
-              className={`nav-link whitespace-nowrap rounded text-sm font-bold tracking-tight transition-colors hover:text-[var(--accent)] ${
-                isActive(to, end) ? "text-[var(--accent)]" : "text-[var(--ink)]"
-              }`}
-            >
+        <nav aria-label="Site" className="nav-links">
+          {PUBLIC_LINKS.map(({ to, label }) => (
+            <Link key={to} to={to} aria-current={current(to)}>
               {label}
             </Link>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-2 lg:ml-0">
-          <Link to="/dashboard/live" data-cursor-text="Live" className={buttonClass("secondary", "md", "whitespace-nowrap max-sm:hidden")}>
-            <span className={`h-2 w-2 rounded-full ${live ? "status-live bg-[var(--good)]" : "bg-[var(--border-strong)]"}`} aria-hidden />
-            Watch Live
+        <div className="nav-end">
+          <SoundToggle />
+          <Link to="/dashboard/live" className={`nav-live ${isLive ? "is-live" : ""}`}>
+            <span className="nav-live-dot" aria-hidden />
+            {isLive ? "Live now" : "Live Arena"}
           </Link>
-          <Link to="/dashboard" data-cursor-text="Open" className={buttonClass("primary", "md", "whitespace-nowrap")}>
-            Dashboard
+          <Link to="/dashboard" className="strike-btn strike-btn--sm nav-cta">
+            <span>Dashboard</span>
           </Link>
-          <button
-            ref={menuBtn}
-            type="button"
-            className="press rounded-lg p-2 text-[var(--ink-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--ink)] lg:hidden"
-            aria-expanded={open}
-            aria-controls="mobile-sections"
-            aria-label={open ? "Close menu" : "Open menu"}
-            onClick={() => setOpen((v) => !v)}
-          >
-            <Icon name={open ? "x" : "menu"} className="h-5 w-5" />
+          <button ref={menuBtn} type="button" className="nav-menu-btn" aria-expanded={open} aria-controls="site-menu" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen((v) => !v)}>
+            <Icon name={open ? "x" : "menu"} className="h-6 w-6" />
           </button>
         </div>
       </div>
-      <div className="h-0.5 origin-left scale-x-0 bg-[var(--accent)]" ref={bar} aria-hidden />
-      {open && (
-        <div id="mobile-sections" className="border-t border-[var(--border)] bg-[var(--paper)] px-4 py-3 lg:hidden">
-          {PUBLIC_LINKS.map(({ to, label }) => (
-            <Link
-              key={to}
-              to={to}
-              onClick={() => setOpen(false)}
-              className="block rounded-lg px-3 py-2.5 text-sm font-semibold text-[var(--ink-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--ink)]"
-            >
+      <div className="nav-progress" ref={bar} aria-hidden />
+      <div id="site-menu" ref={menu} className="nav-sheet" hidden={!open}>
+        <nav aria-label="Site menu">
+          {PUBLIC_LINKS.map(({ to, label }, i) => (
+            <Link key={to} to={to} aria-current={current(to)} onClick={() => setOpen(false)} style={{ "--i": i }}>
               {label}
             </Link>
           ))}
-          <Link to="/dashboard" onClick={() => setOpen(false)} className="mt-1 block rounded-lg px-3 py-2.5 text-sm font-semibold text-[var(--accent)]">
-            Open dashboard
+        </nav>
+        <div className="nav-sheet-foot">
+          <Link to="/dashboard" className="strike-btn" onClick={() => setOpen(false)}>
+            <span>Open the dashboard</span>
+          </Link>
+          <Link to="/dashboard/live" className="line-btn" onClick={() => setOpen(false)}>
+            <span>{isLive ? "Watch the live fight" : "Live Arena"}</span>
           </Link>
         </div>
-      )}
+      </div>
     </header>
   );
 }
