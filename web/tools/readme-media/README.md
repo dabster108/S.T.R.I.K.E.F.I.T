@@ -1,37 +1,53 @@
 # readme-media
 
-Local-only tools that produce the images in `docs/images/` used by the main README. Not shipped, not deployed, not imported by the app, and no entry in any `package.json`.
+Local-only tools that make the images in `docs/images/` for the main README. They are not shipped, not imported by the app and not listed in any `package.json`.
 
 | Script | Output | Needs |
 |---|---|---|
-| `hero-frames.mjs` + `build-gif.py` | `landing-tour.gif` (preloader → hero with the Quest turning → one stop per landing chapter, loops) | a running site, Brave, Python 3 + Pillow |
-| `dashboard-shots.mjs` | `dashboard-overview.png`, `dashboard-live.png`, `dashboard-player.png`, `dashboard-scoreboard.png`, `dashboard-analytics.png`, `dashboard-compare.png`, `site-practice.png`, `site-story.png` (1440 px wide viewport) | a running site and a **local** backend, Brave |
-| `monsters-composite.py` | `monsters.jpg` (1600 px wide, three portraits, labelled) | Python 3 + Pillow |
+| `live-gate.mjs` | Nothing on disk: a read-only door between a local site and the live API | Node 18+ |
+| `hero-frames.mjs` + `build-gif.py` | `site-tour.gif`: landing page, Monsters, Practice, Story, then the dashboard (101 s, loops) | a running site, Brave, Python 3, ffmpeg |
+| `dashboard-shots.mjs` | `landing-hero`, `site-monsters`, `site-practice`, `site-story`, and `dashboard-live`, `-overview`, `-session`, `-scoreboard`, `-player`, `-analytics`, `-compare` (all `.png`, 1440 x 900) | a running site, Brave |
+| `monsters-composite.py` | `monsters.jpg` (1600 px wide, three labelled portraits) | Python 3 + Pillow |
 
-`cdp.mjs` is a small DevTools-protocol driver for headless Brave (`BROWSER_BIN` overrides the path). It loads `ws` from `web/backend/node_modules`, so run `npm install` in `web/backend` first. No ffmpeg or gifski is used.
+`cdp.mjs` drives headless Brave (`BROWSER_BIN` overrides the path). It loads `ws` from `web/backend/node_modules`, so run `npm install` in `web/backend` first.
 
 ## Safety
 
-- The Live Arena shot posts a simulated fight and the demo data comes from `web/backend/scripts/simulate-live.js`, both of which **write** sessions. `dashboard-shots.mjs` refuses any `--api` that is not `localhost` or `127.0.0.1`.
-- Point the local backend at a throwaway Postgres, never at the Neon database. One way without Docker: `npm i embedded-postgres` in a scratch folder outside the repo, start it on a spare port, set `DATABASE_URL=postgres://user:pass@127.0.0.1:PORT/db`, run `npm run db:schema` and `npm start` in `web/backend` on a spare `PORT`, then seed it with `npm run simulate -- --fast --keep` (the simulator only accepts `ZZTEST…` names) and rename those players in the throwaway database to `Player 1`, `Player 2`, `Player 3` and `Guest`.
-- Only those placeholder names should appear in a README image. Never capture a page that shows a token, a keyed URL or a real name.
+- The pictures use real data, so the site must talk to `live-gate.mjs` and never to the live API itself.
+- The gate forwards only GET and HEAD. Anything else gets a 405 and never reaches the server.
+- It also refuses `GET /api/players/:name/challenges`, because the backend saves a completed challenge while answering that request. This is why challenges are not in the pictures.
+- Player names become `Player 1`, `Player 2` and so on, and `ZZTEST…` names become `Test run`. The numbers are not changed. Check every image for a real name before committing it; a name the gate does not know is not hidden.
+- `--replay <sessionId>` plays a recorded fight's own events again as a live session, so the Live Arena has something real to show. The README says it is a replay; keep that sentence.
+- Never capture a page that shows a token or a keyed URL.
 
 ## Regenerate
 
-```bash
-# throwaway backend on :4010 and the site on :5180 pointing at it
-cd web/frontend && BACKEND_URL=http://localhost:4010 npx vite --port 5180 --strictPort &
+Pick a finished fight from the Sessions page and use its id as `ID`. Run each server in its own terminal.
 
+```bash
+# terminal 1: the gate, replaying one fight from its 24th second
 cd web/tools/readme-media
-node hero-frames.mjs --url 'http://localhost:5180' --out /tmp/hero-frames --fps 10
-# drop the blank frames before the preloader and every third frame, then encode for GitHub (about 3.8 MB)
-python3 build-gif.py --frames /tmp/hero-frames --out ../../../docs/images/landing-tour.gif --fps 6.67 --colors 96 --width 800
-node dashboard-shots.mjs --site http://localhost:5180 --api http://localhost:4010
+node live-gate.mjs --api https://<backend> --port 4020 --replay $ID --from 24
+
+# terminal 2: a production build of the site, reading from the gate
+cd web/frontend
+npx vite build --outDir /tmp/sf-dist
+BACKEND_URL=http://localhost:4020 npx vite preview --outDir /tmp/sf-dist --port 5391 --strictPort
+
+# terminal 3: the tour in three parts, then the GIF, then the stills
+cd web/tools/readme-media
+for part in landing public dash; do
+  node hero-frames.mjs --site http://localhost:5391 --session $ID --only $part --out /tmp/tour/$part
+done
+python3 build-gif.py --frames /tmp/tour/landing /tmp/tour/public /tmp/tour/dash --out ../../../docs/images/site-tour.gif
+node dashboard-shots.mjs --site http://localhost:5391 --session $ID
 python3 monsters-composite.py
 ```
 
-`landing-tour.gif` captures the preloader → hero Quest motion → the landing chapters (~4 MB). If it grows, lower `--colors` / `--width` or decimate frames. Images stay out of Git LFS via `docs/images/.gitattributes`.
+Open `http://localhost:4020/gate/restart` to start the replay again. `http://localhost:4020/gate` counts forwarded and refused requests.
+
+The GIF is about 11 MB at 760 px, 5 frames a second and 176 colours. Fewer colours turn the player's ice blue grey, so lower `--fps` or `--width` first. Update the date and the session count in the main README when you retake the stills. Images stay out of Git LFS through `docs/images/.gitattributes`.
 
 ## Not produced here
 
-Game screenshots need the Unity editor in Play mode (Game view at 1920x1080, every `SessionReporter` base URL pointed at a dead local port so nothing reaches the production backend). Take them by hand or with Quest capture or scrcpy.
+Game screenshots need the Unity editor in Play mode (Game view at 1920x1080, every `SessionReporter` base URL pointed at a dead local port so nothing reaches the live backend). Take them by hand, or with Quest capture or scrcpy.

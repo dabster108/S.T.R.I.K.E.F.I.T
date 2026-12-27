@@ -1,6 +1,7 @@
-// Captures README landing-tour.gif frames: preloader 0→100 → hero with the Quest turning → one stop per landing chapter
-// (weapon, impact, the guardian, the three arenas, live telemetry).
-//   node hero-frames.mjs --url http://localhost:5180 --out /tmp/hero-frames --fps 12
+// Records the frames of docs/images/site-tour.gif: a slow walk through the whole site, in real time.
+//   node hero-frames.mjs --site http://localhost:5391 --session <id> [--player "Player 1"] [--out /tmp/tour] [--fps 8] [--only landing|public|dash]
+// Landing (one swing, the weapon rack, the footage, the guardians, the scoreboard), Monsters, Practice, Story, then the dashboard on
+// whatever the site's API answers. For real data, point the site at live-gate.mjs. Writes f0000.jpg… and times.json (ms per frame).
 import fs from "node:fs";
 import path from "node:path";
 import { openBrowser, sleep } from "./cdp.mjs";
@@ -9,98 +10,139 @@ const arg = (k, d) => {
   const i = process.argv.indexOf("--" + k);
   return i > 0 ? process.argv[i + 1] : d;
 };
-const URL_ = arg("url", "http://localhost:5180");
-const OUT = arg("out", "/tmp/hero-frames");
-const FPS = Number(arg("fps", 12));
-
-fs.rmSync(OUT, { recursive: true, force: true });
+const SITE = arg("site", "http://localhost:5391");
+const PLAYER = arg("player", "Player 1");
+const SESSION = arg("session", "");
+const ONLY = arg("only", "");
+const OUT = arg("out", "/tmp/tour");
+const STEP = 1000 / Number(arg("fps", 8));
 fs.mkdirSync(OUT, { recursive: true });
-const b = await openBrowser(9361);
+
+const b = await openBrowser(Number(arg("port", 9361)));
 await b.size(1280, 720);
-// Keep motion ON so the Quest turntable and preloader count are visible.
-await b.go(URL_ + "/?readmeCapture=1", 1200);
+await b.send("Page.addScriptToEvaluateOnNewDocument", { source: "try{localStorage.setItem('strikefit_tour_seen_v1','1')}catch{}" });
 
 let n = 0;
-const frame = async () => {
-  await sleep(20);
-  await b.shot(path.join(OUT, `f${String(n++).padStart(4, "0")}.png`));
-};
-const holdFrames = async (count) => {
-  for (let i = 0; i < count; i++) await frame();
-};
-const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-
-// —— Loading: capture until preloader is gone (or timeout) ——
-const loadStart = Date.now();
-let sawLoader = false;
-while (Date.now() - loadStart < 12000) {
-  const state = await b.evaluate(`(() => {
-    const el = document.querySelector(".sf-preloader");
-    if (!el) return { phase: "gone", pct: 100 };
-    const count = document.querySelector(".sf-preloader-count");
-    return { phase: "loading", pct: count ? count.textContent : "" };
-  })()`);
-  if (state.phase === "loading") sawLoader = true;
-  await frame();
-  if (sawLoader && state.phase === "gone") break;
-  // If preloader was already skipped (e.g. hot reload), don't spin forever.
-  if (!sawLoader && Date.now() - loadStart > 2500) break;
+let last = 0;
+const times = [];
+async function frame() {
+  const now = Date.now();
+  if (last) times.push(now - last);
+  last = now;
+  const r = await b.send("Page.captureScreenshot", { format: "jpeg", quality: 94 });
+  fs.writeFileSync(path.join(OUT, `f${String(n++).padStart(4, "0")}.jpg`), Buffer.from(r.result.data, "base64"));
+  await sleep(Math.max(0, STEP - (Date.now() - now)));
 }
-
-// Ensure lazy media is eager for later sections.
-await b.evaluate(`document.querySelectorAll('img[loading=lazy]').forEach((i) => (i.loading = 'eager'))`);
-await b.waitFor("Boolean(window.__SF_CAPTURE__?.scrollTo)", 8000);
-await sleep(700);
-
-// —— Hero: Quest drifts with scroll progress ——
-const maxScroll = async () =>
-  b.evaluate("Math.max(0, document.documentElement.scrollHeight - innerHeight)");
-const scrollToY = async (y) => {
+const cut = () => {
+  if (last) times.push(STEP);
+  last = 0;
+};
+const record = async (sec) => {
+  const end = Date.now() + sec * 1000;
+  while (Date.now() < end) await frame();
+};
+// The page scrolls itself, eased, while frames are taken.
+const scrollTo = async (y, sec) => {
   await b.evaluate(`(() => {
-    const y = ${Math.round(y)};
-    if (window.__SF_CAPTURE__?.scrollTo) window.__SF_CAPTURE__.scrollTo(y);
-    else window.scrollTo({ top: y, behavior: "instant" });
+    const from = scrollY, to = Math.min(${y}, document.documentElement.scrollHeight - innerHeight), t0 = performance.now(), ms = ${sec * 1000};
+    const go = window.__SF_CAPTURE__?.scrollTo || ((v) => window.scrollTo({ top: v, behavior: "instant" }));
+    const step = (t) => { const k = Math.min(1, (t - t0) / ms), e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; go(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
   })()`);
+  await record(sec);
 };
-const moveScroll = async (from, to, sec) => {
-  const k = Math.max(1, Math.round(sec * FPS));
-  for (let i = 1; i <= k; i++) {
-    await scrollToY(from + (to - from) * ease(i / k));
-    await frame();
+const top = (sel, pad = 0) => b.evaluate(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); return e ? Math.round(e.getBoundingClientRect().top + scrollY - ${pad}) : null; })()`);
+const heading = (text) => b.evaluate(`(() => { const e = [...document.querySelectorAll("h2,h3")].find((x) => x.textContent.trim().toLowerCase() === ${JSON.stringify(text.toLowerCase())}); return e ? Math.round(e.getBoundingClientRect().top + scrollY - 90) : null; })()`);
+const mouse = (type, x, y) => b.send("Input.dispatchMouseEvent", { type, x, y, pointerType: "mouse" });
+const open = async (route, ready = "true", settle = 1500) => {
+  cut();
+  await b.go(SITE + route, 600);
+  if (!(await b.waitFor(ready, 40000))) console.warn("not ready:", route);
+  await b.evaluate("document.querySelectorAll('img[loading=lazy]').forEach((i) => (i.loading = 'eager'))");
+  await sleep(settle);
+};
+
+if (!ONLY || ONLY === "landing") {
+  await open("/?readmeCapture=1", "Boolean(window.__SF_CAPTURE__) && !document.querySelector('.preloader')", 2500);
+  await record(1.6);
+  // one hard swing across the arena, the way a visitor would throw it
+  for (let i = 0; i <= 9; i++) {
+    await mouse("mouseMoved", 520 + i * 70, 560 - i * 42);
+    await sleep(14);
   }
-};
-
-const docH = await maxScroll();
-const sectionY = async (id, pad = 0) =>
-  b.evaluate(`(() => {
-    const el = document.getElementById(${JSON.stringify(id)});
-    if (!el) return null;
-    return Math.round(el.getBoundingClientRect().top + scrollY - ${pad});
-  })()`);
-
-// —— Hero: the Quest turns with the scroll, then one stop per landing chapter ——
-await holdFrames(Math.round(1.0 * FPS));
-await moveScroll(0, Math.min(260, docH * 0.04), 1.4);
-const stops = [];
-for (const [id, pad, hold] of [["ch-weapon", 0, 1.1], ["ch-impact", 0, 1.1], ["ch-monsters", 0, 1.3], ["levels", -720, 1.6], ["your-turn", 0, 1.3]]) {
-  const y = await sectionY(id, pad);
-  if (y != null) stops.push([id, Math.min(docH, y), hold]);
+  await record(2.6);
+  const h = await b.evaluate("innerHeight");
+  const force = await top("#force");
+  const armory = await top("#armory");
+  await scrollTo(force + h * 0.4, 2.6);
+  await scrollTo(armory - h * 0.5, 4.2);
+  await scrollTo(armory + h * 0.3, 1.8);
+  const rackEnd = await b.evaluate("(() => { const e = document.querySelector('#armory'); return e.getBoundingClientRect().bottom + scrollY - innerHeight * 1.2; })()");
+  for (let i = 1; i <= 3; i++) {
+    await scrollTo(armory + h * 0.3 + ((rackEnd - armory - h * 0.3) * i) / 3, 1.7);
+    await record(1.1);
+  }
+  await scrollTo(await top("#footage", 70), 2.2);
+  await record(2.2);
+  await scrollTo(await top("#guardians", 40), 2);
+  await record(1.6);
+  await scrollTo(await top("#live", 60), 2);
+  await record(2);
+  await scrollTo(await top("#softwarica", 40), 1.8);
+  await record(1);
+  await scrollTo((await top(".cta-red", 0)) ?? 1e6, 2);
+  await record(1.4);
 }
-let at = await b.evaluate("Math.round(scrollY)");
-for (const [, y, hold] of stops) {
-  await moveScroll(at, y, 1.3);
-  await holdFrames(Math.round(hold * FPS));
-  at = y;
+if (!ONLY || ONLY === "public") {
+  await open("/monsters");
+  await record(1.2);
+  await scrollTo(await top(".mon[data-level=Easy]", 60), 1.8);
+  await record(1);
+  await scrollTo(await top(".mon[data-level=Medium]", 60), 1.8);
+  await record(1);
+  await scrollTo(await top(".mon[data-level=Hard]", 60), 1.8);
+  await record(1.2);
+  await open("/practice");
+  await scrollTo(await top(".arena-head", 100), 1.6);
+  for (let i = 0; i < 4; i++) {
+    await b.evaluate("[...document.querySelectorAll('button')].find((x) => /demo swing/i.test(x.textContent))?.click()");
+    await record(1.3);
+  }
+  await open("/story");
+  await record(1.4);
+  await scrollTo(await top("#guardians", 90), 2.4);
+  await record(1);
 }
-
-console.log(
-  JSON.stringify({
-    frames: n,
-    fps: FPS,
-    seconds: +(n / FPS).toFixed(1),
-    sawLoader,
-    stops,
-    errors: b.errors,
-  })
-);
+if (!ONLY || ONLY === "dash") {
+  await fetch(SITE + "/api/ping").catch(() => {});
+  await open("/dashboard/live", "document.querySelector('[data-testid=arena-stage]') !== null", 1200);
+  await record(3);
+  await scrollTo(await top("[data-testid=arena-stage]", 90), 1.4);
+  await record(6);
+  await open("/dashboard", "document.querySelectorAll('.sf-stat-cell').length > 2", 2200);
+  await record(2);
+  await scrollTo(1050, 3.4);
+  await record(1.2);
+  await open("/dashboard/leaderboard", "document.querySelectorAll('table tr').length > 2", 1800);
+  await record(1.4);
+  await scrollTo(260, 1.4);
+  await record(1.4);
+  await open(`/dashboard/player/${encodeURIComponent(PLAYER)}`, "document.querySelectorAll('svg').length > 12", 2500);
+  await record(3);
+  if (SESSION) {
+    await open(`/dashboard/session/${SESSION}`, "document.querySelectorAll('svg').length > 12", 2200);
+    await record(1.2);
+    await scrollTo(await heading("Fight replay"), 1.8);
+    await b.evaluate("[...document.querySelectorAll('button')].find((x) => x.textContent.trim() === '10×')?.click(); [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Play')?.click()");
+    await record(4.5);
+  }
+  await open("/dashboard/analytics", "document.querySelectorAll('svg').length > 10", 2200);
+  await record(1.4);
+  await scrollTo(560, 1.8);
+  await record(1.8);
+}
+cut();
+fs.writeFileSync(path.join(OUT, "times.json"), JSON.stringify(times));
+console.log(JSON.stringify({ frames: n, seconds: +(times.reduce((a, c) => a + c, 0) / 1000).toFixed(1), msPerFrame: Math.round(times.reduce((a, c) => a + c, 0) / n), errors: [...new Set(b.errors)].slice(0, 5) }));
 b.close();
+process.exit(0);
