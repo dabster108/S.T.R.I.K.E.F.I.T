@@ -13,9 +13,9 @@ A fitness game that only rewards you when you actually move like you mean it.
 </div>
 
 <p align="center">
-  <img src="docs/images/landing-tour.gif" alt="The STRIKEFIT landing page: the preloader, the hero with a Meta Quest headset that turns as you scroll, then the chapters on the weapon, the impact, the Harbor Tyrant, the three arenas and live telemetry" width="860">
+  <img src="docs/images/site-tour.gif" alt="A slow tour of the STRIKEFIT website: the landing page with a swing, the weapon rack, fight footage, the three guardians and the scoreboard, then the Monsters, Practice and Story pages, then the dashboard with a fight in the Live Arena, the Overview, the Leaderboard, a player page, a fight replay and Analytics" width="860">
   <br>
-  <sub>The landing page, top to bottom: the Quest turns with the scroll, then one chapter each for the weapon, the impact, the guardian, the three arenas and live telemetry. <a href="docs/images/landing-hero.png">Still</a> · <a href="https://strikefit.vercel.app">Live site</a>.</sub>
+  <sub>The whole site in 100 seconds: landing page, Monsters, Practice, Story, then the dashboard on real session data. Player names are replaced. <a href="docs/images/landing-hero.png">Still</a> · <a href="https://strikefit.vercel.app">Live site</a>.</sub>
 </p>
 
 ---
@@ -476,7 +476,8 @@ Monster animation uses Humanoid-retargeted Mixamo clips (idle, several attack va
 | Database | **PostgreSQL** (hosted on Layerbase, earlier on Neon) | Stores every session and event for analysis |
 | Realtime | **Server-Sent Events** | Pushes hits and HP changes to open dashboards as they happen |
 | Dashboard | **React 18**, **React Router 6**, **Vite 6** | Live arena, players, sessions, leaderboard, compare, analytics, export |
-| Styling | **Tailwind CSS 4**, **Lucide** icons | Consistent, responsive UI on desktop and phone |
+| Styling | **Tailwind CSS 4**, **Lucide** icons, **Anybody** and **Saira** (Fontsource) | One set of colours, type and controls on every page, desktop and phone |
+| 3D and motion | **three.js** with **React Three Fiber** and **drei**, **GSAP** ScrollTrigger, **Lenis** | The headset, monsters and weapons on the public pages; everything has a still version for reduced motion and for browsers without WebGL |
 | Hosting | **Render** (API), **Vercel** (dashboard) | Public https endpoints the headset and browsers can reach |
 
 ### Machine learning (`ml-services/`)
@@ -503,27 +504,31 @@ Monster animation uses Humanoid-retargeted Mixamo clips (idle, several attack va
 ## Web dashboard
 
 <p align="center">
-  <img src="docs/images/dashboard-live.png" alt="The Live Arena page: Player 1 against the Gatekeeper, with both health bars, the score, the fight time and the monster's current attack updating live" width="860">
+  <img src="docs/images/dashboard-live.png" alt="The Live Arena: Player 1 against the Harbor Tyrant on Level 3, with both health bars, the score, the monster's current attack Twin Whirlwind, a swing-speed gauge at 6.6 m/s and the damage so far against the player's best fight" width="860">
   <br>
-  <sub>The Live Arena during a fight: both health bars, score and fight time update as the headset reports each hit.</sub>
+  <sub>The Live Arena on Level 3: health, score, the monster's current attack, swing speed, and damage against the player's best fight.</sub>
 </p>
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/dashboard-overview.png" alt="Dashboard overview: number of battles, win rate and battles by level and outcome"><br><sub><b>Overview</b>: battles, win rate and outcomes per level.</sub></td>
-    <td width="50%"><img src="docs/images/dashboard-scoreboard.png" alt="Leaderboard with a podium of the three best players and the leader's best score"><br><sub><b>Leaderboard</b>: best score per player, by week, all time or level.</sub></td>
+    <td width="50%"><img src="docs/images/dashboard-overview.png" alt="Overview: 20 battles, a 60 percent win rate over decided fights, 145 full-power hits, and wins, losses and abandoned fights per level"><br><sub><b>Overview</b>: battles, win rate, full-power hits and outcomes per level.</sub></td>
+    <td width="50%"><img src="docs/images/dashboard-scoreboard.png" alt="Leaderboard: a podium of three players led by Player 1 with 4,227 points on Level 3"><br><sub><b>Leaderboard</b>: best score per player, by week, all time or level.</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/images/dashboard-player.png" alt="A player's page: today's challenges, the weekly challenge, the next step and mastery stars per level"><br><sub><b>Player page</b>: daily and weekly challenges, next step and mastery stars.</sub></td>
-    <td><img src="docs/images/dashboard-analytics.png" alt="Analytics: measured hits, a swing-intensity heatmap through the round and the share of swing tiers"><br><sub><b>Analytics</b>: how hard people swing and whether it holds up through a fight.</sub></td>
+    <td><img src="docs/images/dashboard-player.png" alt="A player's page: rank, effort fingerprint, how much the swings slowed over the last fights, personal records and badges"><br><sub><b>Player page</b>: rank, effort fingerprint, fade, records and badges.</sub></td>
+    <td><img src="docs/images/dashboard-session.png" alt="One fight in detail: every swing's speed through a 3 minute 12 second Level 3 fight, with the first and last third compared"><br><sub><b>Session</b>: every swing of one fight, and whether the player slowed down.</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/images/dashboard-compare.png" alt="Compare two players side by side: sessions, win rate, average swing and the best score per level"><br><sub><b>Compare</b>: two players, or two levels, side by side.</sub></td>
+    <td><img src="docs/images/dashboard-analytics.png" alt="Analytics: a heatmap of swing speed through the round for each level, and the share of each swing tier"><br><sub><b>Analytics</b>: how hard people swing and whether it holds up through a fight.</sub></td>
+    <td><img src="docs/images/dashboard-compare.png" alt="Compare: Player 1 against Player 3, with sessions, win rate, average swing and the best score per level"><br><sub><b>Compare</b>: two players, or two levels, side by side.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/site-monsters.png" alt="Monsters page: the Crimson Warden of Level 2 with 800 HP, the weapons on each side, the arena and how to beat it"><br><sub><b>Monsters</b>: each guardian, what it carries and how to beat it.</sub></td>
     <td><img src="docs/images/site-practice.png" alt="Practice page: try the swing-to-damage rule with a mouse, touch or phone motion against the Gatekeeper"><br><sub><b>Practice</b>: try the swing-to-damage rule without a headset.</sub></td>
   </tr>
 </table>
 
-<p align="center"><sub>Screenshots from a local copy of the site with simulated fights for the placeholder players Player 1, Player 2, Player 3 and Guest; the live site shows real sessions. <a href="docs/images/site-story.png">Story page</a>.</sub></p>
+<p align="center"><sub>Figures read from the live database on 27 December 2026: 20 sessions and 2,338 events, including three seeded sample sessions and eight empty test runs. Player names are replaced. The Live Arena picture is a real fight from 30 November 2026, played back from its recorded events. <a href="docs/images/site-story.png">Story page</a>.</sub></p>
 
 What the dashboard does:
 
@@ -533,7 +538,8 @@ What the dashboard does:
 - **Scoreboard.** Best score per player, by week, all time or level.
 - **Survey.** A short rating form for players after a session.
 - **Practice (`/practice`).** Try the swing-to-damage rule without a headset, with phone motion, a mouse or touch. Nothing is sent.
-- **Landing demo clip.** A scripted Level 2 fight that starts by itself, muted, and loops, with a pause button, a larger "Expand" view and a timeline of the fight's moments (no autoplay under reduced motion or Calm mode).
+- **Landing page fight clip.** A scripted Level 2 fight, muted and looping, with a mark on its timeline for every hit, clash and dodge; press a mark to jump there (no autoplay under reduced motion or Calm mode).
+- **Demo mode.** Add `?demo=1` to any address to run the site on recorded data with scripted fights, without the backend. A ribbon on the page says so.
 - Also: session history, player pages, compare, analytics, calendar and weekly recap, CSV export and the story page.
 
 The backend is Node and Express on Render, storing every session and event in Postgres (hosted on Layerbase, earlier on Neon). The dashboard is React on Vercel and listens to the backend over Server-Sent Events.

@@ -47,8 +47,8 @@ on recorded data with scripted fights looping on the Live Arena, no backend and 
 
 | # | Where | What to do and say |
 |---|---|---|
-| 1 | `/` Landing | The headline rises word by word; the **swing ticker** loops a scripted 0 to 8 m/s swing and the tier colours change. Scroll: the **problem** card (a wrist flick does nothing, a full swing deals 29.6) → **How it works** (hover a step; the formula types in, the damage curve draws itself, drag the slider) → the **data path** (Quest → Node API → Postgres → dashboard). |
-| 2 | `/#levels` | Three levels with their monsters and the speed thresholds of each. Move the cursor over a card: it tilts 4 degrees at most. |
+| 1 | `/` Landing | Whip the cursor across the **hero**, or press **Throw one for me**: the speed becomes a tier and a damage figure. Scroll: **Speed at impact is the damage** (the number climbs from 0 to 8 m/s and the colour heats up) → the **weapon rack** → **Twenty-one seconds with the Warden**, a real Level 2 clip; press a mark on the strip to jump to that hit. |
+| 2 | `/`, **Three guardians remain** | Pick a guardian to see its level, health and weapons. **Monsters** in the top bar gives each one a full page. |
 | 3 | `/dashboard/live` Live Arena | Start the two simulated fights. **LIVE** badge, both players side by side. Click a **player tab** to look at one fight; reload: the choice is remembered. Watch a **full-power hit**: the gauge punches and a "+damage" floats up from the monster's health bar; a **clash** pulses a ring. Press **F** for full screen (projecting), **Esc** to leave; **Copy link** puts this exact view on the clipboard. |
 | 4 | `/dashboard` Overview | The headline figures count up, each with a "▲ 12% vs previous 7 days" chip and a seven-point trend line. Switch the range to 7 days. |
 | 5 | **Ctrl/Cmd + K** | Type `calm` (toggle Calm mode), `hard` (jump to Level 3 sessions), `export` (CSV with a toast). **G** then **L** jumps to the Live Arena; **?** lists every shortcut. |
@@ -80,6 +80,8 @@ fights finish with **sample** records and one rank-up (scripted values, like eve
 - Small: the pilot is at most 20 adults. Nothing here is a finding about people in general.
 
 ## Checks (all run on 2026-10-19, local only)
+
+> These measurements, and the screenshots listed below, were taken before the December 2026 redesign of the site. They have not been repeated on the new design.
 
 **Lighthouse, mobile profile** (simulated slow 4G, 4x CPU slowdown; production build served with gzip; median of 3 runs; Chrome for Testing 156).
 "Before" is the site at the start of this round of work (commit `f74d67d`), "after" is the final build, both against the same dev data.
