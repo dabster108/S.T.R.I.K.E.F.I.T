@@ -1,13 +1,13 @@
 import { useRef, useState } from "react";
 
 const MARKS = {
-  hit: { cls: "bg-amber-500", label: "Hit", lane: 0 },
-  clash: { cls: "bg-gray-400", label: "Clash", lane: 0 },
-  opening_hit: { cls: "bg-emerald-500", label: "Opening", lane: 0 },
-  monster_guard: { cls: "bg-blue-500", label: "Monster guard", lane: 1 },
-  monster_attack: { cls: "bg-rose-600", label: "Monster attack", lane: 1 },
+  hit: { cls: "bg-[var(--warn)]", label: "Hit", lane: 0 },
+  clash: { cls: "bg-[var(--ink-3)]", label: "Clash", lane: 0 },
+  opening_hit: { cls: "bg-[var(--good)]", label: "Opening", lane: 0 },
+  monster_guard: { cls: "bg-[var(--ice)]", label: "Monster guard", lane: 1 },
+  monster_attack: { cls: "bg-[var(--bad)]", label: "Monster attack", lane: 1 },
   player_hurt: { cls: "bg-[var(--bad)]", label: "Player hurt", lane: 1 },
-  session_complete: { cls: "bg-emerald-600", label: "Result", lane: 2 },
+  session_complete: { cls: "bg-[var(--good)]", label: "Result", lane: 2 },
 };
 export const SCRUB_LEGEND = [MARKS.hit, MARKS.monster_attack, MARKS.player_hurt, MARKS.session_complete];
 // Shown in the legend only when the session has them (sessions recorded before the guard telemetry have none).
@@ -51,7 +51,7 @@ export default function Scrubber({ t, duration, events, onSeek, onScrubStart }) 
     <div className="relative select-none pt-7">
       {hover !== null && (
         <span
-          className="pointer-events-none absolute top-0 -translate-x-1/2 rounded-md bg-[var(--ink)] px-1.5 py-0.5 text-xs font-bold tabular-nums text-white"
+          className="pointer-events-none absolute top-0 -translate-x-1/2 rounded-md bg-[var(--ink)] px-1.5 py-0.5 text-xs font-semibold tabular-nums text-[var(--on-accent)]"
           style={{ left: `${(hover / d) * 100}%` }}
           aria-hidden
         >

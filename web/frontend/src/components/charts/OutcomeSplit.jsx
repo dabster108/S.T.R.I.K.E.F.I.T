@@ -12,8 +12,8 @@ export default function OutcomeSplit({ victories, defeats, abandoned = 0, other 
   const segments = [
     { key: "victory", label: "Victories", value: victories, color: "var(--good)", text: "text-[var(--good-ink)]", icon: "check" },
     { key: "defeat", label: "Defeats", value: defeats, color: "var(--bad)", text: "text-[var(--bad)]", icon: "xCircle" },
-    { key: "abandoned", label: "Abandoned", value: abandoned, color: "#6b7280", text: "text-[var(--muted)]", icon: "clock" },
-    { key: "other", label: "Other", value: other, color: "#9ca3af", text: "text-[var(--muted)]", icon: "clock" },
+    { key: "abandoned", label: "Abandoned", value: abandoned, color: "var(--heat-1)", text: "text-[var(--muted)]", icon: "clock" },
+    { key: "other", label: "Other", value: other, color: "var(--ink-3)", text: "text-[var(--muted)]", icon: "clock" },
   ].filter((s) => s.value > 0 || (s.key !== "other" && s.key !== "abandoned"));
 
   const winRate = rateOf(victories, defeats); // null when nothing was decided

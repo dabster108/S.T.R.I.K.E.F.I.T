@@ -139,7 +139,7 @@ export default function ScoreTrendChart({ sessions, onSelect }) {
 
       {hover && (
         <div
-          className="pointer-events-none absolute z-10 w-44 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-xs shadow-lg"
+          className="pointer-events-none absolute z-10 w-44 sf-panel px-3 py-2.5 text-xs shadow-lg"
           style={{
             left: Math.min(Math.max(hover.x - 88, 0), width - 176),
             top: Math.max(0, hover.y - 96),

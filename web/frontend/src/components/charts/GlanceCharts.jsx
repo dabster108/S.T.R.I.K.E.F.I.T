@@ -9,7 +9,7 @@ import DonutChart from "./DonutChart.jsx";
 export const OUTCOMES = [
   { key: "victories", label: "Victories", color: "var(--good)" },
   { key: "defeats", label: "Defeats", color: "var(--bad)" },
-  { key: "abandoned", label: "Abandoned", color: "#6b7280" },
+  { key: "abandoned", label: "Abandoned", color: "var(--heat-1)" },
 ];
 
 const share = (v, total) => (total ? formatPercent((v / total) * 100) : "—");
@@ -21,10 +21,10 @@ function Readout({ tip }) {
   return (
     <div
       role="presentation"
-      className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg bg-[var(--ink)] px-2.5 py-1.5 text-xs text-white shadow-lg"
+      className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg bg-[var(--ink)] px-2.5 py-1.5 text-xs text-[var(--on-accent)] shadow-lg"
       style={{ left: tip.x, top: tip.y - 8 }}
     >
-      <span className="font-extrabold tabular-nums">{tip.value}</span> <span className="font-semibold text-white/75">{tip.label}</span>
+      <span className="font-extrabold tabular-nums">{tip.value}</span> <span className="font-semibold opacity-75">{tip.label}</span>
     </div>
   );
 }
@@ -37,7 +37,7 @@ function Segments({ counts, total, scale = 1, height = "h-3", onTip, name }) {
       {shown.map((o, i) => (
         <span
           key={o.key}
-          className={`${height} block min-w-[4px] first:rounded-l-full last:rounded-r-full`}
+          className={`${height} block min-w-[4px] `}
           style={{ flexGrow: counts[o.key], flexBasis: 0 }}
           onPointerMove={(e) => {
             const box = e.currentTarget.closest("[data-tip-root]").getBoundingClientRect();
@@ -68,8 +68,8 @@ export function OutcomeMeter({ stats }) {
         <span className="text-sm font-semibold text-[var(--muted)]">win rate</span>
       </p>
       <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold text-[var(--ink-secondary)]">
-        <span className="rounded-full bg-[var(--surface-muted)] px-2.5 py-1 tabular-nums">{formatNumber(stats.victories || 0)} wins</span>
-        <span className="rounded-full bg-[var(--surface-muted)] px-2.5 py-1 tabular-nums">{formatNumber(stats.defeats || 0)} losses</span>
+        <span className="rounded-sm bg-[var(--surface-muted)] px-2.5 py-1 tabular-nums">{formatNumber(stats.victories || 0)} wins</span>
+        <span className="rounded-sm bg-[var(--surface-muted)] px-2.5 py-1 tabular-nums">{formatNumber(stats.defeats || 0)} losses</span>
       </div>
       <p className="mt-1.5 text-xs font-medium text-[var(--muted)]">
         of {formatNumber(decided)} decided {decided === 1 ? "battle" : "battles"}
@@ -89,7 +89,7 @@ export function LevelBars({ levels }) {
   const ticks = [0, Math.round(max / 2), max].filter((v, i, a) => a.indexOf(v) === i);
   return (
     <div data-tip-root className="@container relative">
-      <div className="mb-2 hidden grid-cols-[5.5rem_1fr_5.25rem] gap-3 @sm:grid text-[0.68rem] font-bold uppercase tracking-wider text-[var(--muted)]" aria-hidden>
+      <div className="mb-2 hidden grid-cols-[5.5rem_1fr_5.25rem] gap-3 @sm:grid text-xs font-semibold text-[var(--muted)]" aria-hidden>
         <span>Level</span>
         <span>Battles by outcome</span>
         <span className="text-right">Battles · win</span>
@@ -117,7 +117,7 @@ export function LevelBars({ levels }) {
               </span>
               <span className="flex min-w-[4.75rem] flex-col items-end justify-center gap-0.5 text-right tabular-nums">
                 <span className="text-sm font-extrabold leading-none text-[var(--ink)]">{formatNumber(l.sessions)}</span>
-                <span className="text-[0.7rem] font-semibold leading-none text-[var(--muted)]">{winRateText(l)}</span>
+                <span className="text-xs font-semibold leading-none text-[var(--muted)]">{winRateText(l)}</span>
               </span>
             </li>
           );
@@ -126,7 +126,7 @@ export function LevelBars({ levels }) {
       {/* recessive axis under the bar column */}
       <div className="mt-2 grid grid-cols-[1fr] gap-3 @sm:grid-cols-[5.5rem_1fr_5.25rem]" aria-hidden>
         <span className="hidden @sm:block" />
-        <span className="relative h-4 border-t border-[var(--border)] text-[0.68rem] font-semibold tabular-nums text-[var(--muted)]">
+        <span className="relative h-4 border-t border-[var(--border)] text-xs font-semibold tabular-nums text-[var(--muted)]">
           {ticks.map((t) => (
             <span key={t} className="absolute top-1 -translate-x-1/2 first:translate-x-0 last:-translate-x-full" style={{ left: `${(t / max) * 100}%` }}>
               {t}

@@ -18,14 +18,15 @@ import PerceivedEffort from "../components/fitness/PerceivedEffort.jsx";
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
 const speed = (v) => (isNum(v) ? `${v.toFixed(1)} m/s` : "—");
 const LEVEL_OPTS = [
-  { id: "all", label: "Both levels" },
+  { id: "all", label: "All levels" },
   { id: "Easy", label: "Level 1" },
   { id: "Medium", label: "Level 2" },
+  { id: "Hard", label: "Level 3" },
 ];
 const PHASES = ["Start", "2nd fifth", "Middle", "4th fifth", "End"];
 
-// Light to dark along the existing blue scale; white text from --accent (5.2:1) onward.
-const HEAT = ["var(--accent-soft)", "var(--blue-100)", "var(--accent-ring)", "var(--blue-300)", "var(--blue-400)", "var(--accent)", "var(--accent-strong)", "var(--blue-800)", "var(--blue-900)"];
+// Cold steel to red to amber, the site's heat scale. Text flips to near-black from the fifth step, where the fill is bright enough to carry it.
+const HEAT = ["#1d262f", "#33303a", "#4d2f3a", "#6d2c39", "#8f2a38", "#e8323b", "#ff4a33", "#ff7a2f", "#ffb02e"];
 const HEAT_METRICS = [
   { id: "speed", label: "Swing speed", get: (p) => p.avgSwingSpeed, fmt: (v) => v.toFixed(1), unit: "m/s avg" },
   { id: "full", label: "Full power", get: (p) => (isNum(p.fullPowerRatio) ? p.fullPowerRatio * 100 : null), fmt: (v) => `${Math.round(v)}%`, unit: "of hits" },
@@ -61,7 +62,7 @@ function Heatmap({ effort }) {
         <SegmentedControl label="Heatmap measure" options={HEAT_METRICS} value={metricId} onChange={setMetricId} />
         <div className="flex items-center gap-2 text-xs font-semibold text-[var(--muted)]" aria-hidden>
           <span className="tabular-nums">{metric.fmt(lo)}</span>
-          <span className="flex h-2.5 w-28 overflow-hidden rounded-full">
+          <span className="hp-cut flex h-2.5 w-28 overflow-hidden">
             {HEAT.map((c) => (
               <span key={c} className="flex-1" style={{ background: c }} />
             ))}
@@ -74,7 +75,7 @@ function Heatmap({ effort }) {
         <div className="grid min-w-[520px] grid-cols-[6.5rem_repeat(5,minmax(0,1fr))] gap-1.5" onMouseLeave={() => setFocus(null)}>
           <span />
           {PHASES.map((p, i) => (
-            <span key={p} className="pb-1 text-center text-xs font-bold text-[var(--ink-secondary)]">
+            <span key={p} className="pb-1 text-center text-xs font-semibold text-[var(--ink-secondary)]">
               {p}
               <span className="block font-medium text-[var(--muted)]">
                 {i * 20}–{i * 20 + 20}%
@@ -99,12 +100,12 @@ function Heatmap({ effort }) {
                     onFocus={() => setFocus({ level: l.level, phase: p.phase })}
                     onBlur={() => setFocus(null)}
                     aria-label={`${levelName(l.level)}, ${PHASES[p.phase]} of the round: ${isNum(v) ? `${metric.fmt(v)} ${metric.unit}` : "no data"}, ${p.hits} hits`}
-                    className={`cell-in press flex h-16 flex-col items-center justify-center rounded-xl text-center ring-offset-2 transition-shadow ${on ? "ring-2 ring-[var(--ink)]" : ""} ${
+                    className={`cell-in press flex h-16 flex-col items-center justify-center text-center transition-shadow ${on ? "ring-2 ring-[var(--ink)]" : ""} ${
                       s === null ? "border border-dashed border-[var(--border-strong)] bg-[var(--surface-muted)]" : ""
                     }`}
                     style={{ "--i": r * 5 + p.phase, background: s === null ? undefined : HEAT[s] }}
                   >
-                    <span className={`text-base font-extrabold tabular-nums ${s === null ? "text-[var(--muted)]" : s >= 5 ? "text-white" : "text-[var(--blue-900)]"}`}>
+                    <span className={`t-figure-sm !text-2xl ${s === null ? "text-[var(--muted)]" : s >= 5 ? "text-[var(--on-accent)]" : "text-[var(--ink)]"}`}>
                       {isNum(v) ? metric.fmt(v) : "—"}
                     </span>
                   </button>
@@ -121,7 +122,7 @@ function Heatmap({ effort }) {
           ? `${levelName(focus.level)} · ${PHASES[focus.phase]} (${detail.label} of round time): ${formatNumber(detail.hits)} hits from ${formatNumber(detail.sessions)} session${detail.sessions === 1 ? "" : "s"}, avg ${speed(detail.avgSwingSpeed)}, ${
               isNum(detail.fullPowerRatio) ? `${Math.round(detail.fullPowerRatio * 100)}% full power` : "no tier data"
             }`
-          : "Hover or focus a cell for its sample size. Darker blue means a higher value; colours are scaled to this grid."}
+          : "Hover or focus a cell for its sample size. Hotter means a higher value; colours are scaled to this grid."}
       </p>
     </div>
   );
@@ -154,35 +155,45 @@ function Histogram({ data, level }) {
   );
 }
 
-function LevelCard({ l }) {
-  const facts = [
-    ["Sessions", formatNumber(l.sessions)],
-    ["Win rate", isNum(l.winRate) ? formatPercent(l.winRate) : "—"],
-    ["Avg score", isNum(l.avgScore) ? formatNumber(l.avgScore) : "—"],
-    ["Avg length", formatDuration(l.avgSessionSec)],
-    ["Hits / min", isNum(l.hitsPerMinute) ? l.hitsPerMinute.toFixed(1) : "—"],
-    ["Damage / hit", isNum(l.damagePerHit) ? l.damagePerHit.toFixed(1) : "—"],
-    ["Avg swing", speed(l.avgSwingSpeed)],
-    ["Full power", isNum(l.fullPowerRatio) ? formatPercent(l.fullPowerRatio * 100) : "—"],
-  ];
+const LEVEL_COLUMNS = [
+  ["Sessions", (l) => formatNumber(l.sessions)],
+  ["Win rate", (l) => (isNum(l.winRate) ? formatPercent(l.winRate) : "—")],
+  ["Avg score", (l) => (isNum(l.avgScore) ? formatNumber(l.avgScore) : "—")],
+  ["Avg length", (l) => formatDuration(l.avgSessionSec)],
+  ["Hits / min", (l) => (isNum(l.hitsPerMinute) ? l.hitsPerMinute.toFixed(1) : "—")],
+  ["Damage / hit", (l) => (isNum(l.damagePerHit) ? l.damagePerHit.toFixed(1) : "—")],
+  ["Avg swing", (l) => speed(l.avgSwingSpeed)],
+  ["Full power", (l) => (isNum(l.fullPowerRatio) ? formatPercent(l.fullPowerRatio * 100) : "—")],
+  ["Measured hits", (l) => formatNumber(l.swingSamples)],
+];
+
+// Same fields for every level, so it is a table: read down a column to compare.
+function LevelTable({ rows }) {
   return (
-    <article className="lift rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
-      <header className="flex items-center justify-between gap-3">
-        <span className="flex items-center gap-2 text-base font-extrabold text-[var(--ink)]">
-          <span className="h-3 w-3 rounded-full" style={{ background: LEVEL_COLORS[l.level] || "var(--border-strong)" }} aria-hidden />
-          {levelName(l.level)}
-        </span>
-        <span className="text-xs font-semibold text-[var(--muted)]">{formatNumber(l.swingSamples)} measured hits</span>
-      </header>
-      <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-[var(--border)] ring-1 ring-[var(--border)] sm:grid-cols-4">
-        {facts.map(([k, v]) => (
-          <div key={k} className="bg-[var(--surface)] px-3 py-2.5">
-            <dt className="t-kicker">{k}</dt>
-            <dd className="mt-1 text-base font-extrabold tabular-nums tracking-tight text-[var(--ink)]">{v}</dd>
-          </div>
-        ))}
-      </dl>
-    </article>
+    <div className="sf-panel mt-4 overflow-x-auto" tabIndex={0} role="region" aria-labelledby="levels-title">
+      <table className="level-table">
+        <thead>
+          <tr>
+            <th scope="col">Level</th>
+            {LEVEL_COLUMNS.map(([k]) => (
+              <th key={k} scope="col">{k}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((l) => (
+            <tr key={l.level} data-level={l.level}>
+              <th scope="row">
+                <span className="lvl !text-base">{levelName(l.level)}</span>
+              </th>
+              {LEVEL_COLUMNS.map(([k, get]) => (
+                <td key={k}>{get(l)}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -221,9 +232,8 @@ export default function AnalyticsView() {
   return (
     <div className="space-y-6 sf-dash">
       <PageHeader
-        eyebrow="08 — Analysis · Analytics"
         title="Analytics"
-        description="The thesis view: how hard people swing, whether effort holds up through a fight, and how the two levels differ."
+        description="The thesis view: how hard people swing, whether effort holds up through a fight, and how the levels differ."
         actions={
           <>
             <Select label="Level" value={level} onChange={setLevel} options={LEVEL_OPTS} />
@@ -257,7 +267,7 @@ export default function AnalyticsView() {
             </Card>
           ) : (
             <>
-              <SectionRule index="01" title="Intensity through the round" className="mt-4" />
+              <SectionRule title="Intensity through the round" className="mt-10" />
               <div className="mt-4 grid gap-6 xl:grid-cols-12">
                 <ChartCard
                   className="xl:col-span-8"
@@ -271,20 +281,20 @@ export default function AnalyticsView() {
                 </ChartCard>
               </div>
 
-              <SectionRule index="02" title="How fast people swing" className="mt-12" />
+              <SectionRule title="How fast people swing" className="mt-12" />
               <ChartCard
                 className="mt-4"
                 title="Swing velocity distribution"
                 measures="How fast the controller was moving when each counted hit landed, in 0.5 m/s bands. Further right means more physical effort."
               >
-                <div className={`grid gap-6 ${!level || level === "all" ? "xl:grid-cols-2" : ""}`}>
+                <div className={`grid gap-6 ${!level || level === "all" ? "lg:grid-cols-3" : ""}`}>
                   {(level !== "all" ? [level] : levels).map((l) => (
                     <Histogram key={l} data={data} level={l} />
                   ))}
                 </div>
               </ChartCard>
 
-              <SectionRule index="03" title="Does effort hold up, and does it pay" className="mt-12" />
+              <SectionRule title="Does effort hold up, and does it pay" className="mt-12" />
               <div className="mt-4 grid gap-6 xl:grid-cols-12">
                 <ChartCard
                   className="xl:col-span-7"
@@ -320,16 +330,12 @@ export default function AnalyticsView() {
           )}
 
           <section aria-labelledby="levels-title">
-            <SectionRule index={hasSpeed ? "04" : "01"} id="levels-title" title="Level 1 vs Level 2" className="mt-12" />
+            <SectionRule id="levels-title" title="Level by level" className="mt-12" />
             <p className="measure mt-3 text-xs font-medium text-[var(--muted)]">
               Every finished session by level. Hits per minute and damage per hit use session totals, so they include fights recorded before per-hit telemetry.
             </p>
             {data.levelComparison.length ? (
-              <div className="stagger mt-4 grid gap-4 xl:grid-cols-2">
-                {data.levelComparison.map((l) => (
-                  <LevelCard key={l.level} l={l} />
-                ))}
-              </div>
+              <LevelTable rows={data.levelComparison} />
             ) : (
               <Card className="mt-4">
                 <EmptyState icon="compare" title="No finished sessions for this selection" />
@@ -337,7 +343,7 @@ export default function AnalyticsView() {
             )}
           </section>
 
-          <SectionRule index={hasSpeed ? "05" : "02"} title="Perceived vs measured effort" className="mt-12" />
+          <SectionRule title="What it felt like" className="mt-12" />
           <div className="mt-4">
             {feedback.data ? (
               <PerceivedEffort data={feedback.data} />

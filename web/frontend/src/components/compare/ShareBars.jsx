@@ -16,12 +16,12 @@ function Bar({ side, row, segments, unit, empty, onTip }) {
   const total = row.counts ? segments.reduce((n, s) => n + (row.counts[s.key] || 0), 0) : 0;
   return (
     <div>
-      <div className="flex items-center justify-between gap-3 text-xs font-bold text-[var(--ink-secondary)]">
+      <div className="flex items-center justify-between gap-3 text-xs font-semibold text-[var(--ink-secondary)]">
         <SideKey side={side} label={row.label} />
         <span className="shrink-0 font-semibold text-[var(--muted)]">{total ? `${counted(total, unit)}${row.extra ? ` · ${row.extra}` : ""}` : empty}</span>
       </div>
       {total ? (
-        <div className="mt-1.5 flex h-3 w-full gap-[2px] overflow-hidden rounded-full bg-gray-100">
+        <div className="mt-1.5 flex h-3 w-full gap-[2px] overflow-hidden rounded-full bg-[var(--surface-muted)]">
           {segments
             .filter((s) => row.counts[s.key])
             .map((s, i) => {

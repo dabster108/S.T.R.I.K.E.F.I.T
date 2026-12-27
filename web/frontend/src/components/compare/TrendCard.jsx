@@ -18,7 +18,7 @@ const METRICS = {
 };
 const MISSING = { hits: "no hits recorded", speed: "no swing data" };
 const LEVEL_OPTS = [
-  { id: "all", label: "Both levels" },
+  { id: "all", label: "All levels" },
   { id: "Easy", label: "Level 1" },
   { id: "Medium", label: "Level 2" },
 ];

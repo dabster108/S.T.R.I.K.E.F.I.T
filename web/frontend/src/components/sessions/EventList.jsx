@@ -18,22 +18,22 @@ export function describeEvent(ev) {
 }
 
 export const EVENT_META = {
-  session_start: { label: "Session start", icon: "play", cls: "bg-blue-50 text-blue-600", dot: "bg-blue-500" },
-  hit: { label: "Hit", icon: "bolt", cls: "bg-amber-50 text-amber-600", dot: "bg-amber-500" },
-  session_complete: { label: "Session complete", icon: "check", cls: "bg-emerald-50 text-emerald-600", dot: "bg-emerald-500" },
-  weak_swing: { label: "Too slow", icon: "hand", cls: "bg-gray-100 text-gray-600", dot: "bg-gray-300" },
-  clash: { label: "Weapon clash", icon: "swords", cls: "bg-gray-100 text-gray-600", dot: "bg-gray-300" },
-  monster_attack: { label: "Monster attack", icon: "flame", cls: "bg-rose-50 text-rose-600", dot: "bg-rose-600" },
-  monster_defend: { label: "Monster guard", icon: "shield", cls: "bg-rose-50 text-rose-600", dot: "bg-rose-600" },
-  monster_guard: { label: "Guard result", icon: "shieldCheck", cls: "bg-blue-50 text-blue-600", dot: "bg-blue-500" },
-  opening_hit: { label: "Opening found", icon: "crosshair", cls: "bg-emerald-50 text-emerald-600", dot: "bg-emerald-500" },
-  dodge: { label: "Dodged", icon: "check", cls: "bg-blue-50 text-blue-600", dot: "bg-blue-500" },
-  block: { label: "Blocked", icon: "shieldCheck", cls: "bg-blue-50 text-blue-600", dot: "bg-blue-500" },
-  player_hurt: { label: "Player hurt", icon: "heart", cls: "bg-red-50 text-[var(--bad)]", dot: "bg-[var(--bad)]" },
+  session_start: { label: "Session start", icon: "play", cls: "bg-[var(--ice-soft)] text-[var(--ice)]", dot: "bg-[var(--ice)]" },
+  hit: { label: "Hit", icon: "bolt", cls: "bg-[var(--warn-soft)] text-[var(--warn-ink)]", dot: "bg-[var(--warn)]" },
+  session_complete: { label: "Session complete", icon: "check", cls: "bg-[var(--good-soft)] text-[var(--good-ink)]", dot: "bg-[var(--good)]" },
+  weak_swing: { label: "Too slow", icon: "hand", cls: "bg-[var(--surface-muted)] text-[var(--ink-2)]", dot: "bg-[var(--border-strong)]" },
+  clash: { label: "Weapon clash", icon: "swords", cls: "bg-[var(--surface-muted)] text-[var(--ink-2)]", dot: "bg-[var(--border-strong)]" },
+  monster_attack: { label: "Monster attack", icon: "flame", cls: "bg-[var(--bad-soft)] text-[var(--bad-ink)]", dot: "bg-[var(--bad)]" },
+  monster_defend: { label: "Monster guard", icon: "shield", cls: "bg-[var(--bad-soft)] text-[var(--bad-ink)]", dot: "bg-[var(--bad)]" },
+  monster_guard: { label: "Guard result", icon: "shieldCheck", cls: "bg-[var(--ice-soft)] text-[var(--ice)]", dot: "bg-[var(--ice)]" },
+  opening_hit: { label: "Opening found", icon: "crosshair", cls: "bg-[var(--good-soft)] text-[var(--good-ink)]", dot: "bg-[var(--good)]" },
+  dodge: { label: "Dodged", icon: "check", cls: "bg-[var(--ice-soft)] text-[var(--ice)]", dot: "bg-[var(--ice)]" },
+  block: { label: "Blocked", icon: "shieldCheck", cls: "bg-[var(--ice-soft)] text-[var(--ice)]", dot: "bg-[var(--ice)]" },
+  player_hurt: { label: "Player hurt", icon: "heart", cls: "bg-[var(--bad-soft)] text-[var(--bad)]", dot: "bg-[var(--bad)]" },
 };
 
 export function eventMeta(type) {
-  return EVENT_META[type] || { label: type || "Event", icon: "signal", cls: "bg-gray-100 text-gray-600" };
+  return EVENT_META[type] || { label: type || "Event", icon: "signal", cls: "bg-[var(--surface-muted)] text-[var(--ink-2)]" };
 }
 
 // Resting a sword on the monster (or its axe) reports several "too slow" / "clash" events a
@@ -86,11 +86,11 @@ export default function EventList({ events, dense = false, showPlayer = false })
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline justify-between gap-2">
-                <p className="min-w-0 truncate text-xs font-bold text-[var(--ink)]">
+                <p className="min-w-0 truncate text-xs font-semibold text-[var(--ink)]">
                   {showPlayer && ev.playerName && <span className="text-[var(--accent-strong)]">{ev.playerName} · </span>}
                   {meta.label}
                   {ev.repeat > 1 && (
-                    <span className="ml-1.5 rounded-full bg-[var(--surface-muted)] px-1.5 py-0.5 text-[0.7rem] font-extrabold tabular-nums text-[var(--ink-secondary)]">
+                    <span className="ml-1.5 rounded-sm bg-[var(--surface-muted)] px-1.5 py-0.5 text-xs font-semibold tabular-nums text-[var(--ink-secondary)]">
                       ×{ev.repeat}
                     </span>
                   )}

@@ -7,6 +7,7 @@ import { EmptyState, Skeleton } from "../ui/Feedback.jsx";
 import Button from "../ui/Button.jsx";
 import Icon from "../ui/Icon.jsx";
 import RadarChart from "./RadarChart.jsx";
+import Poster, { PosterName } from "../share/Poster.jsx";
 import { toast } from "../../lib/toast.js";
 
 // Effort fingerprint: five axes scored 0-100 from the player's last 10 finished fights that have swing data
@@ -24,27 +25,29 @@ const W = 1080; // export size, px
 const MIN_H = 560;
 
 // What the exported image looks like. Inline styles on purpose (as RecapCard does): the PNG is rendered from this exact node.
-function Poster({ data, axes, nodeRef }) {
+function FingerprintPoster({ data, axes, nodeRef }) {
   const omitted = data.axes.filter((a) => a.score === null);
   return (
-    <div ref={nodeRef} style={{ position: "relative", width: W, height: W, boxSizing: "border-box", padding: "64px 72px 48px", background: "#ffffff", color: "var(--ink)", fontFamily: "var(--font-ui)", display: "flex", flexDirection: "column", overflow: "hidden" }}>
-      <div style={{ position: "absolute", left: 0, top: 0, right: 0, height: 18, background: "var(--accent)" }} />
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 8 }}>
-        <div style={{ fontSize: 40, fontWeight: 800, letterSpacing: "0.12em", color: "var(--accent-strong)" }}>STRIKEFIT</div>
-        <div style={{ fontSize: 28, fontWeight: 600, color: "var(--muted)" }}>Effort fingerprint</div>
-      </div>
-      <div style={{ marginTop: 28, fontSize: 68, fontWeight: 800, letterSpacing: "-0.035em", lineHeight: 1.05, overflowWrap: "anywhere" }}>{data.playerName}</div>
-      <div style={{ marginTop: 8, fontSize: 26, fontWeight: 600, color: "var(--muted)" }}>
-        Last {data.fights} fight{data.fights === 1 ? "" : "s"} with swing data · {data.swings} swings
+    <Poster
+      ref={nodeRef}
+      w={W}
+      h={W}
+      meta="Effort fingerprint"
+      foot={
+        <>
+          {omitted.length > 0 && <div style={{ marginBottom: 6 }}>Not shown (no data yet): {omitted.map((a) => a.label).join(", ")}.</div>}
+          Scores run from 0 to 100 and come from swing speed, fade, hits taken and guard timing. strikefit.vercel.app
+        </>
+      }
+    >
+      <PosterName size={76} style={{ marginTop: 34 }}>{data.playerName}</PosterName>
+      <div style={{ marginTop: 14, fontSize: 28, fontWeight: 500, color: "var(--ink-2)" }}>
+        Last {data.fights} fight{data.fights === 1 ? "" : "s"} with swing data, {data.swings} swings
       </div>
       <div style={{ display: "flex", justifyContent: "center", marginTop: 8 }}>
-        <RadarChart axes={axes} size={640} scale={1.7} caption="Effort fingerprint" />
+        <RadarChart axes={axes} size={620} scale={1.7} caption="Effort fingerprint" />
       </div>
-      <div style={{ marginTop: "auto", fontSize: 21, fontWeight: 500, color: "var(--muted)", lineHeight: 1.4 }}>
-        {omitted.length > 0 && <div style={{ marginBottom: 6 }}>Not shown (no data yet): {omitted.map((a) => a.label).join(", ")}.</div>}
-        Scores run from 0 to 100 and come from swing speed, fade, hits taken and guard timing. · strikefit.vercel.app
-      </div>
-    </div>
+    </Poster>
   );
 }
 
@@ -76,7 +79,7 @@ function ScoringPopover({ axes }) {
         How is this scored?
       </Button>
       {open && (
-        <div ref={box} id={id} role="region" aria-label="How the fingerprint is scored" className="absolute right-0 z-20 mt-2 w-[min(24rem,calc(100vw-2rem))] rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 text-left shadow-lg">
+        <div ref={box} id={id} role="region" aria-label="How the fingerprint is scored" className="absolute right-0 z-20 mt-2 w-[min(24rem,calc(100vw-2rem))] sf-panel p-4 text-left shadow-lg">
           <p className="text-sm font-bold text-[var(--ink)]">Five axes, each 0 to 100</p>
           <dl className="mt-3 space-y-3 text-xs">
             {axes.map((a) => (
@@ -162,7 +165,7 @@ export default function Fingerprint({ name }) {
         <div ref={wrap} className="mx-auto w-full max-w-[26rem]">
           <div className="overflow-hidden rounded-2xl border border-[var(--border)] shadow-[var(--shadow-lift)]" style={{ height: W * scale }}>
             <div style={{ width: W, height: W, transform: `scale(${scale})`, transformOrigin: "top left" }}>
-              <Poster data={data} axes={axes} nodeRef={nodeRef} />
+              <FingerprintPoster data={data} axes={axes} nodeRef={nodeRef} />
             </div>
           </div>
         </div>

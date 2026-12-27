@@ -30,7 +30,7 @@ function ReturnRate({ data }) {
     <div className="p-5">
       <ul className="grid gap-4 sm:grid-cols-3">
         {windows.map((w) => (
-          <li key={w.days} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+          <li key={w.days} className="sf-panel p-4">
             <p className="t-kicker">Back within {w.days} day{w.days === 1 ? "" : "s"}</p>
             <p className="mt-3 text-3xl font-extrabold tabular-nums tracking-tight text-[var(--ink)]">{w.ratePct === null ? "—" : `${w.ratePct}%`}</p>
             <p className="mt-1 text-sm font-medium text-[var(--ink-secondary)]">
@@ -174,7 +174,6 @@ export default function LabView() {
   return (
     <div className="space-y-6 sf-dash">
       <PageHeader
-        eyebrow="09 — Analysis · Thesis Lab"
         title="Thesis Lab"
         description="Return rate, perceived exertion against swing speed, and a level-by-level comparison, each with the number of players or fights behind it."
         actions={<ExportCsv />}
@@ -197,7 +196,7 @@ export default function LabView() {
         <LabSkeleton />
       ) : (
         <>
-          <dl className="grid grid-cols-2 gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-3 sf-panel p-4 sm:grid-cols-4">
             {[
               ["Fights recorded", data.sample.sessions],
               ["Players", data.sample.players],
@@ -211,7 +210,7 @@ export default function LabView() {
             ))}
           </dl>
 
-          <SectionRule index="01" title="Return rate" />
+          <SectionRule title="Return rate" />
           <Card className="overflow-hidden">
             <CardHeader
               title="Did players come back?"
@@ -222,14 +221,14 @@ export default function LabView() {
             <WhatThis>{returnRateText(data.returnRate)}</WhatThis>
           </Card>
 
-          <SectionRule index="02" title="Perceived vs measured effort" />
+          <SectionRule title="Perceived vs measured effort" />
           <Card className="overflow-hidden">
             <CardHeader title="Borg RPE against average swing speed" subtitle="Does how hard it felt follow how fast they swung?" actions={<SmallSampleFlag n={data.rpe.n} unit="rated fights" />} />
             <Rpe data={data} />
             <WhatThis>{rpeText(data.rpe)}</WhatThis>
           </Card>
 
-          <SectionRule index="03" title="Levels" />
+          <SectionRule title="Levels" />
           <Card className="overflow-hidden">
             <CardHeader
               title="Level-by-level comparison"

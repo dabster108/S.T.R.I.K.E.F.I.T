@@ -16,7 +16,7 @@ import { SampleBadge, SmallSampleFlag, WhatThis } from "./LabParts.jsx";
 const RpeScatter = lazy(() => import("./RpeScatter.jsx"));
 
 const SHORT = { "Below average": "Below avg", "Best imaginable": "Best" };
-const BAND_FILL = ["#fee2e2", "#fef3c7", "#dbeafe", "#d1fae5", "#a7f3d0"]; // poor .. best imaginable, light tints under the dots
+const BAND_FILL = ["rgba(240,113,143,0.26)", "rgba(255,176,46,0.2)", "rgba(142,203,242,0.16)", "rgba(69,212,155,0.18)", "rgba(69,212,155,0.32)"]; // poor .. best imaginable, tints under the dots
 
 function SusChart({ sus }) {
   const W = 960, H = 130, PAD = 16;
@@ -54,7 +54,7 @@ function SusChart({ sus }) {
         ))}
       </svg>
       <details className="mt-2 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-xs">
-        <summary className="cursor-pointer font-bold text-[var(--accent)]">Show the scores as a table</summary>
+        <summary className="cursor-pointer font-bold text-[var(--accent-strong)]">Show the scores as a table</summary>
         <table className="mt-2 w-full text-left tabular-nums">
           <caption className="sr-only">SUS score per participant</caption>
           <thead><tr><th scope="col" className="py-1 pr-4">Participant</th><th scope="col" className="py-1 pr-4">SUS score</th><th scope="col" className="py-1">Band</th></tr></thead>
@@ -183,8 +183,8 @@ export default function StudySection({ study, index = "04" }) {
   const { sample, sus, enjoyment, playAgain, effortVsUsual, rpe, perParticipant } = study;
   return (
     <>
-      <SectionRule index={index} title="Playtest study" aside={<ExportStudyCsv />} />
-      <dl className="grid grid-cols-2 gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:grid-cols-4">
+      <SectionRule title="Playtest study" aside={<ExportStudyCsv />} />
+      <dl className="grid grid-cols-2 gap-3 sf-panel p-4 sm:grid-cols-4">
         {[
           ["Participants (consented)", sample.participants],
           ["Played at least one fight", sample.withFights],

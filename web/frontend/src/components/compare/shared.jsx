@@ -1,9 +1,9 @@
 import { Card, CardHeader } from "../ui/Card.jsx";
 
-// Side A is blue (--level-1) and side B amber (--level-2) on every Compare panel,
-// in both modes, so the reader learns the pairing once.
-export const SIDE_A = { color: "var(--level-1)", soft: "bg-[var(--accent-soft)]", ring: "ring-[var(--accent-ring)]", text: "text-[var(--accent-strong)]" };
-export const SIDE_B = { color: "var(--level-2)", soft: "bg-amber-50", ring: "ring-amber-200", text: "text-amber-800" };
+// Side A is the first guardian's green and side B the second's violet on every Compare panel, in both modes,
+// so the reader learns the pairing once.
+export const SIDE_A = { color: "var(--level-1)", soft: "vs-side", ring: "ring-[var(--level-1)]", text: "text-[var(--level-1)]" };
+export const SIDE_B = { color: "var(--level-2)", soft: "vs-side vs-side--b", ring: "ring-[var(--level-2)]", text: "text-[var(--level-2)]" };
 
 // Colour swatch + name: how a side is named inside a panel. The name stays in ink.
 export function SideKey({ side, label, className = "" }) {

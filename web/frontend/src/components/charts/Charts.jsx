@@ -44,7 +44,7 @@ export function Tooltip({ tip, width }) {
   if (!tip) return null;
   return (
     <div
-      className="pointer-events-none absolute z-10 w-48 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 text-xs shadow-lg"
+      className="pointer-events-none absolute z-10 w-48 sf-panel px-3.5 py-3 text-xs shadow-lg"
       style={{ left: Math.min(Math.max(tip.x - 96, 0), Math.max(0, width - 192)), top: Math.max(0, tip.y - 12), transform: "translateY(-100%)" }}
       role="status"
     >
@@ -109,7 +109,7 @@ export function LineChart({
 }) {
   const [ref, width] = useElementWidth();
   const [tip, setTip] = useState(null);
-  const pad = { t: 14, r: 16, b: 28, l: 44 };
+  const pad = { t: 14, r: 24, b: 28, l: 44 };
   const all = series.flatMap((s) => s.points);
   const xs = all.map((p) => p.x);
   const ys = all.map((p) => p.y);
@@ -347,7 +347,7 @@ export function TierBar({ counts, columns = 4 }) {
   return (
     <div>
       <div
-        className="flex h-3 w-full gap-[2px] overflow-hidden rounded-full bg-gray-100"
+        className="flex h-3 w-full gap-[2px] overflow-hidden rounded-full bg-[var(--surface-muted)]"
         role="img"
         aria-label={TIERS.map((t) => `${t.label} ${counts[t.key] || 0}`).join(", ")}
       >
@@ -404,7 +404,7 @@ export function CompareBars({ rows, a, b }) {
                   [r.b, b.color],
                 ].map(([v, color], i) => (
                   <td key={i} className="w-[35%] py-2.5 pr-3 align-middle last:pr-0">
-                    <div className="h-2 w-full rounded-full bg-gray-100">
+                    <div className="h-2 w-full rounded-full bg-[var(--surface-muted)]">
                       <div className="h-full" style={{ width: `${Number.isFinite(v) ? Math.max(2, (v / top) * 100) : 0}%` }}>
                         <div className="grow-x h-full w-full rounded-full" style={{ background: color, "--i": i }} />
                       </div>

@@ -31,11 +31,11 @@ export default function FadeAverage({ name }) {
     <div className="grid content-start gap-5 p-5 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)]" style={{ minHeight: AVG_MIN_H }}>
       <div>
         {ok ? (
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
+          <div className="sf-panel p-5">
             <p className="t-kicker">Average fade · last {data.last} fights</p>
             <p className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-2">
               <span className={`text-3xl font-extrabold tracking-tight tabular-nums ${FADE_TONE[avg.label].text}`} aria-label={`Average fade ${speakFade(avg.fadePct)}`}>{formatFade(avg.fadePct)}</span>
-              <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-extrabold ring-1 ring-inset ${FADE_TONE[avg.label].chip}`}>{avg.labelText}</span>
+              <span className={`inline-flex rounded-sm px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${FADE_TONE[avg.label].chip}`}>{avg.labelText}</span>
             </p>
             <p className="mt-3 text-sm font-medium leading-relaxed text-[var(--ink-secondary)]">{FADE_PLAIN[avg.label]}</p>
             <p className="mt-3 border-t border-[var(--border)] pt-3 text-xs font-medium text-[var(--muted)]">
@@ -47,13 +47,13 @@ export default function FadeAverage({ name }) {
         )}
       </div>
       <div className="min-w-0">
-        <p className="text-xs font-bold text-[var(--ink)]">Each fight, newest first</p>
+        <p className="text-xs font-semibold text-[var(--ink)]">Each fight, newest first</p>
         <ul className="mt-3 flex flex-wrap gap-2">
           {data.fights.map((f) => (
             <li key={f.sessionId}>
               <Link
                 to={`/dashboard/session/${encodeURIComponent(f.sessionId)}`}
-                className="press flex min-w-[7.5rem] flex-col rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 hover:border-[var(--accent-ring)]"
+                className="press flex min-w-[7.5rem] flex-col sf-panel px-3 py-2 hover:border-[var(--accent-ring)]"
               >
                 <span className="text-xs font-semibold text-[var(--muted)]">
                   {levelShort(f.level)} · {formatShortDate(f.startedAt)}
@@ -63,7 +63,7 @@ export default function FadeAverage({ name }) {
                     {formatFade(f.fade.fadePct)} <span className="text-xs font-bold">{f.fade.labelText}</span>
                   </span>
                 ) : (
-                  <span className="mt-0.5 text-xs font-bold text-[var(--muted)]">Not enough swings</span>
+                  <span className="mt-0.5 text-xs font-semibold text-[var(--muted)]">Not enough swings</span>
                 )}
               </Link>
             </li>

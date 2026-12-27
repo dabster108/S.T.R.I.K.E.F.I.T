@@ -25,9 +25,9 @@ export const FADE_PLAIN = {
 
 // Tone per label: colour is never the only signal (the label text and the sign are always shown with it).
 export const FADE_TONE = {
-  steady: { chip: "bg-[var(--accent-soft)] text-[var(--accent-strong)] ring-[var(--accent-ring)]", text: "text-[var(--accent-strong)]" },
-  slowed: { chip: "bg-[var(--warn-soft)] text-[var(--warn-ink)] ring-amber-200", text: "text-[var(--warn-ink)]" },
-  stronger: { chip: "bg-[var(--good-soft)] text-[var(--good-ink)] ring-emerald-200", text: "text-[var(--good-ink)]" },
+  steady: { chip: "bg-[var(--surface-3)] text-[var(--ink)] ring-[var(--border-strong)]", text: "text-[var(--ink)]" },
+  slowed: { chip: "bg-[var(--warn-soft)] text-[var(--warn-ink)] ring-[var(--warn-line)]", text: "text-[var(--warn-ink)]" },
+  stronger: { chip: "bg-[var(--good-soft)] text-[var(--good-ink)] ring-[var(--good-line)]", text: "text-[var(--good-ink)]" },
 };
 
 /** Centered moving average over neighbouring swings (by order, not time): smooths the line without inventing points. */

@@ -35,7 +35,7 @@ export default function LeadStrip({ rows, a, b }) {
   );
   const segments = [
     { key: "a", n: s.a, style: { background: SIDE_A.color } },
-    { key: "tied", n: s.tied, className: "bg-gray-300" },
+    { key: "tied", n: s.tied, className: "bg-[var(--border-strong)]" },
     { key: "b", n: s.b, style: { background: SIDE_B.color } },
   ].filter((x) => x.n > 0);
 
@@ -45,7 +45,7 @@ export default function LeadStrip({ rows, a, b }) {
       {s.compared ? (
         <>
           <div className="px-5 py-4 sm:px-6">
-            <div className="flex items-end justify-between gap-4 text-xs font-bold text-[var(--ink-secondary)]">
+            <div className="flex items-end justify-between gap-4 text-xs font-semibold text-[var(--ink-secondary)]">
               <div className="min-w-0">
                 <SideKey side={SIDE_A} label={a} className="max-w-full" />
                 {count(s.a, "")}
@@ -56,7 +56,7 @@ export default function LeadStrip({ rows, a, b }) {
               </div>
             </div>
             <div
-              className="mt-3 flex h-3 w-full gap-[2px] overflow-hidden rounded-full bg-gray-100"
+              className="mt-3 flex h-3 w-full gap-[2px] overflow-hidden rounded-full bg-[var(--surface-muted)]"
               role="img"
               aria-label={`${a} is higher on ${plural(s.a, "metric")}, ${b} on ${s.b}${s.tied ? `, ${s.tied} level` : ""}`}
             >

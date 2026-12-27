@@ -60,7 +60,7 @@ export default function BestsCard({ a, b, title = "Personal bests", records = ["
           {title}, {a.label} and {b.label}
         </caption>
         <thead>
-          <tr className="border-b border-[var(--border)] text-xs font-bold text-[var(--ink-secondary)]">
+          <tr className="border-b border-[var(--border)] text-xs font-semibold text-[var(--ink-secondary)]">
             <th scope="col" className="w-[36%] pb-2 text-left font-bold">
               <SideKey side={SIDE_A} label={a.label} className="max-w-full" />
             </th>
@@ -82,7 +82,7 @@ export default function BestsCard({ a, b, title = "Personal bests", records = ["
                 <td className="py-2.5 pr-2 align-middle">
                   <Best rec={rec} best={x} leads={lead === "a"} side={SIDE_A} align="left" />
                 </td>
-                <th scope="row" className="px-1 py-2.5 text-center align-middle text-xs font-bold text-[var(--ink-secondary)]">
+                <th scope="row" className="px-1 py-2.5 text-center align-middle text-xs font-semibold text-[var(--ink-secondary)]">
                   {rec.label}
                   {rec.hint && <span className="block font-medium text-[var(--muted)]">{rec.hint}</span>}
                 </th>

@@ -13,7 +13,7 @@ export default function LevelBreakdown({ a, b, className = "" }) {
   const find = (s, level) => s.byLevel.find((l) => l.level === level);
   return (
     <Panel className={className} title="Level by level" subtitle="The same two players on each level. A level is a different fight (weapons, monster, HP), so compare within a level. Each row has its own scale.">
-      <div className="grid gap-x-8 gap-y-6 md:grid-cols-2">
+      <div className="grid gap-x-8 gap-y-6 md:grid-cols-2 xl:grid-cols-3">
         {LEVEL_KEYS.map((level) => {
           const [la, lb] = [find(a, level), find(b, level)];
           const absent = [!la && a.label, !lb && b.label].filter(Boolean);

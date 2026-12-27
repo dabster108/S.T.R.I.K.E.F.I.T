@@ -71,7 +71,7 @@ function DiffRow({ row, i }) {
   );
   return (
     <li className="py-3">
-      <p className="text-center text-xs font-bold text-[var(--ink-secondary)]">
+      <p className="text-center text-xs font-semibold text-[var(--ink-secondary)]">
         {row.label}
         {row.hint && <span className="ml-1.5 font-medium text-[var(--muted)]">· {row.hint}</span>}
       </p>
@@ -144,11 +144,11 @@ function Split({ a, b }) {
   const side = (s, x, align) => (
     <div className={`flex min-w-0 flex-1 flex-col gap-3 p-5 sm:p-6 ${x.soft} ${align === "right" ? "items-end text-right" : "items-start"}`}>
       <div className={`flex items-center gap-3 ${align === "right" ? "flex-row-reverse" : ""}`}>
-        <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--surface)] text-base font-extrabold ring-2 ${x.ring} ${x.text}`}>
+        <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-sm bg-[var(--night)] text-base font-extrabold ring-2 ${x.ring} ${x.text}`}>
           {s.initials}
         </span>
         <div className="min-w-0">
-          <p className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">{s.kicker}</p>
+          <p className="text-xs font-semibold text-[var(--muted)]">{s.kicker}</p>
           {s.control || <p className="truncate text-lg font-extrabold text-[var(--ink)]">{s.label}</p>}
         </div>
       </div>
@@ -165,12 +165,12 @@ function Split({ a, b }) {
     </div>
   );
   return (
-    <Card className="relative flex flex-col overflow-hidden sm:flex-row">
+    <Card className="relative isolate flex flex-col sm:flex-row">
       {side(a, SIDE_A, "left")}
-      <span className="pop-in absolute left-1/2 top-1/2 z-[1] hidden h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--surface)] text-sm font-extrabold text-[var(--ink)] shadow-[var(--shadow-lift)] ring-1 ring-[var(--border)] sm:flex">
+      <span className="pop-in absolute left-1/2 top-1/2 z-[1] hidden h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center vs-mark sm:flex">
         VS
       </span>
-      <span className="flex items-center justify-center border-y border-[var(--border)] bg-[var(--surface)] py-1.5 text-xs font-extrabold text-[var(--ink)] sm:hidden">VS</span>
+      <span className="flex items-center justify-center border-y border-[var(--border)] bg-[var(--surface)] py-1.5 text-xs font-semibold text-[var(--ink)] sm:hidden">VS</span>
       {side(b, SIDE_B, "right")}
     </Card>
   );
@@ -182,7 +182,7 @@ const facts = (m) => (m ? [["Sessions", formatNumber(m.sessions)], ["Win rate", 
 function Section({ index, title, children }) {
   return (
     <section className="space-y-4">
-      <SectionRule index={index} title={title} />
+      <SectionRule title={title} />
       {children}
     </section>
   );
@@ -211,7 +211,7 @@ function RivalryCard({ a, b, pa, pb }) {
                 <span className="text-[var(--muted)]">Tied</span>
               ) : (
                 <span className="inline-flex items-center gap-1 text-[var(--ink)]">
-                  <Icon name="trophy" className="h-3.5 w-3.5 text-amber-500" /> {who(l.winner)}
+                  <Icon name="trophy" className="h-3.5 w-3.5 text-[var(--warn-ink)]" /> {who(l.winner)}
                   {l.gap !== null && <span className="font-semibold text-[var(--muted)]">by {formatNumber(l.gap)}</span>}
                 </span>
               )}
@@ -424,7 +424,6 @@ export default function CompareView() {
   return (
     <div className="space-y-6 sf-dash">
       <PageHeader
-        eyebrow="07 — Analysis · Compare"
         title="Compare"
         description="Two players, or the two playable levels, side by side: effort (how hard people swing), engagement (how much they play), and how their fights go over time."
         actions={<SegmentedControl label="Compare" options={MODES} value={mode} onChange={(v) => setParam("mode", v)} />}

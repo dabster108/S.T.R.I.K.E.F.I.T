@@ -18,7 +18,7 @@ import EventList from "../components/sessions/EventList.jsx";
 import Scrubber, { SCRUB_LEGEND, SCRUB_LEGEND_OPTIONAL } from "../components/sessions/Scrubber.jsx";
 import SwingTimeline from "../components/sessions/SwingTimeline.jsx";
 import { HpBar, LiveChip } from "../components/live/LiveFight.jsx";
-import { BarChart, Legend, LineChart } from "../components/charts/Charts.jsx";
+import { Legend, LineChart } from "../components/charts/Charts.jsx";
 import { CalorieEstimate, EstimateNote, ExertionChart, SwingTierChart } from "../components/fitness/Fitness.jsx";
 import { NewPbChip, PersonalBestsHeld } from "../components/fitness/Achievements.jsx";
 import RatingForm, { RatingSummary } from "../components/feedback/RatingForm.jsx";
@@ -41,12 +41,53 @@ const SPEEDS = [
   { id: 10, label: "10×" },
 ];
 
-// Seconds since the fight started: Unity's own clock (payload.t) when present, else arrival time.
+// Seconds since the fight started: Unity's own clock (payload.t) when present. An event without one is placed by how long after the last
+// clocked event it arrived, so a fight recorded later than it started (back-dated or synced) still ends when it ended.
 function timed(events, startedAt) {
-  const t0 = new Date(startedAt).getTime();
-  return events
-    .map((e) => ({ ...e, t: isNum(P(e).t) ? P(e).t : Math.max(0, (new Date(e.at).getTime() - t0) / 1000) }))
+  let base = { t: 0, at: new Date(startedAt).getTime() };
+  return [...events]
+    .sort((a, b) => new Date(a.at) - new Date(b.at))
+    .map((e) => {
+      const at = new Date(e.at).getTime();
+      const clocked = isNum(P(e).t);
+      const t = clocked ? P(e).t : Math.max(0, base.t + (at - base.at) / 1000);
+      if (clocked) base = { t, at };
+      return { ...e, t };
+    })
     .sort((a, b) => a.t - b.t);
+}
+
+// One row per attack: names are long and a boss has a dozen, so they read down the left instead of colliding under columns.
+function AttackBars({ attacks }) {
+  const max = Math.max(1, ...attacks.map(([, a]) => Math.max(a.used, a.landed)));
+  const bar = (v, color) => (
+    <span className="flex items-center gap-2">
+      <span className="h-2 min-w-[2px]" style={{ width: `${(v / max) * 86}%`, background: color }} aria-hidden />
+      <span className="text-xs font-semibold tabular-nums text-[var(--ink-2)]">{formatNumber(v)}</span>
+    </span>
+  );
+  return (
+    <table className="w-full text-left">
+      <caption className="sr-only">Monster attacks used, and hits on the player from each</caption>
+      <thead className="sr-only">
+        <tr>
+          <th scope="col">Attack</th>
+          <th scope="col">Used, then hits on the player</th>
+        </tr>
+      </thead>
+      <tbody>
+        {attacks.map(([name, a]) => (
+          <tr key={name} className="border-t border-[var(--border)] first:border-t-0">
+            <th scope="row" className="w-[42%] py-2 pr-4 align-middle text-sm font-medium text-[var(--ink)]">{name}</th>
+            <td className="py-2 align-middle">
+              {bar(a.used, "var(--hp-monster)")}
+              {bar(a.landed, "var(--ink-3)")}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
 }
 
 // "vs your best earlier run on this level": the readout under the scrubber and the summary line.
@@ -67,7 +108,7 @@ function GhostLine({ best, session, events, t, show, onToggle }) {
   return (
     <div className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-bold text-[var(--ink)]">
+        <p className="text-xs font-semibold text-[var(--ink)]">
           vs your best earlier run on {levelName(session.level)}{" "}
           <Link to={`/dashboard/session/${encodeURIComponent(b.best.id)}`} className="press rounded font-semibold text-[var(--accent)] hover:underline">
             (score {formatNumber(b.best.score)}, {formatDateTime(b.best.startedAt)})
@@ -170,7 +211,7 @@ function Replay({ events, duration, live, best = null, session = null }) {
         </Button>
         <span className="ml-auto text-sm font-bold tabular-nums text-[var(--ink)]">
           {clock(t)} <span className="font-semibold text-[var(--muted)]">/ {clock(duration)}</span>
-          {live && <span className="ml-1 text-xs font-bold text-[var(--good-ink)]">· live</span>}
+          {live && <span className="ml-1 text-xs font-semibold text-[var(--good-ink)]">· live</span>}
         </span>
         <SegmentedControl label="Replay speed" options={SPEEDS} value={speed} onChange={setSpeed} />
       </div>
@@ -190,7 +231,7 @@ function Replay({ events, duration, live, best = null, session = null }) {
       </div>
 
       <div className="mt-5">
-        <p className="mb-1 text-xs font-bold text-[var(--ink)]">Swing speed and monster health</p>
+        <p className="mb-1 text-xs font-semibold text-[var(--ink)]">Swing speed and monster health</p>
         <SwingTimeline
           events={events}
           duration={duration}
@@ -239,7 +280,7 @@ function BattleBar({ s, show, telemetry }) {
   ].filter(Boolean);
   return (
     <div className="sticky top-[4.25rem] z-10 h-0">
-      <div className="arena-rise flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 shadow-[var(--shadow-lift)]">
+      <div className="arena-rise flex flex-wrap items-center gap-x-4 gap-y-2 sf-panel px-4 py-2.5 shadow-[var(--shadow-lift)]">
         <span className="min-w-0 truncate text-sm font-extrabold text-[var(--ink)]">
           {s.playerName} <span className="font-semibold text-[var(--muted)]">· {levelName(s.level)}</span>
         </span>
@@ -309,7 +350,7 @@ export default function SessionDetailView({ onDeleted }) {
   if (error?.status === 404) {
     return (
       <div className="space-y-6">
-        <PageHeader eyebrow="Session" title="Session not found" />
+        <PageHeader title="Session not found" />
         <Card>
           <EmptyState
             icon="search"
@@ -331,9 +372,9 @@ export default function SessionDetailView({ onDeleted }) {
     <div className="space-y-6">
       <div ref={headRef}>
       <PageHeader
-        eyebrow={
-          <Link to="/dashboard/sessions" className="press inline-flex items-center gap-1 rounded hover:underline">
-            <Icon name="chevronLeft" className="h-3 w-3" strokeWidth={2.4} /> Sessions
+        back={
+          <Link to="/dashboard/sessions" className="text-link mb-2 inline-flex items-center gap-1">
+            <Icon name="chevronLeft" className="h-3.5 w-3.5" strokeWidth={2.4} /> All sessions
           </Link>
         }
         title={s ? `${s.playerName} · ${levelName(s.level)}` : "Session"}
@@ -391,7 +432,7 @@ export default function SessionDetailView({ onDeleted }) {
           {/* 01 how the effort held up, 02 the fight itself, 03 the player behind it, then the detail */}
           {s.status !== "live" && (
             <section id="battle-fade" aria-labelledby="battle-fade-title" className="scroll-mt-32 space-y-4">
-              <SectionRule index="01" id="battle-fade-title" title="Effort" />
+              <SectionRule id="battle-fade-title" title="Effort" />
               <Card className="overflow-hidden">
                 <CardHeader title="Effort fade" subtitle="Did your swings slow down? Average swing speed in the last third of the fight against the first third" />
                 <Suspense fallback={<FadeSkeleton />}>
@@ -402,7 +443,7 @@ export default function SessionDetailView({ onDeleted }) {
           )}
 
           <section id="battle-replay" aria-labelledby="battle-replay-title" className="scroll-mt-32 space-y-4">
-            <SectionRule index="02" id="battle-replay-title" title="The fight" />
+            <SectionRule id="battle-replay-title" title="The fight" />
             {!telemetry ? (
               <Card>
                 <EmptyState icon="clock" title="No fight telemetry for this session" description="It was recorded before the live-telemetry build of the game, so only the final result above exists." />
@@ -418,7 +459,7 @@ export default function SessionDetailView({ onDeleted }) {
           </section>
 
           <section id="battle-fingerprint" aria-labelledby="battle-fingerprint-title" className="scroll-mt-32 space-y-4">
-            <SectionRule index="03" id="battle-fingerprint-title" title={`The player · ${s.playerName}`} />
+            <SectionRule id="battle-fingerprint-title" title={`The player · ${s.playerName}`} />
             <Card className="overflow-hidden">
               <CardHeader title="Effort fingerprint" subtitle={`${s.playerName}'s last 10 fights with swing data, so this one is seen in context`} />
               <Suspense fallback={<div style={{ minHeight: 560 }} aria-hidden><div className="skeleton m-5 h-[26rem] rounded-xl" /></div>}>
@@ -429,7 +470,7 @@ export default function SessionDetailView({ onDeleted }) {
 
           {telemetry && (
             <section aria-labelledby="battle-detail-title" className="space-y-4">
-              <SectionRule index="04" id="battle-detail-title" title="Moment by moment" />
+              <SectionRule id="battle-detail-title" title="Moment by moment" />
               <Card className="overflow-hidden">
                 <CardHeader title="Timeline replay" subtitle="Step through the fight: health at the chosen moment, and everything that had happened by then" />
                 <Replay events={events} duration={duration} live={s.status === "live"} best={best} session={s} />
@@ -461,20 +502,12 @@ export default function SessionDetailView({ onDeleted }) {
                 </Card>
 
                 <Card className="overflow-hidden">
-                  <CardHeader title="Monster attacks used" subtitle="Which attacks it chose, and how many of them hurt the player" />
+                  <CardHeader title="Monster attacks used" subtitle="Which attacks it chose, and the hits each one landed on the player (one attack can land several)" />
                   <div className="px-3 pb-4 pt-4 sm:px-5">
                     {attacks.length ? (
                       <>
-                        <BarChart
-                          caption="Monster attacks used and landed"
-                          categories={attacks.map(([n]) => n)}
-                          series={[
-                            { key: "used", label: "Used", color: "var(--hp-monster)", values: attacks.map(([, a]) => a.used) },
-                            { key: "landed", label: "Hurt the player", color: "var(--border-strong)", values: attacks.map(([, a]) => a.landed) },
-                          ]}
-                          yFormat={(v) => formatNumber(v)}
-                        />
-                        <Legend items={[{ label: "Used", color: "var(--hp-monster)" }, { label: "Hurt the player", color: "var(--border-strong)" }]} />
+                        <AttackBars attacks={attacks} />
+                        <Legend items={[{ label: "Used", color: "var(--hp-monster)" }, { label: "Hits on the player", color: "var(--ink-3)" }]} />
                       </>
                     ) : (
                       <EmptyState icon="flame" title="No monster attacks recorded" />
@@ -487,7 +520,7 @@ export default function SessionDetailView({ onDeleted }) {
 
           {data.fitness && (
             <section aria-labelledby="battle-fitness-title" className="space-y-4">
-              <SectionRule index={telemetry ? "05" : "04"} id="battle-fitness-title" title="Swing strength and energy" />
+              <SectionRule id="battle-fitness-title" title="Swing strength and energy" />
             <div className="grid gap-6 xl:grid-cols-2">
               <Card className="overflow-hidden">
                 <CardHeader title="How hard the swings were" subtitle="Share of this fight's swings in each strength band" />

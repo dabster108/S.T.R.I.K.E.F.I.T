@@ -23,7 +23,7 @@ export default function LevelBars({ rows }) {
               <span className="font-medium"> · decided fights</span>
             </span>
           </div>
-          <div className="h-2.5 w-full rounded-full bg-gray-100">
+          <div className="h-2.5 w-full rounded-full bg-[var(--surface-muted)]">
             <div className="h-full" style={{ width: `${(r.avgScore / max) * 100}%` }}>
               <div
                 className={`grow-x h-full w-full rounded-full bg-[var(--accent)] transition-opacity duration-200 ${active && active !== r.level ? "opacity-40" : ""}`}

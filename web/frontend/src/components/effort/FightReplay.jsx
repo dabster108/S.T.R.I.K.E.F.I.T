@@ -85,7 +85,7 @@ function Timeline({ model, t, duration, onSeek }) {
           {model.swings.map((s, i) => {
             const h = Math.max(2, (s.speed / SWING_SPEED_CAP) * LANE.barMax);
             return (
-              <rect key={`s${i}`} x={sx(s.t) - barW / 2} y={LANE.baseY - h} width={barW} height={h} rx="1" fill={TIER_COLOR[s.tier] || "var(--blue-400)"} opacity={s.t <= t ? 1 : 0.35}>
+              <rect key={`s${i}`} x={sx(s.t) - barW / 2} y={LANE.baseY - h} width={barW} height={h} rx="1" fill={TIER_COLOR[s.tier] || "var(--ink-3)"} opacity={s.t <= t ? 1 : 0.35}>
                 <title>{`${clockText(s.t)} · ${s.speed.toFixed(1)} m/s${s.tier ? ` · ${s.tier}` : ""}`}</title>
               </rect>
             );

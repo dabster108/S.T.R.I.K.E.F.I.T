@@ -30,13 +30,13 @@ export function FadeTile({ fade, className = "" }) {
   }
   const tone = FADE_TONE[fade.label];
   return (
-    <div className={`rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 ${className}`}>
+    <div className={`sf-panel p-5 ${className}`}>
       <p className="t-kicker">Effort fade</p>
       <p className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-2">
         <span className={`text-3xl font-extrabold tracking-tight tabular-nums ${tone.text}`} aria-label={`Fade ${speakFade(fade.fadePct)}`}>
           Fade {formatFade(fade.fadePct)}
         </span>
-        <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-extrabold ring-1 ring-inset ${tone.chip}`}>{fade.labelText}</span>
+        <span className={`inline-flex items-center rounded-sm px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${tone.chip}`}>{fade.labelText}</span>
       </p>
       <p className="mt-3 text-sm font-medium leading-relaxed text-[var(--ink-secondary)]">{FADE_PLAIN[fade.label]}</p>
       <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-[var(--border)] pt-3 text-xs">
@@ -134,7 +134,7 @@ function FadeChart({ data }) {
           {at && <line x1={sx(at.t)} x2={sx(at.t)} y1={PAD.t} y2={PAD.t + ih} stroke="var(--border-strong)" strokeDasharray="3 3" />}
         </svg>
       )}
-      <p className="pointer-events-none absolute right-2 top-0 text-xs font-bold tabular-nums text-[var(--ink)]" aria-live="polite">
+      <p className="pointer-events-none absolute right-2 top-0 text-xs font-semibold tabular-nums text-[var(--ink)]" aria-live="polite">
         {at ? `${clockText(at.t)} · ${at.speed.toFixed(1)} m/s${at.tier ? ` · ${at.tier}` : ""}` : ""}
       </p>
     </div>

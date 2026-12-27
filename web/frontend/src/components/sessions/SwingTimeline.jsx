@@ -8,10 +8,10 @@ const isNum = (v) => typeof v === "number" && Number.isFinite(v);
 const P = (e) => (e.payload && typeof e.payload === "object" && !Array.isArray(e.payload) ? e.payload : {});
 const TIER = { tap: "var(--tier-tap)", light: "var(--tier-light)", medium: "var(--tier-medium)", full: "var(--tier-full)" };
 const MARKS = [
-  { type: "hit", label: "Hit", cls: "fill-amber-500" },
-  { type: "monster_guard", label: "Monster guard", cls: "fill-blue-500" },
-  { type: "opening_hit", label: "Opening", cls: "fill-emerald-500" },
-  { type: "clash", label: "Clash", cls: "fill-gray-400" },
+  { type: "hit", label: "Hit", cls: "fill-[var(--warn)]" },
+  { type: "monster_guard", label: "Monster guard", cls: "fill-[var(--ice)]" },
+  { type: "opening_hit", label: "Opening", cls: "fill-[var(--good)]" },
+  { type: "clash", label: "Clash", cls: "fill-[var(--ink-3)]" },
 ];
 const clock = (s) => `${String(Math.floor(Math.max(0, s) / 60)).padStart(2, "0")}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, "0")}`;
 
@@ -59,18 +59,18 @@ export default function SwingTimeline({ events, duration, t, onSeek, ghost = nul
         {[0, 0.5, 1].map((f) => (
           <g key={f}>
             <line x1={pad.l} x2={pad.l + iw} y1={pad.t + ih - f * ih} y2={pad.t + ih - f * ih} stroke="var(--grid)" />
-            <text x={pad.l - 6} y={pad.t + ih - f * ih + 3} textAnchor="end" className="fill-[var(--muted)] text-[10px] font-semibold tabular-nums">
+            <text x={pad.l - 6} y={pad.t + ih - f * ih + 3} textAnchor="end" className="fill-[var(--muted)] text-xs font-semibold tabular-nums">
               {(vMax * f).toFixed(0)}
             </text>
-            <text x={pad.l + iw + 6} y={pad.t + ih - f * ih + 3} className="fill-[var(--muted)] text-[10px] font-semibold tabular-nums">
+            <text x={pad.l + iw + 6} y={pad.t + ih - f * ih + 3} className="fill-[var(--muted)] text-xs font-semibold tabular-nums">
               {Math.round(f * 100)}%
             </text>
           </g>
         ))}
-        <text x={pad.l - 6} y={pad.t - 10} textAnchor="end" className="fill-[var(--muted)] text-[10px] font-bold">m/s</text>
-        <text x={pad.l + iw + 6} y={pad.t - 10} className="fill-[var(--muted)] text-[10px] font-bold">HP</text>
+        <text x={pad.l - 6} y={pad.t - 10} textAnchor="end" className="fill-[var(--muted)] text-xs font-bold">m/s</text>
+        <text x={pad.l + iw + 6} y={pad.t - 10} className="fill-[var(--muted)] text-xs font-bold">HP</text>
         {[0, 0.5, 1].map((f) => (
-          <text key={f} x={pad.l + f * iw} y={height - 6} textAnchor={f === 0 ? "start" : f === 1 ? "end" : "middle"} className="fill-[var(--muted)] text-[10px] font-semibold tabular-nums">
+          <text key={f} x={pad.l + f * iw} y={height - 6} textAnchor={f === 0 ? "start" : f === 1 ? "end" : "middle"} className="fill-[var(--muted)] text-xs font-semibold tabular-nums">
             {clock(d * f)}
           </text>
         ))}
@@ -97,7 +97,7 @@ export default function SwingTimeline({ events, duration, t, onSeek, ghost = nul
         {hp.length > 1 && <path d={hpPath} fill="none" stroke="var(--hp-monster)" strokeWidth={2} />}
         {/* swing speed per hit */}
         {hits.map((e) => (
-          <circle key={e.id} cx={sx(e.t)} cy={sv(clampSpeed(P(e).swingSpeed))} r={3.2} fill={TIER[String(P(e).tier || "").toLowerCase()] || "var(--blue-400)"} opacity={e.t <= t ? 1 : 0.35} />
+          <circle key={e.id} cx={sx(e.t)} cy={sv(clampSpeed(P(e).swingSpeed))} r={3.2} fill={TIER[String(P(e).tier || "").toLowerCase()] || "var(--ink-3)"} opacity={e.t <= t ? 1 : 0.35} />
         ))}
         {/* cursor */}
         <line x1={sx(t)} x2={sx(t)} y1={pad.t - 4} y2={pad.t + ih} stroke="var(--accent)" strokeWidth={2} />
