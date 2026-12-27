@@ -2,72 +2,50 @@ import { memo, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useConnection } from "../../live/LiveProvider.jsx";
 import { prefetchSection, sectionOf } from "../../views/routeLoaders.js";
+import StrikeMark from "../chrome/StrikeMark.jsx";
 import Icon from "../ui/Icon.jsx";
 
 export const NAV_GROUPS = [
   {
     id: "live",
-    label: "LIVE",
+    label: "Live",
     items: [
-      { n: "01", icon: "dashboard", to: "/dashboard", label: "OVERVIEW", end: true },
-      { n: "02", icon: "live", to: "/dashboard/live", label: "LIVE ARENA" },
-      { n: "03", icon: "signal", to: "/dashboard/broadcast", label: "BROADCAST" },
+      { icon: "dashboard", to: "/dashboard", label: "Overview", end: true },
+      { icon: "live", to: "/dashboard/live", label: "Live Arena" },
+      { icon: "signal", to: "/dashboard/broadcast", label: "Broadcast" },
     ],
   },
   {
     id: "people",
-    label: "PEOPLE",
+    label: "People",
     items: [
-      { n: "04", icon: "players", to: "/dashboard/players", label: "PLAYERS" },
-      { n: "05", icon: "sessions", to: "/dashboard/sessions", label: "SESSIONS" },
-      { n: "06", icon: "trophy", to: "/dashboard/leaderboard", label: "LEADERBOARD" },
+      { icon: "players", to: "/dashboard/players", label: "Players" },
+      { icon: "sessions", to: "/dashboard/sessions", label: "Sessions" },
+      { icon: "trophy", to: "/dashboard/leaderboard", label: "Leaderboard" },
     ],
   },
   {
     id: "analysis",
-    label: "ANALYSIS",
+    label: "Analysis",
     items: [
-      { n: "07", icon: "compare", to: "/dashboard/compare", label: "COMPARE" },
-      { n: "08", icon: "analytics", to: "/dashboard/analytics", label: "ANALYTICS" },
-      { n: "09", icon: "lab", to: "/dashboard/lab", label: "THESIS LAB" },
+      { icon: "compare", to: "/dashboard/compare", label: "Compare" },
+      { icon: "analytics", to: "/dashboard/analytics", label: "Analytics" },
+      { icon: "lab", to: "/dashboard/lab", label: "Thesis Lab" },
     ],
   },
   {
     id: "tools",
-    label: "TOOLS",
+    label: "Tools",
     items: [
-      { n: "10", icon: "heart", to: "/dashboard/engagement", label: "ENGAGEMENT" },
-      { n: "11", icon: "download", to: "/dashboard/export", label: "EXPORT" },
-      { n: "12", icon: "book", to: "/dashboard/story", label: "STORY" },
+      { icon: "heart", to: "/dashboard/engagement", label: "Engagement" },
+      { icon: "download", to: "/dashboard/export", label: "Export" },
+      { icon: "book", to: "/dashboard/story", label: "Story" },
     ],
   },
 ];
 
-const NAV_LABELS = {
-  "/dashboard": "Overview",
-  "/dashboard/live": "Live Arena",
-  "/dashboard/broadcast": "Broadcast",
-  "/dashboard/players": "Players",
-  "/dashboard/sessions": "Sessions",
-  "/dashboard/leaderboard": "Leaderboard",
-  "/dashboard/compare": "Compare",
-  "/dashboard/analytics": "Analytics",
-  "/dashboard/lab": "Thesis Lab",
-  "/dashboard/engagement": "Engagement",
-  "/dashboard/export": "Export",
-  "/dashboard/story": "Story",
-};
-
-/** Flat list for command palette / shortcuts (keeps prior shape). */
-export const NAV = NAV_GROUPS.flatMap((g) =>
-  g.items.map((item) => ({
-    to: item.to,
-    label: NAV_LABELS[item.to] || item.label,
-    icon: item.icon,
-    end: item.end,
-    n: item.n,
-  }))
-);
+/** Flat list for the command palette and shortcuts. */
+export const NAV = NAV_GROUPS.flatMap((g) => g.items);
 
 const isActive = (item, pathname) => (item.end ? pathname === item.to || pathname === `${item.to}/` : pathname.startsWith(item.to));
 
@@ -133,9 +111,6 @@ const NavGroups = memo(function NavGroups({ onNavigate, collapsed = false, liveC
                   style={{ "--i": i++ }}
                   title={collapsed ? item.label : undefined}
                 >
-                  <span className="sf-rail-slash" aria-hidden>
-                    /
-                  </span>
                   <Icon name={item.icon} className="sf-rail-icon" strokeWidth={1.9} />
                   <span className="sf-rail-label">{item.label}</span>
                   {live && (
@@ -144,7 +119,6 @@ const NavGroups = memo(function NavGroups({ onNavigate, collapsed = false, liveC
                       {!collapsed && liveCount}
                     </span>
                   )}
-                  <span className="sf-rail-num">{item.n}</span>
                 </NavLink>
               );
             })}
@@ -162,20 +136,17 @@ function FootLinks({ collapsed, onNavigate }) {
   const link = (on) => `sf-rail-link ${on ? "is-active" : ""}`;
   return (
     <div className="sf-rail-foot">
-      <Link to="/dashboard/guide" title={collapsed ? "USER GUIDE" : undefined} onClick={() => onNavigate?.()} className={link(onGuide)} aria-current={onGuide ? "page" : undefined}>
-        <span className="sf-rail-slash" aria-hidden>/</span>
+      <Link to="/dashboard/guide" title={collapsed ? "User guide" : undefined} onClick={() => onNavigate?.()} className={link(onGuide)} aria-current={onGuide ? "page" : undefined}>
         <Icon name="book" className="sf-rail-icon" strokeWidth={1.9} />
-        <span className="sf-rail-label">USER GUIDE</span>
+        <span className="sf-rail-label">User guide</span>
       </Link>
-      <Link to="/dashboard/connection" title={collapsed ? "CONNECTION" : undefined} onClick={() => onNavigate?.()} className={link(onConn)} aria-current={onConn ? "page" : undefined}>
-        <span className="sf-rail-slash" aria-hidden>/</span>
+      <Link to="/dashboard/connection" title={collapsed ? "Connection" : undefined} onClick={() => onNavigate?.()} className={link(onConn)} aria-current={onConn ? "page" : undefined}>
         <Icon name="signal" className="sf-rail-icon" strokeWidth={1.9} />
-        <span className="sf-rail-label">CONNECTION</span>
+        <span className="sf-rail-label">Connection</span>
       </Link>
-      <Link to="/" title={collapsed ? "BACK TO SITE" : undefined} onClick={() => onNavigate?.()} className="sf-rail-link">
-        <span className="sf-rail-slash" aria-hidden>/</span>
+      <Link to="/" title={collapsed ? "Back to site" : undefined} onClick={() => onNavigate?.()} className="sf-rail-link">
         <Icon name="chevronLeft" className="sf-rail-icon" strokeWidth={1.9} />
-        <span className="sf-rail-label">BACK TO SITE</span>
+        <span className="sf-rail-label">Back to site</span>
       </Link>
     </div>
   );
@@ -186,17 +157,16 @@ export function StudioRail({ collapsed, onToggle, liveCount }) {
     <aside className={`sf-rail ${collapsed ? "sf-rail-collapsed" : ""}`} aria-label="Studio navigation">
       <div className="sf-rail-mark">
         <Link to="/dashboard" aria-label="STRIKEFIT overview">
-          STRIKEFIT<span>®</span>
-          {!collapsed && <span className="sf-rail-sub">Studio · Quest telemetry</span>}
+          <StrikeMark size="nav" />
         </Link>
         <button
           type="button"
           onClick={onToggle}
           aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
           aria-expanded={!collapsed}
-          className="sf-mono press rounded px-1.5 py-1 text-[var(--ink-3)] hover:text-[var(--ink)]"
+          className="press grid h-9 w-9 place-items-center text-[var(--ink-3)] hover:text-[var(--ink)]"
         >
-          {collapsed ? "→" : "←"}
+          <Icon name="chevronLeft" className={`h-5 w-5 ${collapsed ? "rotate-180" : ""}`} strokeWidth={2} />
         </button>
       </div>
       <NavGroups collapsed={collapsed} liveCount={liveCount} />
@@ -220,10 +190,10 @@ export function StudioDrawer({ open, onClose, liveCount }) {
       <div ref={panel} role="dialog" aria-modal="true" aria-label="Menu" className="sf-drawer drawer-in" onClick={(e) => e.stopPropagation()}>
         <div className="sf-rail-mark">
           <Link to="/dashboard" onClick={onClose}>
-            STRIKEFIT<span>®</span>
+            <StrikeMark size="nav" />
           </Link>
-          <button type="button" onClick={onClose} className="sf-mono press px-1.5 py-1 text-[var(--ink-3)]" aria-label="Close menu">
-            CLOSE
+          <button type="button" onClick={onClose} className="press grid h-11 w-11 place-items-center text-[var(--ink)]" aria-label="Close menu">
+            <Icon name="x" className="h-5 w-5" />
           </button>
         </div>
         <NavGroups onNavigate={onClose} liveCount={liveCount} />
@@ -246,9 +216,8 @@ function Clock() {
   const mm = String(Math.abs(offset) % 60).padStart(2, "0");
   const time = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
   return (
-    <span className="sf-mono" title={tz}>
-      GMT{sign}
-      {hh}:{mm} {time}
+    <span className="sf-mono hidden tabular-nums sm:inline" title={`${tz}, GMT${sign}${hh}:${mm}`}>
+      {time}
     </span>
   );
 }
@@ -259,25 +228,21 @@ export function StudioTop({ onMenu, onSearch }) {
   const waking = connection === "connecting" || connection === "reconnecting";
   return (
     <header className="sf-studio-top">
-      <button type="button" onClick={onMenu} className="sf-mono press lg:hidden text-[var(--ink)]" aria-label="Open menu">
-        MENU
+      <button type="button" onClick={onMenu} className="press -ml-2 grid h-11 w-11 place-items-center text-[var(--ink)] lg:hidden" aria-label="Open menu">
+        <Icon name="menu" className="h-6 w-6" />
       </button>
-      <Link to="/dashboard" className="sf-mono font-semibold text-[var(--ink)] lg:hidden">
-        STRIKEFIT<span className="text-[var(--strike)]">®</span>
+      <Link to="/dashboard" className="flex min-h-11 items-center lg:hidden" aria-label="STRIKEFIT overview">
+        <StrikeMark size="nav" />
       </Link>
       <div className="sf-studio-readouts">
         <button type="button" onClick={onSearch} className="sf-studio-search" aria-label="Search pages and players">
           Search
-          <kbd>⌘K</kbd>
+          <kbd>Ctrl K</kbd>
         </button>
         <Link to="/dashboard/connection" className="sf-mono hover:text-[var(--ink)]">
           <span className={`sf-live-dot ${online ? "is-ok" : waking ? "" : "is-off"} ${waking ? "status-live" : ""}`} aria-hidden />
-          {online ? "SERVER OK" : waking ? "CONNECTING" : "SERVER OFF"}
+          {online ? "Server online" : waking ? "Connecting" : "Server offline"}
         </Link>
-        <span className="sf-mono hidden sm:inline">
-          <span className={`sf-live-dot ${online ? "is-ok" : "is-off"}`} aria-hidden />
-          HEADSET —
-        </span>
         <Clock />
       </div>
     </header>

@@ -3,7 +3,7 @@ import { useReducedMotion } from "../../hooks/motion.js";
 
 // A short burst of confetti over its parent (which must be position: relative). Plays once each time `fire` changes to a
 // new truthy value; nothing at all under prefers-reduced-motion. Colours are the dashboard's existing palette classes.
-const COLORS = ["bg-[var(--accent)]", "bg-amber-500", "bg-emerald-600", "bg-rose-600", "bg-[var(--accent-strong)]"];
+const COLORS = ["bg-[var(--accent)]", "bg-[var(--warn)]", "bg-[var(--good)]", "bg-[var(--bad)]", "bg-[var(--accent-strong)]"];
 const PIECES = 36;
 const MAX_DELAY_MS = 8 * 40; // the longest per-piece delay below: a piece starts at most this long after the burst
 

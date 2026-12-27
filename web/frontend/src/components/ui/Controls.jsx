@@ -3,9 +3,9 @@ import Icon from "./Icon.jsx";
 // The react-select based Select lives in Select.jsx: this file is imported by the landing page, which must not pull react-select
 // (and its emotion / floating-ui dependencies, about a third of the bundle) into the first load.
 const field =
-  "rounded-lg border border-[var(--border)] bg-[var(--surface)] text-xs font-semibold text-[var(--ink)] shadow-sm transition-colors hover:border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-ring)]";
+  "min-h-10 rounded-sm border border-[var(--border)] bg-[var(--surface)] text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-ring)]";
 
-// Pill-style single choice (range pickers, outcome filters). Arrow keys move between options.
+// One struck plate marks the single choice (range pickers, outcome filters). Arrow keys move between options.
 export function SegmentedControl({ options, value, onChange, label }) {
   const onKey = (e) => {
     if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
@@ -16,7 +16,7 @@ export function SegmentedControl({ options, value, onChange, label }) {
     e.currentTarget.querySelector(`[data-id="${CSS.escape(String(next.id))}"]`)?.focus();
   };
   return (
-    <div role="radiogroup" aria-label={label} onKeyDown={onKey} className="inline-flex border border-[var(--border)] p-0.5">
+    <div role="radiogroup" aria-label={label} onKeyDown={onKey} className="seg">
       {options.map((o) => {
         const active = o.id === value;
         return (
@@ -28,11 +28,9 @@ export function SegmentedControl({ options, value, onChange, label }) {
             aria-checked={active}
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(o.id)}
-            className={`press sf-mono px-2.5 py-1.5 text-[10px] tracking-[0.08em] ${
-              active ? "bg-[var(--ink)] text-[var(--paper)]" : "bg-transparent text-[var(--ink-3)] hover:text-[var(--ink)]"
-            }`}
+            className="seg-opt"
           >
-            {o.label}
+            <span>{o.label}</span>
           </button>
         );
       })}
@@ -50,7 +48,7 @@ export function SearchInput({ value, onChange, placeholder = "Search…", label 
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className={`w-44 py-1.5 pl-8 pr-2.5 placeholder:font-medium placeholder:text-[var(--muted)] sm:w-56 ${field}`}
+        className={`w-44 py-1.5 pl-8 pr-2.5 placeholder:text-[var(--ink-3)] sm:w-56 ${field}`}
       />
     </label>
   );

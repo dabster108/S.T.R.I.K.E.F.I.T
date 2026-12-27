@@ -224,7 +224,7 @@ export default function CommandPalette({ open, onClose, onShortcuts }) {
         <div ref={list} id={listId} role="listbox" aria-label="Results" className="max-h-[min(60vh,26rem)] overflow-y-auto p-2">
           {groups.map((g) => (
             <div key={g.title} role="group" aria-label={g.title} className="mb-1">
-              <p className="px-3 pb-1 pt-2 text-xs font-bold uppercase tracking-wider text-[var(--muted)]">{g.title}</p>
+              <p className="px-3 pb-1 pt-2 text-xs font-semibold text-[var(--muted)]">{g.title}</p>
               {g.items.map((item) => {
                 index++;
                 const i = index;
@@ -245,7 +245,7 @@ export default function CommandPalette({ open, onClose, onShortcuts }) {
                         <span className="status-live h-2.5 w-2.5 rounded-full bg-[var(--good)]" aria-hidden />
                       </span>
                     ) : item.kind === "player" ? (
-                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--ink)] text-xs font-extrabold text-[var(--paper)]">{item.label.slice(0, 2).toUpperCase()}</span>
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--ink)] text-xs font-semibold text-[var(--paper)]">{item.label.slice(0, 2).toUpperCase()}</span>
                     ) : (
                       <span className={`flex h-7 w-7 items-center justify-center rounded-lg ${on ? "bg-[var(--surface)]" : "bg-[var(--surface-muted)]"}`}>
                         <Icon name={item.icon} className="h-4 w-4" />

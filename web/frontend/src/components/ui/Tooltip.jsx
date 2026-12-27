@@ -15,7 +15,7 @@ export default function Tooltip({ label, side = "top", disabled = false, classNa
     <span className={`has-tip relative inline-flex ${className}`}>
       {child}
       <span role="tooltip" id={id} className={`tooltip absolute z-50 whitespace-nowrap ${SIDES[side]}`}>
-        <span className="block rounded-lg bg-[var(--ink)] px-2 py-1 text-xs font-semibold text-white shadow-lg">{label}</span>
+        <span className="block rounded-lg bg-[var(--ink)] px-2 py-1 text-xs font-semibold text-[var(--on-accent)] shadow-lg">{label}</span>
       </span>
     </span>
   );

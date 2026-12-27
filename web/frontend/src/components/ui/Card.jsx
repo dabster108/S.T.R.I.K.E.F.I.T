@@ -1,4 +1,6 @@
+import { useLocation } from "react-router-dom";
 import Reveal from "../../motion/Reveal.jsx";
+import SectionArt, { ART_SECTIONS } from "./SectionArt.jsx";
 
 // spotlight: the cursor-following highlight (motion/Spotlight). On by default for cards that clip their own content
 // (overflow-hidden), where the highlight cannot spill past the rounded corners; pass spotlight={false} to opt out.
@@ -17,43 +19,48 @@ export function Card({ as: Tag = "section", className = "", spotlight, children,
 
 export function CardHeader({ title, subtitle, actions, className = "" }) {
   return (
-    <div className={`flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] px-5 py-4 ${className}`}>
+    <div className={`flex flex-wrap items-start justify-between gap-x-4 gap-y-3 px-5 pb-1 pt-5 ${className}`}>
       <div className="min-w-0">
-        <h2 className="font-[family-name:var(--font-display)] text-[0.95rem] font-bold tracking-tight text-[var(--ink)]">{title}</h2>
-        {subtitle && <p className="mt-0.5 font-[family-name:var(--font-ui)] text-xs font-medium leading-relaxed text-[var(--ink-2)]">{subtitle}</p>}
+        <h2 className="t-h3 text-[var(--ink)]">{title}</h2>
+        {subtitle && <p className="mt-1 max-w-[62ch] text-sm leading-relaxed text-[var(--ink-2)]">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
   );
 }
 
-export function PageHeader({ eyebrow, title, description, actions, leading }) {
+// The page's own line drawing, picked from the address (/dashboard/players -> players). Nothing on public pages.
+function PageArt() {
+  const [, root, section = ""] = useLocation().pathname.split("/");
+  return root === "dashboard" && section && ART_SECTIONS.includes(section) ? <SectionArt section={section} className="page-art" /> : null;
+}
+
+export function PageHeader({ back, title, description, actions, leading }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-4">
+    <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
       {/* grow: the title box is as wide as the row allows, so the loading skeleton's title and the real one are the same box (the Overview's largest paint then happens once) */}
-      <div className="flex min-w-0 grow items-center gap-4">
+      <div className="flex min-w-0 grow items-center gap-5">
         {leading}
         <div className="min-w-0">
-          {eyebrow && <p className="t-eyebrow">{eyebrow}</p>}
-          <h1 className="t-h1 mt-1 max-w-[18ch] text-[var(--ink)]">{title}</h1>
-          {description && <p className="t-body mt-2 max-w-[42ch]">{description}</p>}
+          {back}
+          <h1 className="t-h1 max-w-[20ch] text-[var(--ink)]">{title}</h1>
+          {description && <p className="t-body mt-3 max-w-[58ch]">{description}</p>}
         </div>
       </div>
+      <PageArt />
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
-    </div>
+    </header>
   );
 }
 
-// "02 ── Trend ─────────── aside": numbered section divider for long dashboard pages.
+// A chapter heading inside a long dashboard page. The type carries it: no number, no rule.
 // Fades/rises into view once (same Reveal language as the landing page).
-export function SectionRule({ index, title, aside, id, className = "" }) {
+export function SectionRule({ title, aside, id, className = "" }) {
   return (
-    <Reveal className={`flex items-center gap-3 ${className}`}>
-      {index && <span className="t-index">{index}</span>}
-      <h2 id={id} className="t-kicker shrink-0 text-[var(--ink-secondary)]">
+    <Reveal className={`section-rule flex flex-wrap items-end justify-between gap-x-6 gap-y-2 ${className}`}>
+      <h2 id={id} className="t-h2">
         {title}
       </h2>
-      <span className="section-rule-line h-px min-w-6 flex-1 bg-[var(--border)]" aria-hidden />
       {aside && <div className="flex shrink-0 items-center gap-2">{aside}</div>}
     </Reveal>
   );

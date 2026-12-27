@@ -13,7 +13,6 @@ import OverviewHeader from "./views/OverviewHeader.jsx";
 import { isTypingTarget } from "./components/layout/typing.js";
 import { prefetchLikelyPages, ROUTE_LOADERS } from "./views/routeLoaders.js";
 import { ToastStack, useToasts } from "./components/ui/Toasts.jsx";
-import SectionIntro from "./components/ui/SectionIntro.jsx";
 import RangeFallbackBanner from "./components/ui/RangeFallbackBanner.jsx";
 import { anotherModalOpen, AUTO_START_DELAY_MS, hasSeenTour, markTourSeen, TOUR_EVENT, tourAutoStartAllowed } from "./components/onboarding/tourState.js";
 import {
@@ -267,14 +266,7 @@ function Dashboard() {
         {/* the Live Arena gets a wider column: it is meant to be read from across a room on a projector */}
         <main id="main" className={`mx-auto min-h-[calc(100svh-4.5rem)] px-4 py-6 sm:px-6 lg:px-8 lg:py-8 ${section === "live" ? "max-w-[1760px]" : "max-w-6xl"}`}>
           <div key={pageKey.current} className="page-in min-w-0">
-            {section === "" ? (
-              <>
-                <OverviewHeader shown={filtered.length} total={t.sessions.length} loading={t.loading} range={effectiveRange} onRange={setRange} />
-                <SectionIntro section={section} />
-              </>
-            ) : (
-              <SectionIntro section={section} />
-            )}
+            {section === "" && <OverviewHeader shown={filtered.length} total={t.sessions.length} loading={t.loading} range={effectiveRange} onRange={setRange} />}
             <RangeFallbackBanner
               requested={range}
               effective={effectiveRange}
@@ -316,7 +308,7 @@ function Dashboard() {
             )}
           </div>
 
-          <footer className="mt-12 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-[var(--border)] pt-6 text-xs font-semibold text-[var(--muted)]">
+          <footer className="mt-20 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-[var(--border)] pt-6 text-sm text-[var(--ink-3)]">
             <p>STRIKEFIT · VR fitness research prototype</p>
             <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-4 gap-y-2">
               {[
@@ -325,17 +317,17 @@ function Dashboard() {
                 ["/dashboard/export", "Export data"],
                 ["/", "Public site"],
               ].map(([to, label]) => (
-                <Link key={to} to={to} className="sf-mono press hover:text-[var(--strike)]">
+                <Link key={to} to={to} className="press inline-flex min-h-6 items-center gap-1 font-medium text-[var(--ink-2)] hover:text-[var(--ink)]">
                   {label}
                 </Link>
               ))}
             </nav>
-            <button type="button" onClick={() => setDemo(!isDemo())} className="sf-mono press text-[var(--ink-3)] hover:text-[var(--strike)]" title="Runs the whole site on scripted data: no server or internet needed">
+            <button type="button" onClick={() => setDemo(!isDemo())} className="press inline-flex min-h-6 items-center gap-1 font-medium text-[var(--ink-2)] hover:text-[var(--ink)]" title="Runs the whole site on scripted data: no server or internet needed">
               {isDemo() ? "Exit demo mode" : "Demo mode"}
             </button>
-            <p className="sf-mono flex items-center gap-1.5 text-[var(--ink-3)]">
+            <p className="flex items-center gap-1.5 text-[var(--ink-3)]">
               <kbd className="rounded border border-[var(--border)] px-1">Ctrl</kbd>+<kbd className="rounded border border-[var(--border)] px-1">K</kbd> jump ·
-              <button type="button" onClick={() => setShortcutsOpen(true)} className="press text-[var(--strike)] hover:underline">
+              <button type="button" onClick={() => setShortcutsOpen(true)} className="press inline-flex min-h-6 items-center gap-1 font-medium text-[var(--ink-2)] hover:text-[var(--ink)]">
                 <kbd className="rounded border border-[var(--border)] px-1">?</kbd> shortcuts
               </button>
             </p>

@@ -3,7 +3,7 @@ import { Skeleton } from "./Skeleton.jsx";
 // The dashboard's loading fallback (shown while its chunk downloads), with the boxes it is built from. A module of its own so the
 // first page load carries this one skeleton, not every page's (Skeletons.jsx re-exports it and shares the boxes).
 
-export const Box = ({ className = "", children }) => <div className={`rounded-2xl border border-[var(--border)] bg-[var(--surface)] ${className}`}>{children}</div>;
+export const Box = ({ className = "", children }) => <div className={`sf-panel ${className}`}>{children}</div>;
 
 export function KpiRow({ n = 4 }) {
   return (

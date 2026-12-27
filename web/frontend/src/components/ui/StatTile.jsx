@@ -4,12 +4,12 @@ import { useElementWidth } from "../charts/useElementWidth.js";
 import Icon from "./Icon.jsx";
 
 const TONES = {
-  blue: "bg-blue-50 text-blue-600",
-  indigo: "bg-indigo-50 text-indigo-600",
-  green: "bg-emerald-50 text-emerald-600",
-  amber: "bg-amber-50 text-amber-600",
-  rose: "bg-rose-50 text-rose-600",
-  slate: "bg-gray-100 text-gray-700",
+  blue: "text-[var(--ice)]",
+  indigo: "text-[var(--ice)]",
+  green: "text-[var(--good-ink)]",
+  amber: "text-[var(--warn-ink)]",
+  rose: "text-[var(--bad-ink)]",
+  slate: "text-[var(--ink-2)]",
 };
 
 function CountUp({ value, format, start }) {
@@ -44,14 +44,12 @@ export default function StatTile({
     <div
       ref={ref}
       data-spotlight=""
-      className={`spotlight lift flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-card)] hover:border-[var(--accent-ring)] ${feature ? "p-6 sm:p-7" : "p-5"} ${className}`}
+      className={`spotlight sf-panel flex min-w-0 flex-col overflow-hidden ${feature ? "p-6 sm:p-7" : "p-5"} ${className}`}
     >
       <div className="flex items-center justify-between gap-2">
-        <p className={feature ? "t-kicker" : "text-xs font-semibold uppercase tracking-wide text-[var(--muted)]"}>{label}</p>
+        <p className="t-kicker">{label}</p>
         {icon && (
-          <span className={`inline-flex h-8 w-8 items-center justify-center rounded-lg ${TONES[tone] || TONES.blue}`}>
-            <Icon name={icon} className="h-4 w-4" />
-          </span>
+          <Icon name={icon} className={`h-[1.1rem] w-[1.1rem] ${TONES[tone] || TONES.blue}`} />
         )}
       </div>
       {feature ? (
@@ -98,9 +96,9 @@ export function FigureStrip({ items, className = "", caption }) {
   const rest = items.filter((it) => !it.lead).length;
   const [ref, inView] = useInView({ rootMargin: "0px" });
   return (
-    <div ref={ref} className={`min-w-0 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-card)] ${className}`}>
-      {/* the 1px gaps over a border-coloured background are the rules between figures */}
-      <dl className="grid grid-cols-2 gap-px bg-[var(--border)] md:flex">
+    <div ref={ref} className={`figure-strip min-w-0 overflow-hidden ${className}`}>
+      {/* the gaps are the floor showing through between plates */}
+      <dl className="grid grid-cols-2 gap-1.5 md:flex">
         {items.map((it, i) => (
           <div
             key={it.label}
@@ -109,29 +107,32 @@ export function FigureStrip({ items, className = "", caption }) {
             }`}
           >
             <dt className="t-kicker">{it.label}</dt>
-            <dd className={`mt-2 truncate text-[var(--ink)] ${it.lead ? "t-figure-md" : "text-2xl font-extrabold tracking-tight tabular-nums"}`}>
+            <dd className={`mt-2 [overflow-wrap:anywhere] text-[var(--ink)] ${it.lead ? "t-figure-md" : "t-figure-sm"}`}>
               {typeof it.count === "number" && Number.isFinite(it.count) ? <CountUp value={it.count} format={it.format || ((v) => Math.round(v).toLocaleString())} start={inView} /> : it.value}
             </dd>
-            {it.sub && <dd className="mt-1 truncate text-xs font-semibold text-[var(--muted)]">{it.sub}</dd>}
+            {it.sub && <dd className="mt-1 text-sm leading-snug text-[var(--ink-3)]">{it.sub}</dd>}
           </div>
         ))}
       </dl>
-      {caption && <p className="border-t border-[var(--border)] px-5 py-2.5 text-xs font-medium text-[var(--muted)] sm:px-6">{caption}</p>}
+      {caption && <p className="pt-3 text-sm text-[var(--ink-3)]">{caption}</p>}
     </div>
   );
 }
 
-// "▲ 12% vs previous 7 days". The arrow is text, so it is also what a screen reader hears ("up 12%").
+// "12% vs previous 7 days" with an arrow. A screen reader hears "up 12%".
 export function TrendChip({ value, label, goodWhenUp = true, suffix }) {
   if (value === null || value === undefined || !Number.isFinite(value)) return null;
   const up = value > 0;
   const flat = value === 0;
   const good = flat ? null : up === goodWhenUp;
-  const cls = flat ? "bg-gray-100 text-[var(--ink-secondary)]" : good ? "bg-[var(--good-soft)] text-[var(--good-ink)]" : "bg-[var(--bad-soft)] text-[var(--bad-ink)]";
+  const cls = flat ? "bg-[var(--surface-muted)] text-[var(--ink-secondary)]" : good ? "bg-[var(--good-soft)] text-[var(--good-ink)]" : "bg-[var(--bad-soft)] text-[var(--bad-ink)]";
   const said = flat ? "no change" : `${up ? "up" : "down"} ${label ?? Math.abs(value)}`;
   return (
-    <span className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-bold tabular-nums ${cls}`}>
-      <span aria-hidden>{flat ? "±0" : `${up ? "▲" : "▼"} ${label ?? Math.abs(value)}`}</span>
+    <span className={`inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-xs font-semibold ${cls}`}>
+      <span aria-hidden className="inline-flex items-center gap-1">
+        {!flat && <Icon name="chevronRight" className={`h-3 w-3 ${up ? "-rotate-90" : "rotate-90"}`} strokeWidth={3} />}
+        {flat ? "±0" : (label ?? Math.abs(value))}
+      </span>
       <span className="sr-only">{said}</span>
       {suffix && <span className="font-semibold">{suffix}</span>}
     </span>

@@ -2,35 +2,16 @@ import { useEffect, useRef } from "react";
 import Button from "./Button.jsx";
 import Icon from "./Icon.jsx";
 
-// Quiet empty-state art — paper / ink only (no orange disc).
-function EmptyArt({ icon, tone = "accent" }) {
-  const bad = tone === "bad";
-  return (
-    <div className="relative h-20 w-20" aria-hidden>
-      <svg viewBox="0 0 80 80" className="absolute inset-0 h-full w-full">
-        <circle cx="40" cy="40" r="38" fill={bad ? "var(--bad-soft)" : "var(--paper-3)"} />
-        <g className="empty-orbit">
-          <circle cx="40" cy="40" r="30" fill="none" stroke={bad ? "#fecaca" : "var(--border-strong)"} strokeWidth="1.5" strokeDasharray="3 5" />
-          <circle cx="70" cy="40" r="3.2" fill={bad ? "#fca5a5" : "var(--ink-3)"} />
-          <circle cx="16" cy="22" r="2" fill={bad ? "#fecaca" : "var(--border-strong)"} />
-        </g>
-      </svg>
-      <span
-        className={`absolute inset-0 m-auto flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--paper)] shadow-[var(--shadow-lift)] ring-1 ring-[var(--border)] ${bad ? "text-[var(--bad)]" : "text-[var(--ink)]"}`}
-      >
-        <Icon name={icon} className="h-5 w-5" />
-      </span>
-    </div>
-  );
-}
-
 export function EmptyState({ icon = "headset", title, description, action, tone }) {
+  const bad = (tone || (icon === "xCircle" ? "bad" : "")) === "bad";
   return (
     <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-      <EmptyArt icon={icon} tone={tone || (icon === "xCircle" ? "bad" : "accent")} />
-      <p className="mt-4 text-[0.95rem] font-bold tracking-tight text-[var(--ink)]">{title}</p>
-      {description && <p className="mt-1 max-w-sm text-sm font-medium leading-relaxed text-[var(--muted)]">{description}</p>}
-      {action && <div className="mt-4">{action}</div>}
+      <span className={`empty-mark ${bad ? "empty-mark--bad" : ""}`} aria-hidden>
+        <Icon name={icon} className="h-6 w-6" />
+      </span>
+      <p className="t-h3 mt-5 text-[var(--ink)]">{title}</p>
+      {description && <p className="mt-1.5 max-w-[46ch] text-[0.95rem] leading-relaxed text-[var(--ink-2)]">{description}</p>}
+      {action && <div className="mt-5">{action}</div>}
     </div>
   );
 }
@@ -40,16 +21,16 @@ export { Skeleton } from "./Skeleton.jsx";
 export function Banner({ tone = "bad", title, children, action }) {
   const cls =
     tone === "bad"
-      ? "border-red-200 bg-[var(--bad-soft)] text-[var(--bad-ink)]"
+      ? "bg-[var(--bad-soft)] text-[var(--bad-ink)]"
       : tone === "warn"
-        ? "border-amber-200 bg-[var(--warn-soft)] text-amber-700"
-        : "border-[var(--border)] bg-[var(--paper-2)] text-[var(--ink)]";
+        ? "bg-[var(--warn-soft)] text-[var(--warn-ink)]"
+        : "bg-[var(--surface)] text-[var(--ink)]";
   return (
-    <div className={`flash-in flex flex-wrap items-start gap-3 rounded-2xl border px-4 py-3 text-sm ${cls}`} role={tone === "bad" ? "alert" : "status"}>
+    <div className={`flash-in flex flex-wrap items-start gap-3 rounded-sm px-4 py-3 text-sm ${cls}`} role={tone === "bad" ? "alert" : "status"}>
       <Icon name={tone === "bad" ? "xCircle" : tone === "warn" ? "info" : "check"} className="mt-0.5 h-4 w-4 shrink-0" />
       <div className="min-w-0 flex-1">
         <p className="font-bold">{title}</p>
-        {children && <div className="mt-0.5 text-xs font-medium text-[var(--ink-secondary)]">{children}</div>}
+        {children && <div className="mt-0.5 text-sm text-[var(--ink-2)]">{children}</div>}
       </div>
       {action}
     </div>
@@ -84,7 +65,7 @@ export function ConfirmDialog({ open, title, description, confirmLabel = "Confir
   if (!open) return null;
   return (
     <div
-      className="fade-in fixed inset-0 z-50 flex items-center justify-center bg-gray-900/30 p-4 backdrop-blur-[2px]"
+      className="fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
       onClick={(e) => {
         e.stopPropagation();
         onCancel();
@@ -95,16 +76,13 @@ export function ConfirmDialog({ open, title, description, confirmLabel = "Confir
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="confirm-title"
-        className="pop-in w-full max-w-sm rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-xl"
+        className="pop-in w-full max-w-sm rounded-sm bg-[var(--surface-muted)] p-6 shadow-[var(--shadow-lg)]"
         onClick={(e) => e.stopPropagation()}
       >
-        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--bad-soft)] text-[var(--bad-ink)]">
-          <Icon name="trash" className="h-5 w-5" />
-        </span>
-        <h2 id="confirm-title" className="mt-4 text-base font-bold text-[var(--ink)]">
+        <h2 id="confirm-title" className="t-h3 text-[var(--ink)]">
           {title}
         </h2>
-        {description && <p className="mt-1.5 text-sm font-medium text-[var(--muted)]">{description}</p>}
+        {description && <p className="mt-2 text-[0.95rem] leading-relaxed text-[var(--ink-2)]">{description}</p>}
         <div className="mt-6 flex justify-end gap-2">
           <Button ref={cancelRef} size="md" onClick={onCancel}>
             Cancel
@@ -120,10 +98,10 @@ export function ConfirmDialog({ open, title, description, confirmLabel = "Confir
 
 export function ProgressBar({ value, max = 100, tone = "accent", label }) {
   const pct = max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;
-  const bar = tone === "good" ? "bg-[var(--good)]" : tone === "bad" ? "bg-[var(--bad)]" : "bg-[var(--ink)]";
+  const bar = tone === "good" ? "bg-[var(--good)]" : tone === "bad" ? "bg-[var(--bad)]" : "bg-[var(--strike)]";
   return (
     <div
-      className="h-2 w-full overflow-hidden rounded-full bg-gray-100"
+      className="bar-cut h-2 w-full overflow-hidden bg-[var(--surface-muted)]"
       role="progressbar"
       aria-valuenow={Math.round(pct)}
       aria-valuemin={0}
@@ -132,7 +110,7 @@ export function ProgressBar({ value, max = 100, tone = "accent", label }) {
     >
       {/* scaleX, not width: only transform animates (the grow-x entrance, then any later change) */}
       <div className="h-full origin-left transition-transform duration-500" style={{ transform: `scaleX(${pct / 100})` }}>
-        <div className={`grow-x h-full w-full rounded-full ${bar}`} />
+        <div className={`grow-x h-full w-full ${bar}`} />
       </div>
     </div>
   );

@@ -126,7 +126,7 @@ export default function DemoVideo({ mp4, webm, poster, label, credit, active = t
           )}
 
           <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-black/75 via-black/35 to-transparent px-3 pb-2.5 pt-8 sm:px-4 sm:pb-3">
-            {credit ? <p className="max-w-[80%] text-[0.7rem] font-semibold leading-snug text-white sm:text-xs">{credit}</p> : <span />}
+            {credit ? <p className="max-w-[80%] text-xs font-semibold leading-snug text-white sm:text-xs">{credit}</p> : <span />}
             <button
               type="button"
               onClick={toggle}

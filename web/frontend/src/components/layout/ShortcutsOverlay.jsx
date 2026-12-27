@@ -34,8 +34,8 @@ export default function ShortcutsOverlay({ open, onClose }) {
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4" role="presentation">
-      <button type="button" aria-label="Close keyboard shortcuts" tabIndex={-1} className="fade-in absolute inset-0 bg-[var(--blue-900)]/40" onClick={onClose} />
-      <div role="dialog" aria-modal="true" aria-labelledby="shortcuts-title" className="pop-in relative w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-lg)]">
+      <button type="button" aria-label="Close keyboard shortcuts" tabIndex={-1} className="fade-in absolute inset-0 bg-black/75" onClick={onClose} />
+      <div role="dialog" aria-modal="true" aria-labelledby="shortcuts-title" className="pop-in relative w-full max-w-md sf-panel p-6 shadow-[var(--shadow-lg)]">
         <div className="flex items-start justify-between gap-4">
           <h2 id="shortcuts-title" className="text-lg font-extrabold tracking-tight text-[var(--ink)]">
             Keyboard shortcuts
@@ -49,7 +49,7 @@ export default function ShortcutsOverlay({ open, onClose }) {
             <div key={text} className="flex items-center justify-between gap-4 py-2.5">
               <dt className="flex shrink-0 items-center gap-1">
                 {keys.map((k) => (
-                  <kbd key={k} className="min-w-6 rounded border border-[var(--border)] bg-[var(--surface-muted)] px-1.5 py-0.5 text-center font-sans text-xs font-bold text-[var(--ink)]">
+                  <kbd key={k} className="min-w-6 rounded border border-[var(--border)] bg-[var(--surface-muted)] px-1.5 py-0.5 text-center font-sans text-xs font-semibold text-[var(--ink)]">
                     {k}
                   </kbd>
                 ))}

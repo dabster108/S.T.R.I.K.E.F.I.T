@@ -16,13 +16,13 @@ export function useToasts() {
 
 export function ToastStack({ toasts, onDismiss }) {
   return (
-    <div className="pointer-events-none fixed bottom-4 right-4 z-[60] flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2" aria-live="polite">
+    <div className="toast-stack pointer-events-none fixed bottom-4 right-4 z-[60] flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2" aria-live="polite">
       {toasts.map((t) => {
         const tone = TONES[t.tone] || TONES.info;
         return (
           <div
             key={t.id}
-            className="pop-in pointer-events-auto flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 shadow-lg"
+            className="pop-in pointer-events-auto flex items-start gap-3 sf-panel px-4 py-3 shadow-lg"
           >
             <Icon name={tone.icon} className={`mt-0.5 h-4 w-4 shrink-0 ${tone.cls}`} />
             <div className="min-w-0 flex-1">

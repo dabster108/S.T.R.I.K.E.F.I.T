@@ -166,7 +166,7 @@ export default function Tour({ onClose, onOpened }) {
         <div
           className="tour-spot pointer-events-none fixed left-0 top-0 rounded-xl"
           data-mode={pos.mode}
-          style={{ width: spot.w, height: spot.h, transform: `translate3d(${spot.x}px, ${spot.y}px, 0)`, boxShadow: "0 0 0 9999px rgb(17 24 39 / 0.55)", outline: "2px solid var(--accent-ring)" }}
+          style={{ width: spot.w, height: spot.h, transform: `translate3d(${spot.x}px, ${spot.y}px, 0)`, boxShadow: "0 0 0 9999px rgb(6 8 11 / 0.72)", outline: "2px solid var(--accent-ring)" }}
           aria-hidden
         />
       ) : (
@@ -180,7 +180,7 @@ export default function Tour({ onClose, onOpened }) {
         aria-labelledby="tour-title"
         aria-describedby="tour-text"
         data-tour-dialog
-        className="fade-in fixed rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-lift)]"
+        className="fade-in fixed sf-panel p-5 shadow-[var(--shadow-lift)]"
         data-mode={pos.mode}
         style={{ width: cardW, top: pos.top, left: pos.left }}
       >
@@ -217,7 +217,7 @@ export default function Tour({ onClose, onOpened }) {
             </Button>
           </span>
         </div>
-        <p className="mt-3 text-[0.7rem] font-semibold text-[var(--muted)]">Arrow keys move, Esc skips. Reopen it any time from the Guide button.</p>
+        <p className="mt-3 text-xs font-semibold text-[var(--muted)]">Arrow keys move, Esc skips. Reopen it any time from the Guide button.</p>
       </div>
     </div>
   );
