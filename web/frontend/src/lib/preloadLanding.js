@@ -1,6 +1,7 @@
 import { MONSTER_IMAGES } from "./monsters.js";
 // URL constants only: this file must not import three.js / react-three-fiber, so the landing page paints before the 3D bundle arrives.
-import { DRACO_PATH, HMD_GLB, HMD_TEX_BASE, HMD_TEXTURES, MONSTER_EXPERT_GLB } from "../3d/modelUrls.js";
+import { DRACO_PATH, HMD_GLB, MONSTER_EXPERT_GLB } from "../3d/modelUrls.js";
+import { whenIdle } from "./deviceTier.js";
 
 function ensurePreloadLink(href, as = "fetch", type = "") {
   if (typeof document === "undefined") return;
@@ -34,33 +35,13 @@ export async function preloadLandingAssets() {
   await Promise.all(urls.map(loadImage));
 }
 
-let dracoWarmStarted = false;
-function warmDracoDecoder() {
-  if (dracoWarmStarted) return;
-  dracoWarmStarted = true;
-  ensurePreloadLink(`${DRACO_PATH}draco_wasm_wrapper.js`, "fetch");
-  ensurePreloadLink(`${DRACO_PATH}draco_decoder.wasm`, "fetch");
-}
-
-/** Idempotent: start downloading the Draco Quest 2 GLB (~0.8MB) and its textures, in parallel with the 3D bundle. */
-let questWarmStarted = false;
-export function warmQuestModelLater() {
-  if (questWarmStarted || typeof window === "undefined") return;
-  questWarmStarted = true;
-  ensurePreloadLink(HMD_GLB, "fetch");
-  warmDracoDecoder();
-  for (const file of HMD_TEXTURES) {
-    const img = new Image();
-    img.decoding = "async";
-    img.src = `${HMD_TEX_BASE}${file}`;
-  }
-}
-
-/** Idempotent: start downloading the optimized Harbor Tyrant GLB (~260KB). */
-let expertWarmStarted = false;
-export function warmExpertModelLater() {
-  if (expertWarmStarted || typeof window === "undefined") return;
-  expertWarmStarted = true;
-  ensurePreloadLink(MONSTER_EXPERT_GLB, "fetch");
-  warmDracoDecoder();
+/** Idempotent: start downloading the 3D models (Tyrant 260 KB, Quest 2 780 KB) and the decoder alongside the 3D code. */
+let warmed = false;
+export function warmLandingModels() {
+  if (warmed || typeof window === "undefined") return;
+  warmed = true;
+  for (const href of [MONSTER_EXPERT_GLB, `${DRACO_PATH}draco_wasm_wrapper.js`, `${DRACO_PATH}draco_decoder.wasm`]) ensurePreloadLink(href);
+  whenIdle(() => {
+    ensurePreloadLink(HMD_GLB);
+  }, 4000);
 }

@@ -1,10 +1,10 @@
 import { Component } from "react";
 
 /**
- * Catches FBXLoader / useLoader failures so a missing or HTML-404 model
+ * Catches useLoader failures so a missing or HTML-404 model
  * cannot take down the whole React tree (white screen on Vercel).
  */
-export default class FbxBoundary extends Component {
+export default class ErrorBoundary extends Component {
   constructor(props) {
     super(props);
     this.state = { err: false };
