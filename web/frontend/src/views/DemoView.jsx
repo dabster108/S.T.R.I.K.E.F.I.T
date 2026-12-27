@@ -1,59 +1,45 @@
-import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import Hud from "../components/chrome/Hud.jsx";
-import StrikeMark from "../components/chrome/StrikeMark.jsx";
-import DemoVideo from "../components/ui/DemoVideo.jsx";
-import { DEMO_CLIP } from "../content/showcaseShots.js";
-import { demoCredit } from "../lib/demoCredit.js";
+import FightFilm from "../components/landing/FightFilm.jsx";
+import PublicPage from "../components/landing/PublicPage.jsx";
+import timeline from "../content/level2DemoTimeline.json";
 
-/** Standalone gameplay clip at `/demo` — avoids hash-scroll issues with `/monsters#demo`. */
+const HITS = timeline.markers.filter((m) => m.type === "hit" || m.type === "guardedHit");
+
+/** The gameplay clip at `/demo`: the film first and big, then what to look for in it. */
 export default function DemoView() {
-  useEffect(() => {
-    document.title = "Demo · STRIKEFIT";
-    document.documentElement.classList.add("sf-experience");
-    return () => document.documentElement.classList.remove("sf-experience");
-  }, []);
-
   return (
-    <div className="sf-monsters-page">
-      <Hud mode="landing" />
-      <main className="px-6 pb-16 pt-24 sm:px-10">
-        <Link to="/" className="sf-mono text-[var(--strike)] hover:underline">
-          ← HOME
-        </Link>
-        <div className="mt-8">
-          <StrikeMark size="hero" as="h1" />
-        </div>
-        <p className="sf-mono mt-8">
-          <span className="sf-strike">04</span>
-          <span className="text-[var(--ink-3)]"> —— GAMEPLAY</span>
-        </p>
-        <h2 className="sf-h2 mt-3 !max-w-[16ch]">A Level 2 fight</h2>
-        <p className="sf-body mt-4">Scripted Unity capture against the Crimson Warden.</p>
-        <div className="mt-8 max-w-4xl overflow-hidden rounded-[var(--radius-m)] border border-[var(--border)] bg-[var(--night)] aspect-video">
-          <DemoVideo
-            mp4={DEMO_CLIP.mp4}
-            webm={DEMO_CLIP.webm}
-            poster={DEMO_CLIP.poster}
-            label={DEMO_CLIP.alt}
-            fallback={
-              <div className="flex h-full min-h-[220px] flex-col items-center justify-center gap-2 px-6 text-center text-[var(--paper)]">
-                <p className="sf-mono text-[10px] text-[var(--strike)]">DEMO CLIP</p>
-                <p className="text-sm font-semibold">Missing public/video/level2-demo.*</p>
-              </div>
-            }
-          />
-        </div>
-        <p className="mt-3 text-xs font-medium text-[var(--ink-3)]">{demoCredit()}</p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Link to="/monsters" className="sf-cta-ghost">
-            All monsters
+    <PublicPage title="Demo" className="pub-demo">
+      <h1 className="sr-only">Gameplay demo: a Level 2 fight</h1>
+      <FightFilm className="film--lead" />
+      <section className="demo-notes" aria-labelledby="notes-title">
+        <h2 id="notes-title" className="h-section">
+          What to look for
+        </h2>
+        <dl>
+          <div>
+            <dt>The wind-up</dt>
+            <dd>Every attack shows itself first. The Warden raises for a slam at three seconds, and the sidestep comes just after.</dd>
+          </div>
+          <div>
+            <dt>The numbers</dt>
+            <dd>
+              The clip lands {HITS.length} hits. The two full-power swings do 28.5 and 28.2 damage; the medium one before them does 18.9.
+            </dd>
+          </div>
+          <div>
+            <dt>The guard</dt>
+            <dd>With the guard up, a good swing does only 7.2. A raised guard takes 70% off, so it pays to wait it out.</dd>
+          </div>
+        </dl>
+        <div className="cta-row">
+          <Link to="/practice" className="strike-btn">
+            Try the swing yourself
           </Link>
-          <Link to="/dashboard" className="sf-cta">
-            Open dashboard
+          <Link to="/monsters" className="line-btn">
+            Meet all three guardians
           </Link>
         </div>
-      </main>
-    </div>
+      </section>
+    </PublicPage>
   );
 }

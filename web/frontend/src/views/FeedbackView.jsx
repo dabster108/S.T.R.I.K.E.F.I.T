@@ -4,8 +4,7 @@ import { api } from "../lib/api.js";
 import { levelName } from "../lib/game.js";
 import { formatDateTime, formatDuration, formatNumber } from "../lib/format.js";
 import { useApi } from "../hooks/useApi.js";
-import { Brand } from "../components/landing/LandingNav.jsx";
-import { Card } from "../components/ui/Card.jsx";
+import PublicPage from "../components/landing/PublicPage.jsx";
 import { EmptyState, Skeleton } from "../components/ui/Feedback.jsx";
 import { LevelBadge, OutcomeBadge } from "../components/ui/Badge.jsx";
 import { SearchInput } from "../components/ui/Controls.jsx";
@@ -26,7 +25,7 @@ function PickPlayer({ onPick }) {
 
   return (
     <div>
-      <h2 className="text-lg font-extrabold tracking-tight text-[var(--ink)]">Who played?</h2>
+      <h2 className="t-h2 !text-3xl text-[var(--ink)]">Who played?</h2>
       <div className="mt-3">
         <SearchInput value={q} onChange={setQ} placeholder="Search your name" label="Search players" />
       </div>
@@ -38,7 +37,7 @@ function PickPlayer({ onPick }) {
             ))}
           </div>
         ) : players.error && !players.data ? (
-          <p role="alert" className="rounded-xl border border-red-200 bg-[var(--bad-soft)] px-3 py-2.5 text-sm font-semibold text-[var(--bad-ink)]">
+          <p role="alert" className="bg-[var(--bad-soft)] px-3 py-2.5 text-sm font-semibold text-[var(--bad-ink)]">
             Couldn't load players. The server may be waking up, so give it a moment and{" "}
             <button type="button" className="underline" onClick={players.reload}>
               try again
@@ -52,7 +51,7 @@ function PickPlayer({ onPick }) {
                 <button
                   type="button"
                   onClick={() => onPick(p.playerName)}
-                  className="press flex min-h-12 w-full items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 text-left text-sm font-bold text-[var(--ink)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-muted)]"
+                  className="pick-row"
                 >
                   {p.playerName}
                   <Icon name="chevronRight" className="h-4 w-4 text-[var(--muted)]" />
@@ -73,11 +72,11 @@ function PickSession({ player, onPick, onBack }) {
   const list = (sessions.data || []).filter((s) => s.status !== "live").slice(0, 6);
   return (
     <div>
-      <button type="button" onClick={onBack} className="press inline-flex items-center gap-1 rounded text-xs font-semibold text-[var(--accent)] hover:underline">
+      <button type="button" onClick={onBack} className="text-link inline-flex items-center gap-1">
         <Icon name="chevronLeft" className="h-3 w-3" strokeWidth={2.4} /> Not {player}?
       </button>
-      <h2 className="mt-2 text-lg font-extrabold tracking-tight text-[var(--ink)]">Which session?</h2>
-      <p className="mt-1 text-sm font-medium text-[var(--muted)]">{player}'s latest sessions, newest first.</p>
+      <h2 className="mt-4 t-h2 !text-3xl text-[var(--ink)]">Which session?</h2>
+      <p className="mt-1 text-[0.95rem] leading-relaxed text-[var(--ink-2)]">{player}'s latest sessions, newest first.</p>
       <div className="mt-4">
         {sessions.loading && !sessions.data ? (
           <div className="space-y-2" aria-busy>
@@ -92,14 +91,14 @@ function PickSession({ player, onPick, onBack }) {
                 <button
                   type="button"
                   onClick={() => onPick(s)}
-                  className="press flex min-h-14 w-full flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-left hover:border-[var(--border-strong)] hover:bg-[var(--surface-muted)]"
+                  className="pick-row"
                 >
                   <span className="min-w-0">
                     <span className="flex items-center gap-2 text-sm font-bold text-[var(--ink)]">
                       <LevelBadge level={s.level} /> {levelName(s.level)}
                     </span>
                     <span className="mt-0.5 block text-xs font-medium text-[var(--muted)]">
-                      {formatDateTime(s.startedAt)} · {formatDuration(s.durationSec)} · {formatNumber(s.score)} pts
+                      {formatDateTime(s.startedAt)}, {formatDuration(s.durationSec)}, {formatNumber(s.score)} pts
                     </span>
                   </span>
                   <OutcomeBadge outcome={s.outcome} />
@@ -121,10 +120,6 @@ export default function FeedbackView() {
   const [session, setSession] = useState(null);
   const [done, setDone] = useState(null); // "saved" | "skipped"
 
-  useEffect(() => {
-    document.title = "Rate your session · STRIKEFIT";
-  }, []);
-
   const restart = () => {
     setPlayer(null);
     setSession(null);
@@ -132,27 +127,19 @@ export default function FeedbackView() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
-      <header className="border-b border-[var(--border)] bg-[var(--surface)]">
-        <div className="mx-auto flex max-w-xl items-center justify-between gap-3 px-4 py-3">
-          <Link to="/" aria-label="STRIKEFIT home">
-            <Brand />
-          </Link>
-        </div>
-      </header>
-      <main className="mx-auto max-w-xl px-4 py-6 sm:py-10">
-        <p className="t-eyebrow">Research</p>
-        <h1 className="t-h1 mt-1 text-[var(--ink)]">Rate your session</h1>
-        <p className="mt-1.5 text-sm font-medium leading-relaxed text-[var(--muted)]">Two quick questions about how it felt. It takes under a minute, and you can skip it.</p>
-
-        <Card className="mt-6 p-5 sm:p-6">
+    <PublicPage title="Rate your session" className="form-page">
+      <div className="form-head">
+        <h1 className="h-page">Rate your session</h1>
+        <p>Two quick questions about how it felt. It takes under a minute, and you can skip it.</p>
+      </div>
+      <div className="form-body">
           {done === "saved" ? (
             <div className="flex flex-col items-center py-6 text-center" role="status">
               <span className="pop-in flex h-14 w-14 items-center justify-center rounded-full bg-[var(--good-soft)] text-[var(--good-ink)]">
                 <Icon name="check" className="h-7 w-7" strokeWidth={2.6} />
               </span>
-              <h2 className="mt-4 text-lg font-extrabold tracking-tight">Thank you</h2>
-              <p className="mt-1 max-w-xs text-sm font-medium text-[var(--muted)]">Your rating is saved with the session. It helps show whether the game really gets people moving.</p>
+              <h2 className="mt-4 t-h2 !text-3xl">Thank you</h2>
+              <p className="mt-1 max-w-xs text-[0.95rem] leading-relaxed text-[var(--ink-2)]">Your rating is saved with the session. It helps show whether the game really gets people moving.</p>
               <div className="mt-5 flex flex-wrap justify-center gap-2">
                 <Button size="md" onClick={restart}>
                   Rate another session
@@ -164,8 +151,8 @@ export default function FeedbackView() {
             </div>
           ) : done === "skipped" ? (
             <div className="flex flex-col items-center py-6 text-center" role="status">
-              <h2 className="text-lg font-extrabold tracking-tight">No problem</h2>
-              <p className="mt-1 max-w-xs text-sm font-medium text-[var(--muted)]">Nothing was saved. You can come back to rate this session any time.</p>
+              <h2 className="t-h2 !text-3xl">No problem</h2>
+              <p className="mt-1 max-w-xs text-[0.95rem] leading-relaxed text-[var(--ink-2)]">Nothing was saved. You can come back to rate this session any time.</p>
               <Link to="/" className={`${buttonClass("secondary", "md")} mt-5`}>
                 Back to STRIKEFIT
               </Link>
@@ -176,7 +163,7 @@ export default function FeedbackView() {
             <PickSession player={player} onPick={setSession} onBack={restart} />
           ) : (
             <div>
-              <button type="button" onClick={() => setSession(null)} className="press inline-flex items-center gap-1 rounded text-xs font-semibold text-[var(--accent)] hover:underline">
+              <button type="button" onClick={() => setSession(null)} className="text-link inline-flex items-center gap-1">
                 <Icon name="chevronLeft" className="h-3 w-3" strokeWidth={2.4} /> Different session
               </button>
               <p className="mt-2 flex flex-wrap items-center gap-2 text-sm font-bold text-[var(--ink)]">
@@ -187,8 +174,7 @@ export default function FeedbackView() {
               </div>
             </div>
           )}
-        </Card>
-      </main>
-    </div>
+      </div>
+    </PublicPage>
   );
 }

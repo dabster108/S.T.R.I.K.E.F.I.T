@@ -9,6 +9,7 @@ import Button from "../ui/Button.jsx";
 import Icon from "../ui/Icon.jsx";
 import ShareChallenge from "../engage/ShareChallenge.jsx";
 import { toast } from "../../lib/toast.js";
+import Poster, { PosterFacts, PosterFigure, PosterName, levelHue } from "../share/Poster.jsx";
 
 // A shareable 1080 x 1350 recap of one session. Everything on it comes from the stored session,
 // its events, the player's other sessions and their unlocked badges; a number that doesn't exist is
@@ -64,14 +65,6 @@ export function goalRecapLine(days, startedAt) {
   return { met: d.met, text: d.met ? `Daily goal reached: ${v} / ${d.goal.target} ${GOAL_UNIT[d.goal.metric]}` : `Daily goal: ${v} / ${d.goal.target} ${GOAL_UNIT[d.goal.metric]} (${d.progress.percent}%)` };
 }
 
-const Tile = ({ label, value, sub }) => (
-  <div style={{ background: "var(--surface-muted)", border: "2px solid var(--border)", borderRadius: 28, padding: "18px 30px" }}>
-    <div style={{ fontSize: 22, fontWeight: 600, color: "var(--muted)" }}>{label}</div>
-    <div style={{ fontSize: 48, fontWeight: 800, letterSpacing: "-0.03em", color: "var(--ink)", lineHeight: 1.1, marginTop: 2, fontVariantNumeric: "tabular-nums" }}>{value}</div>
-    {sub && <div style={{ fontSize: 20, fontWeight: 600, color: "var(--muted)", marginTop: 4 }}>{sub}</div>}
-  </div>
-);
-
 // Fixed-size card. No transforms on this element: the preview scales a parent, so exporting this node is pixel-exact.
 export const RecapCard = forwardRef(function RecapCard({ session, kcal, peakSpeed, bestCombo, badges = [], versus, goalLine = null }, ref) {
   const tiles = [
@@ -82,75 +75,36 @@ export const RecapCard = forwardRef(function RecapCard({ session, kcal, peakSpee
   ].filter(Boolean);
   const won = session.outcome === "victory";
   return (
-    <div
+    <Poster
       ref={ref}
-      style={{
-        width: CARD_W,
-        height: CARD_H,
-        boxSizing: "border-box",
-        padding: "56px 64px",
-        background: "var(--surface)",
-        color: "var(--ink)",
-        fontFamily: "var(--font-ui)",
-        display: "flex",
-        flexDirection: "column",
-        position: "relative",
-        overflow: "hidden",
-      }}
+      w={CARD_W}
+      h={CARD_H}
+      hue={levelHue(session.level)}
+      meta={formatDateTime(session.startedAt)}
+      foot={<>Calories are estimated from fight length and swing strength with an assumed body mass, not measured. · strikefit.vercel.app</>}
     >
-      <div style={{ position: "absolute", left: 0, top: 0, right: 0, height: 18, background: "var(--accent)" }} />
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 12 }}>
-        <div style={{ fontSize: 40, fontWeight: 800, letterSpacing: "0.12em", color: "var(--accent-strong)" }}>STRIKEFIT</div>
-        <div style={{ fontSize: 28, fontWeight: 600, color: "var(--muted)" }}>{formatDateTime(session.startedAt)}</div>
+      <PosterName style={{ marginTop: 54 }}>{session.playerName}</PosterName>
+      <div style={{ display: "flex", gap: 22, marginTop: 20, fontSize: 36, fontWeight: 600 }}>
+        <span style={{ color: won ? "var(--good-ink)" : "var(--bad-ink)" }}>{OUTCOME[session.outcome] || session.outcome}</span>
+        <span style={{ color: "var(--ink-2)" }}>on {levelName(session.level)}</span>
       </div>
 
-      <div style={{ marginTop: 40 }}>
-        <div style={{ fontSize: 68, fontWeight: 800, letterSpacing: "-0.035em", lineHeight: 1.05, overflowWrap: "anywhere" }}>{session.playerName}</div>
-        <div style={{ display: "flex", gap: 16, marginTop: 20, alignItems: "center" }}>
-          <span style={{ fontSize: 30, fontWeight: 700, padding: "8px 24px", borderRadius: 999, background: "var(--accent-soft)", color: "var(--accent-strong)", border: "2px solid var(--accent-ring)" }}>
-            {levelName(session.level)}
-          </span>
-          <span
-            style={{
-              fontSize: 30,
-              fontWeight: 700,
-              padding: "8px 24px",
-              borderRadius: 999,
-              background: won ? "var(--good-soft)" : "var(--bad-soft)",
-              color: won ? "var(--good-ink)" : "var(--bad)",
-              border: `2px solid ${won ? "#a7f3d0" : "#fecaca"}`,
-            }}
-          >
-            {OUTCOME[session.outcome] || session.outcome}
-          </span>
-        </div>
-      </div>
+      <PosterFigure
+        style={{ marginTop: 50 }}
+        label="Estimated energy use"
+        value={isNum(kcal) ? (kcal < 10 ? kcal.toFixed(1) : Math.round(kcal)) : "—"}
+        unit="kcal (estimated)"
+      />
 
-      <div style={{ marginTop: 36, borderRadius: 32, padding: "26px 40px", background: "linear-gradient(135deg, var(--accent) 0%, var(--blue-800) 100%)", color: "#fff" }}>
-        <div style={{ fontSize: 28, fontWeight: 600, opacity: 0.9 }}>Estimated energy use</div>
-        <div style={{ display: "flex", alignItems: "baseline", gap: 18, marginTop: 6 }}>
-          <span style={{ fontSize: 104, fontWeight: 800, letterSpacing: "-0.04em", lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>{isNum(kcal) ? (kcal < 10 ? kcal.toFixed(1) : Math.round(kcal)) : "—"}</span>
-          <span style={{ fontSize: 44, fontWeight: 700, opacity: 0.9 }}>kcal (estimated)</span>
-        </div>
-      </div>
-
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 18, marginTop: 26 }}>
-        {tiles.map((t) => (
-          <Tile key={t.label} {...t} />
-        ))}
-      </div>
+      <PosterFacts items={tiles} style={{ marginTop: 44 }} />
 
       {badges.length > 0 && (
-        <div style={{ marginTop: 28 }}>
-          <div style={{ fontSize: 24, fontWeight: 700, color: "var(--muted)", marginBottom: 12 }}>Badges unlocked</div>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 14 }}>
-            {badges.slice(0, 4).map((b) => (
-              <span key={b.id} style={{ fontSize: 28, fontWeight: 700, padding: "8px 24px", borderRadius: 999, background: "#fffbeb", color: "#92400e", border: "2px solid #fde68a" }}>
-                {b.name}
-              </span>
-            ))}
-            {badges.length > 4 && <span style={{ fontSize: 28, fontWeight: 700, padding: "8px 24px", color: "var(--muted)" }}>+{badges.length - 4} more</span>}
-          </div>
+        <div style={{ marginTop: 6, fontSize: 28, lineHeight: 1.35 }}>
+          <span style={{ color: "var(--ink-2)" }}>Badges unlocked: </span>
+          <span style={{ fontWeight: 600, color: "var(--warn-ink)" }}>
+            {badges.slice(0, 4).map((b) => b.name).join(", ")}
+            {badges.length > 4 ? ` and ${badges.length - 4} more` : ""}
+          </span>
         </div>
       )}
 
@@ -160,7 +114,7 @@ export const RecapCard = forwardRef(function RecapCard({ session, kcal, peakSpee
           {versus.map((r, i) => (
             <span key={r.label}>
               {i > 0 && " · "}
-              {r.label} {r.mine} <span style={{ color: r.diff >= 0 ? "var(--good-ink)" : "var(--bad)", fontWeight: 700 }}>({r.diff >= 0 ? "+" : "−"}{r.label === "Score" ? formatNumber(Math.abs(r.diff)) : Math.abs(r.diff).toFixed(1)})</span>
+              {r.label} {r.mine} <span style={{ color: r.diff >= 0 ? "var(--good-ink)" : "var(--bad-ink)", fontWeight: 700 }}>({r.diff >= 0 ? "+" : "−"}{r.label === "Score" ? formatNumber(Math.abs(r.diff)) : Math.abs(r.diff).toFixed(1)})</span>
             </span>
           ))}
         </div>
@@ -171,11 +125,7 @@ export const RecapCard = forwardRef(function RecapCard({ session, kcal, peakSpee
           {goalLine.text}
         </div>
       )}
-
-      <div style={{ marginTop: "auto", fontSize: 22, fontWeight: 500, color: "var(--muted)", lineHeight: 1.4, paddingTop: 20 }}>
-        Calories are estimated from fight length and swing strength with an assumed body mass, not measured. · strikefit.vercel.app
-      </div>
-    </div>
+    </Poster>
   );
 });
 

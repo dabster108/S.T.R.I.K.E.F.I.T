@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { Brand } from "../components/landing/LandingNav.jsx";
+import PublicPage from "../components/landing/PublicPage.jsx";
 import Story from "../components/wrapped/Story.jsx";
 import { downloadBlob, renderCardPng } from "../components/wrapped/exportPng.js";
 import { COPY, SLIDE_IDS } from "../config/wrapped.js";
@@ -10,29 +10,12 @@ import { api } from "../lib/api.js";
 import { guardianForKey } from "../lib/story.js";
 import { copyText, toast } from "../lib/toast.js";
 import { buildSlides, exportFileName, hasFights, weekLabel, weekParam, wrappedPath } from "../lib/wrapped.js";
-import Button, { buttonClass } from "../components/ui/Button.jsx";
+import Button from "../components/ui/Button.jsx";
 import { EmptyState, Skeleton } from "../components/ui/Feedback.jsx";
 import Icon from "../components/ui/Icon.jsx";
 
 // /wrapped/:player?week=YYYY-MM-DD: a player's week as a five-slide story (swings, fastest swing, favourite monster, best day, effort
 // personality), with a week picker, a PNG of the current slide and a link. Public like /story: the card shows the pseudonym and numbers only.
-
-function Header({ name }) {
-  return (
-    <header className="border-b border-[var(--border)] bg-[var(--surface)]">
-      <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <Link to="/" aria-label="STRIKEFIT home">
-          <Brand />
-        </Link>
-        {name && (
-          <Link to={`/dashboard/player/${encodeURIComponent(name)}`} className={buttonClass("secondary", "sm")}>
-            <Icon name="player" className="h-3.5 w-3.5" /> {name}'s profile
-          </Link>
-        )}
-      </div>
-    </header>
-  );
-}
 
 function WeekPicker({ data, week, onWeek }) {
   const options = [...(data.weeks || [])];
@@ -49,11 +32,11 @@ function WeekPicker({ data, week, onWeek }) {
         id="wrapped-week"
         value={data.weekStart}
         onChange={(e) => onWeek(e.target.value)}
-        className="press rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm font-semibold text-[var(--ink)] shadow-sm"
+        className="field !min-h-10 !py-1 text-sm font-semibold"
       >
         {options.map((w) => (
           <option key={w.weekStart} value={w.weekStart}>
-            {weekLabel(w.weekStart, w.weekEnd)} · {w.fights} fight{w.fights === 1 ? "" : "s"}
+            {weekLabel(w.weekStart, w.weekEnd)}: {w.fights} fight{w.fights === 1 ? "" : "s"}
           </option>
         ))}
       </select>
@@ -80,9 +63,6 @@ export default function WrappedView() {
   const [busy, setBusy] = useState(false);
   const exportNode = useRef(null);
 
-  useEffect(() => {
-    document.title = `${name} · Wrapped · STRIKEFIT`;
-  }, [name]);
   useEffect(() => setIndex(0), [name, week]);
 
   const setWeek = (w) => setParams(w ? { week: w } : {}, { replace: false });
@@ -172,14 +152,16 @@ export default function WrappedView() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
-      <Header name={name} />
-      <main className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-8">
-        <h1 className="mb-5 text-center text-[length:var(--fs-h1)] font-extrabold tracking-tight">
-          STRIKEFIT Wrapped<span className="sr-only">: {name}</span>
+    <PublicPage title={`${name}, Wrapped`} className="wr-page">
+      <div className="wr-head">
+        <h1 className="h-page">
+          {name}, <span>wrapped</span>
         </h1>
-        {body}
-      </main>
-    </div>
+        <Link to={`/dashboard/player/${encodeURIComponent(name)}`} className="text-link">
+          Open {name}'s profile
+        </Link>
+      </div>
+      <div className="wr-body">{body}</div>
+    </PublicPage>
   );
 }

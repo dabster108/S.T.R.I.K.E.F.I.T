@@ -1,5 +1,4 @@
 import story, { interludes, slides } from "../../lib/story.js";
-import { Card, CardHeader } from "../ui/Card.jsx";
 
 // "How a story run works": what the VR build does today (Story Mode in the headset's main menu), step by step. Written from what was
 // built and tested, not from the plan: chapters cleared are kept per player name on the headset, the chapter card comes before
@@ -16,24 +15,22 @@ const STEPS = [
 
 export default function StoryRun() {
   return (
-    <section aria-labelledby="story-run-title" className="mx-auto mt-14 max-w-2xl">
-      <Card>
-        <CardHeader title="How a story run works" subtitle="Story Mode in the Meta Quest 2 build, three chapters, one guardian each" />
-        <ol className="space-y-5 px-5 pb-6 pt-5" id="story-run-title">
-          {STEPS.map(([title, text], n) => (
-            <li key={title} className="flex gap-4">
-              <span className="t-index mt-0.5 w-6 shrink-0 text-[var(--accent-strong)]" aria-hidden>
-                {n + 1}
-              </span>
-              <div className="min-w-0">
-                <p className="text-sm font-extrabold text-[var(--ink)]">{title}</p>
-                <p className="mt-1 text-[0.95rem] font-medium leading-relaxed text-[var(--ink-secondary)]">{text}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-        <p className="border-t border-[var(--border)] px-5 py-3 text-xs font-medium text-[var(--muted)]">Progress is stored on the headset, per player name; it is not sent to the dashboard.</p>
-      </Card>
+    <section aria-labelledby="story-run-title" className="story-run">
+      <div>
+        <h2 id="story-run-title">How a story run works</h2>
+        <p>Story Mode in the Meta Quest 2 build: three chapters, one guardian each. Progress is stored on the headset, per player name; it is not sent to the dashboard.</p>
+      </div>
+      <ol>
+        {STEPS.map(([title, text], n) => (
+          <li key={title}>
+            <span aria-hidden>{n + 1}</span>
+            <div>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }

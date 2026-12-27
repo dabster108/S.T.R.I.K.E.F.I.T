@@ -1,83 +1,79 @@
 import { useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Footer } from "../components/landing/FinalCta.jsx";
-import MonsterPortrait from "../components/ui/MonsterPortrait.jsx";
-import DemoVideo from "../components/ui/DemoVideo.jsx";
 import { Stars } from "../components/engage/Mastery.jsx";
+import { FinalCta } from "../components/landing/FinalCta.jsx";
+import PublicPage from "../components/landing/PublicPage.jsx";
+import { Reveal } from "../components/landing/shared.jsx";
 import { api } from "../lib/api.js";
 import { shortName } from "../lib/engage.js";
 import { useApi } from "../hooks/useApi.js";
 import { LEVELS, LEVEL_KEYS } from "../lib/game.js";
-import { MONSTER_LABEL } from "../lib/monsters.js";
+import { MONSTER_IMAGES, MONSTER_LABEL } from "../lib/monsters.js";
 import { guardianForKey } from "../lib/story.js";
-import { DEMO_CLIP } from "../content/showcaseShots.js";
-import { demoCredit } from "../lib/demoCredit.js";
-import StrikeMark from "../components/chrome/StrikeMark.jsx";
-import Hud from "../components/chrome/Hud.jsx";
 
 function PlayerStars({ entry, player }) {
   if (!entry) return null;
   return (
-    <div className="mt-5 border-t border-[var(--border)] pt-4">
-      <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-[var(--ink)]">
-        {shortName(player, 24)}: <Stars stars={entry.stars} size="h-5 w-5" label={`${entry.starsEarned} of 3 stars`} />
-        <span className="text-xs font-semibold text-[var(--muted)]">
-          {entry.played ? `${entry.wins} win${entry.wins === 1 ? "" : "s"} in ${entry.played}` : "not fought yet"}
-        </span>
-      </p>
-    </div>
+    <p className="mon-stars">
+      <strong>{shortName(player, 24)}</strong>
+      <Stars stars={entry.stars} size="h-5 w-5" label={`${entry.starsEarned} of 3 stars`} />
+      <span>{entry.played ? `${entry.wins} win${entry.wins === 1 ? "" : "s"} in ${entry.played}` : "not fought yet"}</span>
+    </p>
   );
 }
 
-/** Alternating rows: odd = monster left / text right; even = flipped. */
-function MonsterRow({ levelKey, index, mastery = null, player = "" }) {
+function Monster({ levelKey, index, mastery = null, player = "" }) {
   const l = LEVELS[levelKey];
-  const guardian = guardianForKey(levelKey);
-  const flip = index % 2 === 1;
+  const g = guardianForKey(levelKey);
+  const img = MONSTER_IMAGES[levelKey];
+  const set = (x) => `${x[480]} 480w, ${x[960]} 960w, ${x[1440]} 1440w`;
   const facts = [
-    ["Weapons", l.weapons],
+    ["You wield", l.weapons],
+    ["It carries", g?.weapon],
     ["Arena", l.environment],
-    ["Health", l.hp.toLocaleString("en-US")],
-    ...(l.attacks ? [["Attacks", String(l.attacks)]] : []),
-    ...(l.phases ? [["Phases", String(l.phases)]] : []),
-  ];
+    ...(l.attacks ? [["Attacks", `${l.attacks}, over ${l.phases} phases`]] : []),
+  ].filter(([, v]) => v);
+  const [first, ...rest] = (g?.name || l.monster).split(" ");
 
   return (
-    <section id={levelKey} className={`sf-monster-row ${flip ? "sf-monster-row--flip" : ""}`} aria-labelledby={`${levelKey}-title`}>
-      <div className="sf-monster-row-media">
-        <MonsterPortrait level={levelKey} size="lg" eager={index === 0} />
-      </div>
-      <div className="sf-monster-row-copy">
-        <p className="sf-mono">
-          <span className="sf-strike">{String(index + 1).padStart(2, "0")}</span>
-          <span className="text-[var(--ink-3)]"> —— {MONSTER_LABEL[levelKey].toUpperCase()}</span>
+    <section id={levelKey} className="mon" data-level={levelKey} aria-labelledby={`${levelKey}-title`}>
+      <picture className="mon-art">
+        <source type="image/avif" srcSet={set(img.avif)} sizes="(min-width: 900px) 60vw, 100vw" />
+        <source type="image/webp" srcSet={set(img.webp)} sizes="(min-width: 900px) 60vw, 100vw" />
+        <img src={img.webp[960]} width={img.width} height={img.height} alt={`${g?.name || l.monster}, rendered from the game's model`} loading={index ? "lazy" : "eager"} decoding="async" draggable={false} />
+      </picture>
+      <div className="mon-copy">
+        <p className="mon-level">
+          Level {l.number}, {MONSTER_LABEL[levelKey].toLowerCase()}
         </p>
-        <h2 id={`${levelKey}-title`} className="mt-3">
-          {guardian?.name || l.monster}
+        <h2 id={`${levelKey}-title`}>
+          <span>{first}</span> {rest.join(" ")}
         </h2>
-        {guardian?.title && <p className="mt-2 text-sm font-semibold text-[var(--ink-2)]">{guardian.title}</p>}
-        {guardian?.lore && <p className="sf-body mt-4 !max-w-[44ch]">{guardian.lore}</p>}
+        {g?.lore && <p className="mon-lore">{g.lore}</p>}
         <PlayerStars entry={mastery?.levels.find((x) => x.level === levelKey)} player={player} />
-        <dl className="sf-monster-facts">
-          {facts.map(([label, value]) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
+        <p className="mon-hp">
+          <span className="hp" aria-hidden>
+            <i />
+          </span>
+          <b className="tabular-nums">{l.hp.toLocaleString("en-US")}</b> <span>HP</span>
+        </p>
+        <dl className="mon-facts">
+          {facts.map(([k, v]) => (
+            <div key={k}>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
             </div>
           ))}
         </dl>
-        {(guardian?.tips?.length ?? 0) > 0 && (
-          <>
-            <h3 className="mt-8 text-base font-bold tracking-tight text-[var(--ink)]">How to beat it</h3>
-            <ol className="mt-3 space-y-2.5">
-              {guardian.tips.map((tip, i) => (
-                <li key={tip} className="flex gap-3 text-sm font-medium leading-relaxed text-[var(--ink-2)]">
-                  <span className="sf-mono shrink-0 text-[var(--strike)]">{String(i + 1).padStart(2, "0")}</span>
-                  <span>{tip}</span>
-                </li>
+        {g?.tips?.length > 0 && (
+          <Reveal className="mon-tips">
+            <h3>How to beat it</h3>
+            <ul>
+              {g.tips.map((t) => (
+                <li key={t}>{t}</li>
               ))}
-            </ol>
-          </>
+            </ul>
+          </Reveal>
         )}
       </div>
     </section>
@@ -98,51 +94,30 @@ function usePlayerMastery() {
 export default function MonstersView() {
   const navigate = useNavigate();
   useEffect(() => {
-    document.title = "Monsters · STRIKEFIT";
-    document.documentElement.classList.add("sf-experience");
-    // Legacy `/monsters#demo` → dedicated `/demo` page (hash links are unreliable in the SPA).
-    if (window.location.hash === "#demo") navigate("/demo", { replace: true });
-    return () => document.documentElement.classList.remove("sf-experience");
+    // Legacy `/monsters#demo` is now its own page (hash links are unreliable in the SPA).
+    const { hash } = window.location;
+    if (hash === "#demo") navigate("/demo", { replace: true });
+    else if (hash.length > 1) document.getElementById(hash.slice(1))?.scrollIntoView();
   }, [navigate]);
   const { player, mastery, names, choose } = usePlayerMastery();
 
   return (
-    <div className="sf-monsters-page">
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:font-semibold"
-      >
-        Skip to content
-      </a>
-      {/* Same thin HUD as landing — no full site navbar */}
-      <Hud mode="landing" />
-      <main id="main">
-        <header className="px-6 pb-10 pt-20 sm:px-10 lg:pt-24">
-          <Link to="/" className="sf-mono text-[var(--strike)] hover:underline">
-            ← HOME
-          </Link>
-          <div className="mt-8">
-            <StrikeMark size="hero" as="h1" />
-          </div>
-          <p className="sf-lede mt-6 max-w-[42ch]">
-            Three guardians from the Unity build. Portraits are the real models; facts and tips match the headset.
-          </p>
-          <nav aria-label="Jump to monster" className="mt-8 flex flex-wrap gap-4">
+    <PublicPage title="Monsters" className="pub-monsters">
+      <header className="pub-head">
+        <h1>Know what you are hitting</h1>
+        <div className="pub-head-side">
+          <p>Three guardians, each a step up. The portraits are the game&apos;s own models; the facts and tips match the headset.</p>
+          <nav aria-label="Jump to a guardian" className="mon-jump">
             {LEVEL_KEYS.map((k) => (
-              <a key={k} href={`#${k}`} className="sf-mono text-xs font-semibold text-[var(--ink-2)] hover:text-[var(--strike)]">
-                {String(LEVELS[k].number).padStart(2, "0")} · {LEVELS[k].difficulty.toUpperCase()}
+              <a key={k} href={`#${k}`} data-level={k}>
+                {(guardianForKey(k)?.name || LEVELS[k].monster).replace(/^The /, "")}
               </a>
             ))}
           </nav>
           {names.length > 0 && (
-            <div className="mt-6 flex flex-wrap items-center gap-2 text-sm font-semibold text-[var(--ink-2)]">
-              <label htmlFor="stars-player">Stars for</label>
-              <select
-                id="stars-player"
-                value={player}
-                onChange={(e) => choose(e.target.value)}
-                className="rounded-lg border border-[var(--border)] bg-white px-2.5 py-1.5 text-sm font-semibold text-[var(--ink)]"
-              >
+            <div className="mon-for">
+              <label htmlFor="stars-player">Show stars for</label>
+              <select id="stars-player" className="field" value={player} onChange={(e) => choose(e.target.value)}>
                 <option value="">No player</option>
                 {names.map((n) => (
                   <option key={n} value={n}>
@@ -152,48 +127,16 @@ export default function MonstersView() {
               </select>
             </div>
           )}
-        </header>
+        </div>
+      </header>
 
-        {LEVEL_KEYS.map((k, i) => (
-          <MonsterRow key={k} levelKey={k} index={i} mastery={player ? mastery : null} player={player} />
-        ))}
+      {LEVEL_KEYS.map((k, i) => (
+        <Monster key={k} levelKey={k} index={i} mastery={player ? mastery : null} player={player} />
+      ))}
 
-        {/* Gameplay demo — Level 2 capture; linked from landing “Watch the fight” */}
-        <section id="demo" className="sf-demo-band scroll-mt-24" aria-labelledby="demo-title">
-          <p className="sf-mono">
-            <span className="sf-strike">04</span>
-            <span className="text-[var(--ink-3)]"> —— GAMEPLAY</span>
-          </p>
-          <h2 id="demo-title" className="sf-h2 mt-3 !max-w-[14ch]">
-            A Level 2 fight
-          </h2>
-          <p className="sf-body mt-4">Scripted Unity capture against the Crimson Warden — the same clip the dashboard walkthrough uses.</p>
-          <div className="relative mt-8 max-w-3xl overflow-hidden rounded-[var(--radius-m)] border border-[var(--border)] bg-[var(--night)] aspect-video">
-            <DemoVideo
-              mp4={DEMO_CLIP.mp4}
-              webm={DEMO_CLIP.webm}
-              poster={DEMO_CLIP.poster}
-              label={DEMO_CLIP.alt}
-              fallback={
-                <div className="flex h-full min-h-[220px] flex-col items-center justify-center gap-2 px-6 text-center text-[var(--paper)]">
-                  <p className="sf-mono text-[10px] text-[var(--strike)]">DEMO CLIP</p>
-                  <p className="text-sm font-semibold">Level 2 capture lives in public/video/</p>
-                </div>
-              }
-            />
-          </div>
-          <p className="mt-3 text-xs font-medium text-[var(--ink-3)]">{demoCredit()}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link to="/demo" className="sf-cta">
-              Open demo page
-            </Link>
-            <Link to="/dashboard" className="sf-cta-ghost">
-              Open dashboard
-            </Link>
-          </div>
-        </section>
-      </main>
-      <Footer />
-    </div>
+      <FinalCta title="See one fall.">
+        A Level 2 fight from the game, with every hit marked. <Link to="/demo">Watch the clip</Link>, or open the dashboard and look at real fights.
+      </FinalCta>
+    </PublicPage>
   );
 }

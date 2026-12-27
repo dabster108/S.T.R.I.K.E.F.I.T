@@ -29,9 +29,9 @@ const ENJOYMENT = [
 ];
 
 const choice = (on) =>
-  `press flex min-h-12 items-center justify-center rounded-xl border px-3 text-sm font-bold ${
+  `press flex min-h-12 items-center justify-center rounded-sm border px-3 text-sm font-bold ${
     on
-      ? "border-transparent bg-[var(--accent)] text-white shadow-sm"
+      ? "border-transparent bg-[var(--accent)] text-[var(--on-accent)]"
       : "border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-muted)]"
   }`;
 
@@ -81,11 +81,11 @@ export default function RatingForm({ sessionId, onSaved, onSkip }) {
           {BORG_ANCHORS.map((a) => (
             <button key={a.value} type="button" role="radio" aria-checked={rpe === a.value} onClick={() => setRpe(a.value)} className={`${choice(rpe === a.value)} flex-col gap-0.5 py-2`}>
               <span className="text-base font-extrabold tabular-nums">{a.value}</span>
-              <span className="text-[0.7rem] font-semibold leading-tight opacity-90">{a.label}</span>
+              <span className="text-xs font-semibold leading-tight opacity-90">{a.label}</span>
             </button>
           ))}
         </div>
-        <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2" aria-live="polite">
+        <div className="mt-3 flex items-center justify-between gap-3 bg-[var(--surface-muted)] px-3 py-2" aria-live="polite">
           <button type="button" className={`${choice(false)} w-12 shrink-0 text-lg`} onClick={() => setRpe((v) => (v === null ? v : Math.max(6, v - 1)))} disabled={rpe === null || rpe <= 6} aria-label="One step lighter">
             −
           </button>
@@ -109,13 +109,13 @@ export default function RatingForm({ sessionId, onSaved, onSkip }) {
           onChange={(e) => setComment(e.target.value)}
           maxLength={500}
           rows={3}
-          className="mt-2 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm font-medium text-[var(--ink)] shadow-sm placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-ring)]"
+          className="field mt-2 w-full"
           placeholder="What made it fun, or tiring?"
         />
       </div>
 
       {error && (
-        <p role="alert" className="flex items-start gap-2 rounded-xl border border-red-200 bg-[var(--bad-soft)] px-3 py-2.5 text-sm font-semibold text-[var(--bad-ink)]">
+        <p role="alert" className="flex items-start gap-2 rounded-xl border border-[var(--bad-line)] bg-[var(--bad-soft)] px-3 py-2.5 text-sm font-semibold text-[var(--bad-ink)]">
           <Icon name="info" className="mt-0.5 h-4 w-4 shrink-0" /> {error}
         </p>
       )}

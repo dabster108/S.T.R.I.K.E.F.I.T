@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import LandingNav from "../components/landing/LandingNav.jsx";
-import { Footer } from "../components/landing/FinalCta.jsx";
+import PublicPage from "../components/landing/PublicPage.jsx";
+import Poster, { PosterName, display, levelHue } from "../components/share/Poster.jsx";
 import { buttonClass } from "../components/ui/Button.jsx";
 import { SegmentedControl } from "../components/ui/Controls.jsx";
 import Icon from "../components/ui/Icon.jsx";
@@ -64,7 +64,7 @@ function Pop({ pop, reduced, onDone }) {
   return (
     <span
       ref={ref}
-      className="pointer-events-none absolute whitespace-nowrap rounded-lg bg-white/90 px-2 py-0.5 text-xl font-extrabold tabular-nums shadow-[0_4px_14px_rgba(0,0,0,0.25)] ring-1 ring-black/5 sm:text-2xl"
+      className="pointer-events-none absolute whitespace-nowrap font-[family-name:var(--font-display)] text-5xl font-black leading-none [font-stretch:72%] sm:text-6xl"
       style={{ left: `${pop.x}%`, top: `${pop.y}%`, color: pop.tier === "none" ? "var(--muted)" : TIER_COLOR[pop.tier], transform: "translate(-50%, 0)", opacity: 0 }}
       aria-hidden
     >
@@ -79,20 +79,20 @@ function SpeedRuler({ level, speed }) {
   return (
     <div>
       <div className="relative">
-        <div className="flex h-3 gap-[2px] overflow-hidden rounded-full" aria-hidden>
+        <div className="hp-cut flex h-4 gap-[3px] overflow-hidden" aria-hidden>
           {bands.map((b) => (
             <span key={b.id} style={{ width: `${((b.to - b.from) / SWING_SPEED_CAP) * 100}%`, background: TIER_COLOR[b.id] }} />
           ))}
         </div>
         {Number.isFinite(speed) && (
           <span
-            className="absolute -top-1 h-5 w-1.5 -translate-x-1/2 rounded-full bg-[var(--ink)] shadow ring-2 ring-[var(--surface)] transition-[left] duration-300"
+            className="absolute -top-1.5 h-7 w-1.5 -translate-x-1/2 bg-[var(--ink)] ring-2 ring-[var(--surface)] transition-[left] duration-300"
             style={{ left: `${(Math.min(speed, SWING_SPEED_CAP) / SWING_SPEED_CAP) * 100}%` }}
             aria-hidden
           />
         )}
       </div>
-      <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[0.7rem] font-semibold text-[var(--muted)]">
+      <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs font-semibold text-[var(--muted)]">
         {bands.map((b) => (
           <li key={b.id} className="flex items-center gap-1">
             <span className="h-2 w-2 rounded-full" style={{ background: TIER_COLOR[b.id] }} aria-hidden />
@@ -107,11 +107,11 @@ function SpeedRuler({ level, speed }) {
 
 function Stat({ label, value, hint }) {
   return (
-    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5">
-      <dt className="text-[0.7rem] font-bold uppercase tracking-wide text-[var(--muted)]">{label}</dt>
-      <dd className="mt-0.5 text-lg font-extrabold tabular-nums text-[var(--ink)]">
+    <div className="min-w-0">
+      <dt className="t-kicker">{label}</dt>
+      <dd className="t-figure-sm mt-1.5 whitespace-nowrap text-[var(--ink)]">
         {value}
-        {hint && <span className="ml-1 text-xs font-semibold text-[var(--muted)]">{hint}</span>}
+        {hint && <span className="ml-1.5 font-[family-name:var(--font-ui)] text-sm font-medium text-[var(--ink-3)]">{hint}</span>}
       </dd>
     </div>
   );
@@ -123,35 +123,27 @@ function ResultCard({ cardRef, session, guardian }) {
   const l = LEVELS[session.level];
   return (
     <div aria-hidden style={{ position: "fixed", left: -20000, top: 0, pointerEvents: "none" }}>
-      <div ref={cardRef} style={{ width: 1200, height: 630, fontFamily: "Inter, system-ui, sans-serif" }} className="relative flex overflow-hidden bg-[#0b1020] text-white">
-        <div className="flex flex-1 flex-col justify-between p-14">
-          <div>
-            <p className="text-lg font-extrabold tracking-[0.2em] text-[#8fb3ff]">STRIKEFIT · PRACTICE</p>
-            <p className="mt-6 text-5xl font-extrabold leading-tight">
-              {s.defeated ? `${guardian?.name || l.monster} is down.` : `${roundToInt(s.damage)} damage to ${guardian?.name || l.monster}`}
-            </p>
-            <p className="mt-3 text-xl font-semibold text-white/70">
-              {l.name} · {s.hits} hits in {s.swings} swings · best combo {s.bestCombo}
-            </p>
-          </div>
-          <div className="grid grid-cols-3 gap-6">
-            {[
-              ["Best swing (est.)", `${fmt(s.bestSpeed)} m/s`],
-              ["Full power", String(s.fullPower)],
-              ["XP", String(s.xp)],
-            ].map(([k, v]) => (
-              <div key={k}>
-                <p className="text-sm font-bold uppercase tracking-wider text-white/55">{k}</p>
-                <p className="mt-1 text-4xl font-extrabold tabular-nums">{v}</p>
-              </div>
-            ))}
-          </div>
-          <p className="text-sm font-semibold text-white/55">Speeds are estimates from a phone or a mouse, not a VR controller. Practice only: not study data.</p>
+      <Poster ref={cardRef} w={1200} h={630} hue={levelHue(session.level)} beam={[58, 94]} meta={`${l.name}, practice`} foot="Speeds are estimates from a phone or a mouse, not a VR controller. Practice only: not study data." pad={56} mark={38}>
+        <img src={MONSTER_IMAGES[session.level].webp[480]} alt="" style={{ position: "absolute", right: 20, bottom: -60, height: 520, width: 420, objectFit: "contain", objectPosition: "50% 100%" }} />
+        <PosterName size={62} style={{ marginTop: 40, maxWidth: 700 }}>
+          {s.defeated ? `${guardian?.name || l.monster} is down` : `${roundToInt(s.damage)} damage to ${guardian?.name || l.monster}`}
+        </PosterName>
+        <div style={{ marginTop: 18, fontSize: 26, color: "var(--ink-2)" }}>
+          {s.hits} hits in {s.swings} swings, best combo {s.bestCombo}
         </div>
-        <div className="relative w-[380px] shrink-0 bg-gradient-to-b from-[#1b2550] to-[#0b1020]">
-          <img src={MONSTER_IMAGES[session.level].webp[480]} alt="" className="absolute bottom-0 left-1/2 h-[560px] -translate-x-1/2 object-contain" />
+        <div style={{ marginTop: "auto", display: "flex", gap: 56 }}>
+          {[
+            ["Best swing (est.)", `${fmt(s.bestSpeed)} m/s`],
+            ["Full power", String(s.fullPower)],
+            ["XP", String(s.xp)],
+          ].map(([k, v]) => (
+            <div key={k}>
+              <div style={{ fontSize: 22, color: "var(--ink-2)" }}>{k}</div>
+              <div style={{ ...display(60), marginTop: 8 }}>{v}</div>
+            </div>
+          ))}
         </div>
-      </div>
+      </Poster>
     </div>
   );
 }
@@ -173,10 +165,6 @@ export default function PracticeView() {
   const guardian = guardianForKey(level);
   const sens = prefs.sensitivity ?? 1;
   const scale = prefs.motionScale ?? 1;
-
-  useEffect(() => {
-    document.title = "Practice your swing · STRIKEFIT";
-  }, []);
 
   // the guard and the combo run on the session clock
   useEffect(() => {
@@ -272,102 +260,84 @@ export default function PracticeView() {
     : "";
 
   return (
-    <div className="min-h-screen bg-[var(--bg)]">
-      <LandingNav live={false} />
-      <main id="main" className="mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-6 lg:pt-14">
-        <header className="max-w-3xl">
-          <p className="t-kicker">Practice</p>
-          <h1 className="t-h2 mt-4 text-[var(--ink)]">Practice your swing, no headset needed</h1>
-          <p className="measure mt-4 text-lg font-medium leading-relaxed text-[var(--ink-secondary)]">
+    <PublicPage title="Practice your swing" className="practice">
+      <header className="pub-head">
+        <h1 className="h-page">Practice your swing, no headset needed</h1>
+        <div className="pub-head-side">
+          <p>
             Swing your phone, flick your mouse, or press a demo swing. The damage, tiers, XP, combo and guard are the game&apos;s own numbers. Speeds here are{" "}
             <strong className="text-[var(--ink)]">estimates</strong>: a phone or a mouse is not a VR controller.
           </p>
-          <p className="mt-4 inline-flex items-start gap-2 rounded-xl bg-[var(--warn-soft,var(--surface-muted))] px-3.5 py-2.5 text-sm font-semibold text-[var(--ink)] ring-1 ring-[var(--border)]">
-            <Icon name="info" className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" />
-            <span>
-              This is not study data. Nothing here is sent anywhere; your best speed and settings stay in this browser only (if it allows local storage).
-            </span>
-          </p>
-          <div className="mt-5 flex flex-wrap gap-2">
-            <Link to="/#how" className={buttonClass("secondary", "md")}>
-              <Icon name="headset" className="h-4 w-4" /> How the headset game works
+          <div className="cta-row">
+            <Link to="/#force" className="line-btn line-btn--sm">
+              How force works
             </Link>
-            <Link to="/dashboard" className={buttonClass("secondary", "md")}>
-              <Icon name="analytics" className="h-4 w-4" /> Real fights on the dashboard
+            <Link to="/dashboard" className="line-btn line-btn--sm">
+              Real fights
             </Link>
           </div>
-        </header>
+        </div>
+      </header>
 
-        <div className="mt-10 grid gap-6 lg:grid-cols-12">
+      <div className="practice-body">
+        <div className="practice-grid">
           {/* the arena */}
-          <section aria-labelledby="arena-title" className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-lift)] sm:p-6 lg:col-span-7">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 id="arena-title" className="text-lg font-extrabold tracking-tight text-[var(--ink)]">
-                {guardian?.name || LEVELS[level].monster}
-                <span className="ml-2 text-sm font-semibold text-[var(--muted)]">{guardian?.title}</span>
-              </h2>
+          <section aria-labelledby="arena-title" className="arena" data-level={level}>
+            <div className="arena-head">
+              <h2 id="arena-title">{guardian?.name || LEVELS[level].monster}</h2>
               <SegmentedControl label="Level" options={LEVEL_OPTS} value={level} onChange={pickLevel} />
             </div>
 
-            <div className="relative mt-4 grid place-items-center overflow-hidden rounded-xl bg-gradient-to-b from-[var(--accent-soft)] to-[var(--surface-muted)]" style={{ minHeight: 260 }}>
-              <MonsterPortrait level={level} size="md" glow={!reduced} className={`!w-44 transition-[filter] duration-200 [mask-image:radial-gradient(ellipse_at_center,#000_58%,transparent_90%)] sm:!w-56 ${guard.guarding ? "[filter:drop-shadow(0_0_18px_rgba(120,170,255,0.9))]" : ""}`} />
+            <div className="arena-hp">
+              <div className="hp-cut h-5 overflow-hidden bg-[var(--surface-3)]" role="progressbar" aria-label={`${guardian?.name || "Monster"} health`} aria-valuemin={0} aria-valuemax={session.hp} aria-valuenow={roundToInt(session.hpLeft)}>
+                <div className="h-full origin-left bg-[var(--strike)] transition-transform duration-300" style={{ transform: `scaleX(${hpPct / 100})` }} />
+              </div>
+              <span className="tabular-nums">
+                <b>{roundToInt(session.hpLeft)}</b> / {session.hp}
+              </span>
+            </div>
+
+            <div className="arena-stage" data-guard={guard.guarding || undefined}>
+              <MonsterPortrait level={level} size="lg" glow={!reduced} className="arena-monster" />
               {pops.map((p) => (
                 <Pop key={p.id} pop={p} reduced={reduced} onDone={() => setPops((all) => all.filter((x) => x.id !== p.id))} />
               ))}
-              <div className="absolute left-3 top-3 flex flex-col gap-1.5">
+              <div className="absolute left-4 top-4 flex flex-col items-start gap-2">
                 <span
-                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ring-1 ${
-                    guard.guarding
-                      ? "bg-[#dbe8ff] text-[#173a8a] ring-[#9bbcff]"
-                      : guard.warning
-                        ? "bg-[var(--surface)] text-[var(--ink)] ring-[var(--border-strong)]"
-                        : "bg-[var(--surface)]/90 text-[var(--ink-secondary)] ring-[var(--border)]"
+                  className={`inline-flex items-center gap-2 rounded-sm px-3 py-1.5 text-sm font-semibold ${
+                    guard.guarding ? "bg-[var(--ice)] text-[var(--on-accent)]" : guard.warning ? "bg-[var(--warn)] text-[var(--on-accent)]" : "bg-[var(--night)] text-[var(--ink)]"
                   }`}
                 >
-                  <Icon name={guard.guarding ? "shield" : "swords"} className="h-3.5 w-3.5" />
+                  <Icon name={guard.guarding ? "shield" : "swords"} className="h-4 w-4" />
                   {guard.guarding ? "Guard up: 70% less damage" : guard.warning ? "Guard rising…" : "Open: hit now"}
                 </span>
-                {combo > 1 && <span className="inline-flex w-max items-center rounded-full bg-[var(--surface)] px-2.5 py-1 text-xs font-extrabold text-[var(--accent)] ring-1 ring-[var(--border)]">Combo ×{combo}</span>}
+                {combo > 1 && <span className="t-figure-md text-[var(--heat-4)]">{combo} combo</span>}
               </div>
               {session.defeated && (
-                <div className="absolute inset-x-3 bottom-3 rounded-xl bg-[var(--surface)]/95 px-4 py-3 text-center shadow ring-1 ring-[var(--border)]">
-                  <p className="text-sm font-extrabold text-[var(--ink)]">{guardian?.name || "The monster"} is down. </p>
-                  <button type="button" onClick={() => startOver()} className={buttonClass("primary", "sm", "mt-2")}>
+                <div className="absolute inset-x-4 bottom-4 flex flex-wrap items-center justify-between gap-3 bg-[var(--night)] px-5 py-4">
+                  <p className="t-h3 text-[var(--ink)]">{guardian?.name || "The monster"} is down.</p>
+                  <button type="button" onClick={() => startOver()} className="strike-btn strike-btn--sm">
                     Fight again
                   </button>
                 </div>
               )}
             </div>
 
-            <div className="mt-4">
-              <div className="flex items-baseline justify-between text-xs font-bold text-[var(--muted)]">
-                <span>Health</span>
-                <span className="tabular-nums">
-                  {roundToInt(session.hpLeft)} / {session.hp}
-                </span>
-              </div>
-              <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-[var(--surface-muted)]" role="progressbar" aria-label={`${guardian?.name || "Monster"} health`} aria-valuemin={0} aria-valuemax={session.hp} aria-valuenow={roundToInt(session.hpLeft)}>
-                <div className="h-full rounded-full bg-[var(--bad,#e5484d)] transition-[width] duration-300" style={{ width: `${hpPct}%` }} />
-              </div>
-            </div>
-
             {/* the last swing */}
-            <div className="mt-5 grid gap-4 sm:grid-cols-[auto_1fr] sm:items-center">
+            <div className="arena-read grid gap-6 sm:grid-cols-[auto_1fr] sm:items-center">
               <div className="min-w-[10rem]">
-                <p className="text-[0.7rem] font-bold uppercase tracking-wide text-[var(--muted)]">
-                  Last swing <span className="ml-1 rounded bg-[var(--surface-muted)] px-1.5 py-0.5 text-[0.65rem] text-[var(--ink-secondary)] ring-1 ring-[var(--border)]">ESTIMATE</span>
-                </p>
-                <p className="mt-1 text-4xl font-extrabold tabular-nums tracking-tight text-[var(--ink)]">
+                <p className="t-kicker">Last swing (estimate)</p>
+                <p className="t-figure mt-1 text-[var(--ink)]">
                   {last ? fmt(last.speed) : "-"}
-                  <span className="ml-1 text-base font-bold text-[var(--muted)]">m/s</span>
+                  <span className="ml-2 font-[family-name:var(--font-ui)] text-lg font-semibold text-[var(--ink-3)]">m/s</span>
                 </p>
                 <p className="mt-1 text-sm font-bold" style={{ color: last ? (last.tier === "none" ? "var(--muted)" : TIER_COLOR[last.tier]) : "var(--muted)" }}>
-                  {last ? (last.counts ? `${TIER_LABEL[last.tier]}${last.guarded ? " · guarded" : ""}` : "No hit") : "Waiting for a swing"}
+                  {last ? (last.counts ? `${TIER_LABEL[last.tier]}${last.guarded ? ", guarded" : ""}` : "No hit") : "Waiting for a swing"}
                 </p>
               </div>
               <div>
                 <SpeedRuler level={level} speed={last?.speed} />
-                <dl className="mt-3 grid grid-cols-3 gap-2">
+                <dl className="mt-5 grid grid-cols-3 gap-4">
                   <Stat label="Damage" value={last ? roundToInt(last.damage) : "-"} hint={last?.guarded ? `of ${roundToInt(last.fullDamage)}` : null} />
                   <Stat label="XP" value={last ? `+${last.xp}` : "-"} />
                   <Stat label="Combo" value={combo || "-"} />
@@ -380,9 +350,9 @@ export default function PracticeView() {
           </section>
 
           {/* the input */}
-          <section aria-labelledby="input-title" className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] sm:p-6 lg:col-span-5">
+          <section aria-labelledby="input-title" className="practice-input">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 id="input-title" className="text-lg font-extrabold tracking-tight text-[var(--ink)]">
+              <h2 id="input-title" className="t-h2 !text-[clamp(1.5rem,1.1rem+1.4vw,2.2rem)] text-[var(--ink)]">
                 Swing
               </h2>
               <SegmentedControl label="Input" options={MODE_OPTS} value={mode} onChange={setMode} />
@@ -393,20 +363,20 @@ export default function PracticeView() {
               <MotionInput onSwing={(v) => swing(v, "motion")} scale={scale} onScale={(v) => updatePrefs({ motionScale: v })} onFallback={() => setMode("drag")} />
             )}
             <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-[var(--border)] pt-4">
-              <button type="button" onClick={demo} className={buttonClass("primary", "md")} aria-keyshortcuts="S">
-                <Icon name="bolt" className="h-4 w-4" /> Demo swing
+              <button type="button" onClick={demo} className="strike-btn" aria-keyshortcuts="S">
+                Demo swing
               </button>
-              <span className="text-xs font-semibold text-[var(--muted)]">
-                or press <kbd className="rounded border border-[var(--border)] bg-[var(--surface-muted)] px-1.5 py-0.5 font-mono text-[0.7rem]">S</kbd>: one swing from each band in turn
+              <span className="text-sm text-[var(--ink-2)]">
+                or press <kbd className="rounded border border-[var(--border)] bg-[var(--surface-muted)] px-1.5 py-0.5 font-mono text-xs">S</kbd>: one swing from each band in turn
               </span>
             </div>
           </section>
         </div>
 
         {/* the session */}
-        <section aria-labelledby="session-title" className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] sm:p-6">
+        <section aria-labelledby="session-title" className="practice-session">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="session-title" className="text-lg font-extrabold tracking-tight text-[var(--ink)]">
+            <h2 id="session-title" className="t-h2 !text-[clamp(1.5rem,1.1rem+1.4vw,2.2rem)] text-[var(--ink)]">
               This session
             </h2>
             <div className="flex flex-wrap gap-2">
@@ -418,7 +388,7 @@ export default function PracticeView() {
               </button>
             </div>
           </div>
-          <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
+          <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-4 lg:grid-cols-8">
             <Stat label="Swings" value={s.swings} />
             <Stat label="Hits" value={s.hits} hint={s.swings ? `${Math.round(s.accuracy * 100)}%` : null} />
             <Stat label="Best (est.)" value={s.swings ? fmt(s.bestSpeed) : "-"} hint="m/s" />
@@ -428,14 +398,13 @@ export default function PracticeView() {
             <Stat label="Best combo" value={s.bestCombo} />
             <Stat label="Full power" value={s.fullPower} hint={s.guardedHits ? `${s.guardedHits} guarded` : null} />
           </dl>
-          <p className="mt-3 text-xs font-medium text-[var(--muted)]">
-            Best ever on {LEVELS[level].name} in this browser: {prefs.best?.[level] ? `${fmt(prefs.best[level])} m/s (estimate)` : "none yet"}. Level 3&apos;s weapons use values this page does not model, so it is not here.
+          <p className="mt-6 max-w-[80ch] text-sm leading-relaxed text-[var(--ink-3)]">
+            This is not study data. Nothing here is sent anywhere; your best speed and settings stay in this browser only (if it allows local storage). Best ever on {LEVELS[level].name} in this browser: {prefs.best?.[level] ? `${fmt(prefs.best[level])} m/s (estimate)` : "none yet"}. Level 3&apos;s weapons use values this page does not model, so it is not here.
           </p>
         </section>
         <ResultCard cardRef={cardRef} session={session} guardian={guardian} />
-      </main>
-      <Footer />
-    </div>
+      </div>
+    </PublicPage>
   );
 }
 
@@ -453,8 +422,8 @@ function DragPad({ onSwing, sensitivity, onSensitivity }) {
       <div
         role="img"
         aria-label="Drag area: press, then flick across it fast, like a swing. Keyboard: use the Demo swing button or the S key."
-        className={`relative grid h-48 touch-none select-none place-items-center rounded-xl border-2 border-dashed text-center transition-colors sm:h-56 ${
-          active ? "border-[var(--accent)] bg-[var(--accent-soft)]" : "border-[var(--border-strong)] bg-[var(--surface-muted)]"
+        className={`relative grid h-64 cursor-grab touch-none select-none place-items-center overflow-hidden text-center transition-colors active:cursor-grabbing sm:h-80 ${
+          active ? "bg-[var(--surface-3)]" : "bg-[var(--surface-muted)]"
         }`}
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -474,13 +443,13 @@ function DragPad({ onSwing, sensitivity, onSensitivity }) {
         onPointerCancel={() => setActive(false)}
         data-drag-pad
       >
-        <span className="pointer-events-none flex flex-col items-center gap-2 px-4 text-sm font-semibold text-[var(--ink-secondary)]">
+        <span className="pointer-events-none flex flex-col items-center gap-2 px-4 text-lg font-semibold text-[var(--ink)]">
           <Icon name="pointer" className="h-6 w-6 text-[var(--accent)]" />
           Press and flick across this box
-          <span className="text-xs font-medium text-[var(--muted)]">{lastPx ? `last drag ${Math.round(lastPx)} px/s` : "faster flick, harder hit"}</span>
+          <span className="text-sm font-normal text-[var(--ink-2)]">{lastPx ? `last drag ${Math.round(lastPx)} px/s` : "faster flick, harder hit"}</span>
         </span>
       </div>
-      <label htmlFor={sid} className="mt-4 flex items-center justify-between text-xs font-bold text-[var(--muted)]">
+      <label htmlFor={sid} className="mt-4 flex items-center justify-between text-xs font-semibold text-[var(--muted)]">
         <span>Drag calibration</span>
         <span className="tabular-nums text-[var(--ink)]">{sensitivity.toFixed(1)}×</span>
       </label>
@@ -552,7 +521,7 @@ function MotionInput({ onSwing, scale, onScale, onFallback }) {
   const on = state === "on" || state === "waiting";
   return (
     <div className="mt-4">
-      <div id={`${sid}-safety`} className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium leading-relaxed text-amber-950">
+      <div id={`${sid}-safety`} className="rounded-xl border border-[var(--warn-line)] bg-[var(--warn-soft)] px-4 py-3 text-sm font-medium leading-relaxed text-[var(--warn-ink)]">
         <p className="flex items-center gap-2 font-extrabold">
           <Icon name="shield" className="h-4 w-4" /> Swing safely
         </p>
@@ -595,7 +564,7 @@ function MotionInput({ onSwing, scale, onScale, onFallback }) {
           <Icon name="pointer" className="h-3.5 w-3.5" /> Use the mouse / touch drag instead
         </button>
       )}
-      <label htmlFor={`${sid}-scale`} className="mt-4 flex items-center justify-between text-xs font-bold text-[var(--muted)]">
+      <label htmlFor={`${sid}-scale`} className="mt-4 flex items-center justify-between text-xs font-semibold text-[var(--muted)]">
         <span>Motion scale</span>
         <span className="tabular-nums text-[var(--ink)]">{scale.toFixed(1)}×</span>
       </label>

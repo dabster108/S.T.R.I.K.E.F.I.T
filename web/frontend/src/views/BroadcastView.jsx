@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { Brand } from "../components/landing/LandingNav.jsx";
+import { useSearchParams } from "react-router-dom";
+import PublicPage from "../components/landing/PublicPage.jsx";
 import { useDocTitle } from "../hooks/useDocTitle.js";
 import { useBroadcast } from "../hooks/useBroadcast.js";
 import { LiveOverlay } from "../components/live/LiveHud.jsx";
@@ -12,9 +12,9 @@ import { copyText } from "../lib/toast.js";
 import { StudioError } from "../components/studio/StudioEmpty.jsx";
 
 const STEPS = [
-  { id: "connecting", label: "CONNECTING" },
-  { id: "negotiating", label: "HANDSHAKE" },
-  { id: "live", label: "LIVE" },
+  { id: "connecting", label: "Connecting" },
+  { id: "negotiating", label: "Handshake" },
+  { id: "live", label: "Live" },
 ];
 
 function waitingText(phase, headsetOnline) {
@@ -40,12 +40,8 @@ function Timeline({ phase }) {
         const state = current > i || (current === i && phase === "live") ? "done" : current === i ? "current" : "todo";
         return (
           <li key={s.id} className={`sf-bc-step is-${state}`} aria-current={state === "current" ? "step" : undefined}>
-            <p className="sf-mono">
-              <span className="text-[var(--strike)]">{String(i + 1).padStart(2, "0")}</span> / {s.label}
-            </p>
-            <p className="sf-mono mt-1 text-[10px] text-[var(--ink-3)]">
-              {state === "done" ? "DONE" : state === "current" ? "IN PROGRESS" : "WAITING"}
-            </p>
+            <p className="t-h3">{s.label}</p>
+            <p className="mt-0.5 text-sm text-[var(--ink-3)]">{state === "done" ? "Done" : state === "current" ? "In progress" : "Waiting"}</p>
           </li>
         );
       })}
@@ -73,9 +69,9 @@ function useElapsedSec(running) {
 }
 
 function health(live, stats) {
-  if (!live || !stats) return { label: "NO VIDEO", tone: "off" };
+  if (!live || !stats) return { label: "No video", tone: "off" };
   const smooth = (stats.fps == null || stats.fps >= 24) && (stats.rttMs == null || stats.rttMs < 200);
-  return smooth ? { label: "SMOOTH", tone: "ok" } : { label: "UNSTABLE", tone: "warn" };
+  return smooth ? { label: "Smooth", tone: "ok" } : { label: "Unstable", tone: "warn" };
 }
 
 function useFirstFight() {
@@ -87,9 +83,9 @@ function CheerBar() {
   const fight = useFirstFight();
   if (!fight) return null;
   return (
-    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border border-[var(--border)] px-4 py-2.5">
-      <p className="sf-mono text-[var(--ink-2)]">
-        CHEERING · <span className="text-[var(--ink)]">{fight.playerName}</span>
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 bg-[var(--surface)] px-4 py-2.5">
+      <p className="text-[0.95rem] text-[var(--ink-2)]">
+        Cheer for <span className="font-semibold text-[var(--ink)]">{fight.playerName}</span>
       </p>
       <ReactionBar sessionId={fight.id} />
     </div>
@@ -119,7 +115,7 @@ function CommentaryBelow() {
 
 function Pill({ children, onClick, disabled, solid = false }) {
   return (
-    <button type="button" onClick={onClick} disabled={disabled} className={solid ? "sf-cta disabled:opacity-40" : "sf-cta-ghost disabled:opacity-40"}>
+    <button type="button" onClick={onClick} disabled={disabled} className={`${solid ? "strike-btn strike-btn--sm" : "line-btn line-btn--sm"} disabled:pointer-events-none disabled:opacity-45`}>
       {children}
     </button>
   );
@@ -149,9 +145,9 @@ function BroadcastPanel({ room, header }) {
 
   const actions = (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="sf-mono inline-flex items-center gap-2">
+      <span className="mr-2 inline-flex items-center gap-2 text-[0.95rem] font-semibold text-[var(--ink-2)]">
         <span className={`sf-live-dot ${live ? "" : "is-off"} ${live || phase === "connecting" || phase === "negotiating" ? "status-live" : ""}`} aria-hidden />
-        {live ? "LIVE" : phase.toUpperCase()}
+        {{ live: "Live", connecting: "Connecting", negotiating: "Handshake", disconnected: "Disconnected" }[phase] || phase}
       </span>
       <Pill onClick={copyLink}>{copied ? "Copied" : "Copy link"}</Pill>
       <Pill onClick={retry} disabled={phase === "disconnected"}>
@@ -171,18 +167,16 @@ function BroadcastPanel({ room, header }) {
 
       {phase === "disconnected" && (
         <div className="mt-5">
-          <StudioError code="E_UNREACHABLE" title="Server unreachable" message={waitingText(phase, headsetOnline)} onRetry={retry} />
+          <StudioError title="Server unreachable" message={waitingText(phase, headsetOnline)} onRetry={retry} />
         </div>
       )}
 
       <div className="sf-panel mt-5 overflow-hidden">
         <div className="sf-panel-head">
-          <p className="sf-mono">
-            <span className="text-[var(--strike)]">LIVE</span> · ROOM {String(room).toUpperCase()} · {fmtElapsed(elapsed)}
+          <p className="text-[0.95rem] font-semibold">
+            Room {room} <span className="ml-3 tabular-nums text-[var(--ink-3)]">{fmtElapsed(elapsed)}</span>
           </p>
-          <p className="sf-mono text-[var(--ink-3)]">
-            {stats?.width ? `${stats.width}×${stats.height}` : "—"} · {stats?.rttMs != null ? `${stats.rttMs} MS` : "— LATENCY"} · {h.label}
-          </p>
+          <p className="text-[0.95rem] text-[var(--ink-2)]">{h.label}</p>
         </div>
 
         <div
@@ -196,26 +190,21 @@ function BroadcastPanel({ room, header }) {
 
           {live ? (
             <>
-              <span className="pointer-events-none absolute left-3 top-3 z-[3] sf-mono text-[10px] text-white/70">TL · ROOM/{room}</span>
-              <span className="pointer-events-none absolute right-3 top-3 z-[3] sf-mono text-[10px] text-white/70">
-                TR · {headsetOnline ? "HMD ONLINE" : headsetOnline === false ? "HMD OFFLINE" : "HMD …"}
-              </span>
-              <span className="absolute left-1/2 top-3 z-[3] -translate-x-1/2 sf-mono inline-flex items-center gap-2 rounded bg-black/45 px-2.5 py-1 text-[10px] text-white">
+              <span className="absolute left-1/2 top-3 z-[3] -translate-x-1/2 inline-flex items-center gap-2 rounded-sm bg-black/75 px-3 py-1 text-sm font-semibold tabular-nums text-[var(--ink)]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--strike)] status-live" aria-hidden />
-                LIVE {fmtElapsed(elapsed)}
+                Live {fmtElapsed(elapsed)}
               </span>
             </>
           ) : phase !== "disconnected" ? (
             <div className="absolute inset-0 z-[1] flex flex-col items-center justify-center gap-4 px-6 text-center">
-              <p className="sf-mono text-[var(--strike)]">03 — BROADCAST</p>
-              <p className="font-[family-name:var(--font-display)] text-3xl font-bold tracking-tight text-[var(--ink)] sm:text-4xl">{waitingTitle(phase, headsetOnline)}</p>
-              <p className="sf-mono hidden max-w-md text-[11px] text-[var(--ink-3)] sm:block">{waitingText(phase, headsetOnline)}</p>
+              <p className="t-h2 max-w-[18ch] !text-[clamp(1.6rem,1rem+2.4vw,3rem)] text-[var(--ink)]">{waitingTitle(phase, headsetOnline)}</p>
+              <p className="hidden max-w-[52ch] text-base text-[var(--ink-2)] sm:block">{waitingText(phase, headsetOnline)}</p>
             </div>
           ) : null}
         </div>
       </div>
 
-      {!live && <p className="mt-2 sf-mono text-[var(--ink-3)] sm:hidden">{waitingText(phase, headsetOnline)}</p>}
+      {!live && <p className="mt-2 text-sm text-[var(--ink-2)] sm:hidden">{waitingText(phase, headsetOnline)}</p>}
       {!live && <CommentaryBelow />}
       <CheerBar />
       <div className="mt-3">
@@ -223,31 +212,28 @@ function BroadcastPanel({ room, header }) {
       </div>
 
       {error && (
-        <p className="mt-4 border border-[var(--border)] px-4 py-3 sf-mono text-[var(--bad)]" role="alert">
-          E_STREAM · {error}
+        <p className="mt-4 bg-[var(--bad-soft)] px-4 py-3 text-[0.95rem] text-[var(--bad-ink)]" role="alert">
+          Stream error: {error}
         </p>
       )}
 
       <section className="sf-panel mt-5" aria-label="Stream health">
         <div className="sf-panel-head">
-          <div>
-            <p className="sf-mono text-[var(--strike)]">04 — HEALTH</p>
-            <h2 className="mt-1 font-[family-name:var(--font-display)] text-xl font-bold tracking-tight">Stream health</h2>
-          </div>
-          <span className="sf-mono">{h.label}</span>
+          <h2 className="t-h3">Stream health</h2>
+          <span className="text-[0.95rem] text-[var(--ink-2)]">{h.label}</span>
         </div>
-        <div className="grid grid-cols-2 gap-px bg-[var(--border)] md:grid-cols-3 xl:grid-cols-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
           {[
-            ["HEADSET", headsetOnline == null ? "—" : headsetOnline ? "ONLINE" : "OFFLINE"],
-            ["RESOLUTION", stats?.width ? `${stats.width}×${stats.height}` : "—"],
-            ["FRAME RATE", stats?.fps != null ? `${stats.fps} FPS` : "—"],
-            ["BITRATE", stats?.kbps != null ? `${(stats.kbps / 1000).toFixed(1)} MBPS` : "—"],
-            ["ROUND TRIP", stats?.rttMs != null ? `${stats.rttMs} MS` : "—"],
-            ["PKT LOST", stats ? String(stats.packetsLost) : "—"],
+            ["Headset", headsetOnline == null ? "—" : headsetOnline ? "Online" : "Offline"],
+            ["Resolution", stats?.width ? `${stats.width}×${stats.height}` : "—"],
+            ["Frame rate", stats?.fps != null ? `${stats.fps} fps` : "—"],
+            ["Bitrate", stats?.kbps != null ? `${(stats.kbps / 1000).toFixed(1)} Mbps` : "—"],
+            ["Round trip", stats?.rttMs != null ? `${stats.rttMs} ms` : "—"],
+            ["Packets lost", stats ? String(stats.packetsLost) : "—"],
           ].map(([k, v]) => (
-            <div key={k} className="bg-[var(--paper)] px-4 py-3.5">
-              <p className="sf-mono text-[10px] text-[var(--ink-3)]">{k}</p>
-              <p className="mt-1 font-[family-name:var(--font-display)] text-lg font-bold tracking-tight tabular-nums">{v}</p>
+            <div key={k} className="px-5 py-4">
+              <p className="t-kicker">{k}</p>
+              <p className="t-figure-sm mt-2 !text-2xl">{v}</p>
             </div>
           ))}
         </div>
@@ -272,15 +258,10 @@ export function DashboardBroadcastView() {
       header={(actions) => (
         <header className="sf-overview-hero !border-b-0 !pb-2 !mb-0">
           <div>
-            <p className="sf-mono">
-              <span className="text-[var(--strike)]">03</span> — REALTIME · BROADCAST
-            </p>
-            <h1 className="mt-3 text-[var(--ink)]">
-              Broadcast
-            </h1>
-            <p className="sf-lede mt-4 max-w-[42ch]">{DESCRIPTION}</p>
+            <h1 className="text-[var(--ink)]">Broadcast</h1>
+            <p className="t-body mt-5 max-w-[58ch]">{DESCRIPTION}</p>
           </div>
-          <div className="flex flex-col items-start gap-3 sm:items-end">{actions}</div>
+          {actions}
         </header>
       )}
     />
@@ -289,37 +270,20 @@ export function DashboardBroadcastView() {
 
 export default function BroadcastView() {
   const room = useRoom();
-  useEffect(() => {
-    document.title = "Broadcast · STRIKEFIT";
-  }, []);
-
   return (
-    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
-      <header className="border-b border-[var(--border)]">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <Link to="/" aria-label="STRIKEFIT home">
-            <Brand />
-          </Link>
-          <Link to="/dashboard" className="sf-cta-ghost !min-h-10 !px-4 text-sm">
-            Open dashboard
-          </Link>
-        </div>
-      </header>
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
-        <BroadcastPanel
-          room={room}
-          header={(actions) => (
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <p className="sf-mono text-[var(--strike)]">LIVE BROADCAST</p>
-                <h1 className="mt-2 font-[family-name:var(--font-display)] text-[length:var(--fs-h1)] font-bold tracking-tight">Live broadcast</h1>
-                <p className="sf-lede mt-2">{DESCRIPTION}</p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">{actions}</div>
+    <PublicPage title="Broadcast" className="bc-page">
+      <BroadcastPanel
+        room={room}
+        header={(actions) => (
+          <div className="bc-head">
+            <h1 className="h-page">Live broadcast</h1>
+            <div>
+              <p>{DESCRIPTION}</p>
+              {actions}
             </div>
-          )}
-        />
-      </main>
-    </div>
+          </div>
+        )}
+      />
+    </PublicPage>
   );
 }

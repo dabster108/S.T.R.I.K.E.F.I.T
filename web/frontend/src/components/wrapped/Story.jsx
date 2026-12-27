@@ -53,11 +53,11 @@ export default function Story({ slides, data, monsterLevel, rank, index, onIndex
       {/* progress: one bar per slide; with auto-play on, the current bar fills over the slide's time (transform only) */}
       <ol className="mb-3 flex gap-1.5" aria-label={`Slide ${index + 1} of ${count}`}>
         {slides.map((s, i) => (
-          <li key={s.id} className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--border)]">
+          <li key={s.id} className="hp-cut h-2 flex-1 overflow-hidden bg-[var(--surface-3)]">
             <button type="button" onClick={() => onIndex(i)} className="block h-full w-full" aria-label={`Go to slide ${i + 1}: ${s.kicker}`} aria-current={i === index ? "step" : undefined}>
               <span
                 key={i === index ? `${index}-${auto}` : i}
-                className={`block h-full w-full origin-left rounded-full bg-[var(--accent)] ${i === index && auto ? "wr-progress" : ""}`}
+                className={`block h-full w-full origin-left bg-[var(--accent)] ${i === index && auto ? "wr-progress" : ""}`}
                 style={{ transform: i <= index ? "scaleX(1)" : "scaleX(0)", "--wr-ms": `${AUTO_ADVANCE_MS}ms` }}
               />
             </button>
@@ -65,7 +65,7 @@ export default function Story({ slides, data, monsterLevel, rank, index, onIndex
         ))}
       </ol>
 
-      <div ref={boxRef} className="relative overflow-hidden rounded-2xl border border-[var(--border)] shadow-[var(--shadow-lift)]" style={{ height: CARD.h * scale }} role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${count}: ${slide.kicker}`} data-testid="wrapped-card">
+      <div ref={boxRef} className="relative overflow-hidden" style={{ height: CARD.h * scale }} role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${count}: ${slide.kicker}`} data-testid="wrapped-card">
         <div key={slide.id} style={{ width: CARD.w, height: CARD.h, transform: `scale(${scale})`, transformOrigin: "top left" }}>
           <SlideCard slide={slide} data={data} monsterLevel={monsterLevel} rank={rank} animate />
         </div>
